@@ -28,6 +28,9 @@ func reset_game() -> void:
 	Game.xp = 0
 	Game.dev_mode = false
 	Game.god_mode = false
+	Game.input_locked = false
+	Game.ui_open = false
+	Engine.time_scale = 1.0
 	if "omega_cores" in Game:
 		Game.set("omega_cores", 0)
 		Game.set("omega_lab", {})
