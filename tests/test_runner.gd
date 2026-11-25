@@ -1,9 +1,36 @@
 extends Node
 ## Corre todas las pruebas de tests/test_*.gd y termina con "RESULTADO: N ok, M fallos".
 ## Se lanza con tools/run_tests.sh (Godot en modo headless).
+## Un error de script durante una prueba (p. ej. llamar una función que no existe) la marca FAIL.
+
+
+## Cuenta los errores de script que ocurren mientras corre cada prueba.
+class ErrorCounter extends Logger:
+	var errors: Array[String] = []
+	var _mutex := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_SCRIPT and error_type != ERROR_TYPE_ERROR:
+			return
+		_mutex.lock()
+		errors.append("%s (%s:%d %s)" % [rationale if rationale != "" else code, file.get_file(), line, function])
+		_mutex.unlock()
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
+
+	func take() -> Array[String]:
+		_mutex.lock()
+		var out := errors.duplicate()
+		errors.clear()
+		_mutex.unlock()
+		return out
 
 
 func _ready() -> void:
+	var counter := ErrorCounter.new()
+	OS.add_logger(counter)
 	await get_tree().process_frame
 	var passed := 0
 	var failed := 0
@@ -23,12 +50,16 @@ func _ready() -> void:
 				continue
 			var t = script.new()
 			t.reset_game()
+			counter.take()
 			await t.call(method)
-			if t.failures.is_empty():
+			await get_tree().process_frame
+			var problems: Array = t.failures + counter.take().map(func(e): return "ERROR " + e)
+			if problems.is_empty():
 				print("PASS %s::%s" % [f, method])
 				passed += 1
 			else:
-				print("FAIL %s::%s: %s" % [f, method, " | ".join(t.failures)])
+				print("FAIL %s::%s: %s" % [f, method, " | ".join(problems.slice(0, 4))])
 				failed += 1
+	OS.remove_logger(counter)
 	print("RESULTADO: %d ok, %d fallos" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
