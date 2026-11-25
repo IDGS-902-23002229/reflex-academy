@@ -17,7 +17,7 @@ signal inventory_changed                                 ## compra, mejora o equ
 const SAVE_PATH := "user://reflex_academy.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const HUB_SCENE := "res://scenes/main.tscn"
-const SECRET_SCENE := "res://scenes/rooms/secret_arena.tscn"
+const SECRET_SCENE := "res://scenes/rooms/omega_run.tscn"
 
 ## Las tres pruebas, en orden. "requires" = sala que hay que aprobar antes.
 const ROOMS := {
