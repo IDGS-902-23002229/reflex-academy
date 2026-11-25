@@ -1,8 +1,22 @@
-# Reflex Academy — v1.2 (versión final)
+# Reflex Academy — v1.3
 
 Shooter de entrenamiento de puntería en **primera persona** (3ª persona opcional) con progresión
-tipo **tycoon**, hecho en **Godot 4.7** para *Creación de Videojuegos* (UTL).
-Autor: Oziel Alejandro Pavón Gabriel · IDGS-1002.
+tipo **tycoon**, hecho en **Godot 4.7.2** para *Creación de Videojuegos* (UTL).
+Autores: Oziel Alejandro Pavón Gabriel y Ángel Santoyo · IDGS-1002.
+
+## Novedades de la v1.3: Simulación Omega roguelite
+- La **Simulación Omega** ahora es un **roguelite de disparos por oleadas**: empiezas desde cero con un
+  arma, eliges **cartas** entre oleadas y puedes **ganar la partida** venciendo a Centinela Prime.
+- **Cartas:** armas nuevas o de mayor nivel (máximo 2 armas), **módulos de disparo** (rebote,
+  perforación, explosión al matar, congelar, sifón de vida), **mejoras del agente** (vida, velocidad,
+  jetpack, dash) y **habilidades** con la tecla C (Reflejo en cámara lenta, Pulso EMP, Torreta aliada).
+- **Fusiones de armas:** con dos armas en nivel 3 aparece una carta épica que las une:
+  Trituradora (minigun + escopeta), Rifle de riel (francotirador + rifle) y Espada de cohetes
+  (espada + bazuca).
+- **Enemigos nuevos:** Enjambre (drones kamikaze), Bastión (escudo al frente) y Francotirador (láser).
+- **Núcleos Ω y Laboratorio Omega:** cada partida da núcleos para mejoras permanentes.
+- Omega se abre al **graduarte** (aprobar las tres salas), ya no con todo el equipo al máximo.
+- **Pruebas automáticas:** `bash tools/run_tests.sh` (ver abajo).
 
 ## Novedades de la v1.2 (retroalimentación de la prueba beta)
 - **Sonidos estilo blaster de ciencia ficción** en todas las armas de energía (cada una con su tono) y
@@ -25,8 +39,8 @@ Eres un **recluta** en la Academia Reflex, una cápsula en medio del espacio. **
 artificial instructora, te recibe, te entrena con un tutorial y te explica que para graduarte como
 **Agente de la División Vanguardia** debes aprobar tres pruebas. Las salas están defendidas por
 **torretas** y no se pueden pasar sin mejorar tu equipo: entrenas, ganas créditos, compras mejoras
-en la **armería** y vuelves más fuerte. Quien completa todo el equipo descubre una señal cifrada:
-el **Portal Omega**, una simulación de combate real (nivel secreto).
+en la **armería** y vuelves más fuerte. Al graduarte aparece una señal cifrada: el **Portal Omega**,
+una simulación de combate real donde empiezas desde cero.
 
 ## Progreso
 - **Créditos ◈** y **experiencia (XP)** en todo: salas, galería de tiro, drones del cielo, circuito
@@ -64,19 +78,36 @@ muévete para esquivarlo o destrúyelas (no dan puntos y reaparecen).
 - **Circuito de jetpack:** 11 anillos por el parkour, la torre, la rampa y la plataforma elevada.
   Mientras más rápido, más créditos; se guarda tu mejor tiempo.
 
-## Nivel secreto: Simulación Omega
-Se abre en la plataforma elevada cuando todas las armas y mejoras están al máximo. Plataforma flotante
-con columnas y muros para cubrirte; los **centinelas** llegan por rondas, vuelan a tu alrededor y
-disparan. Desde la ronda 3 hay dorados (quitan 2 vidas). Superar una ronda devuelve una vida.
-Cada 5 rondas llega el jefe **Centinela Prime** (ráfagas de 3 disparos); vencerlo por primera vez
-termina la historia: ARIA te nombra Leyenda de la División Vanguardia (+5,000 ◈, +3,000 XP).
+## Simulación Omega (roguelite)
+Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante con columnas y muros.
+- **Inicio:** eliges tu arma inicial entre las que compraste; empieza en nivel 1. Las mejoras de la
+  armería no cuentan adentro: todo lo que ganes en la partida se pierde al caer.
+- **Estructura:** 3 sectores de 4 oleadas + un jefe por sector (Prime Alfa, Prime Beta y
+  **Centinela Prime**). Vencer al jefe de un sector devuelve una vida. Vencer a Centinela Prime **gana
+  la partida** (la primera vez: final de la historia, +5,000 ◈ y +3,000 XP) y sigue el **modo infinito**.
+- **Cartas** (después de cada oleada eliges 1 de 3, teclas 1–3 o clic):
+
+| Tipo | Cartas |
+|---|---|
+| Armas | arma nueva (las normales siempre; bazuca, minigun y espada si las compraste) o +1 nivel |
+| Módulos | Rebote, Perforación, Carga volátil (explotan al morir), Núcleo criogénico (congela), Sifón (+1 vida cada 15 bajas) |
+| Agente | Blindaje extra (+1 vida), Servos rápidos (+10 % velocidad), Turbina (jetpack), Impulsor lateral (dash con Ctrl) |
+| Habilidad (C) | Reflejo (cámara lenta 3 s), Pulso EMP (borra disparos y aturde), Torreta aliada (12 s) |
+| Fusión | con dos armas en nivel 3: Trituradora, Rifle de riel, Espada de cohetes |
+
+- **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo al
+  frente: rodéalo o usa rebote/explosiones) y **Francotirador** (láser visible, quita 2 vidas).
+- **Núcleos Ω:** al terminar ganas 1 por oleada superada, 5 por jefe y 10 por ganar, además de ◈ y XP.
+  En el **Laboratorio Omega** (consola junto a la de inicio) compras: +1 vida inicial, cambiar cartas
+  una vez por partida, más cartas raras y un Kit de inicio (una carta común antes de empezar).
 
 ## Guardado y códigos de prueba
 - El progreso se guarda solo en `user://reflex_academy.cfg`
   (Windows: `%APPDATA%\Godot\app_userdata\Reflex Academy\reflex_academy.cfg`). La ruta exacta
   aparece en **Opciones**. Borrar ese archivo = empezar de cero.
 - En **Opciones → Código** (desde el menú o la pausa):
-  - `ARIADEV`: todo desbloqueado (nivel 30, todas las armas y mejoras, salas aprobadas) y créditos infinitos.
+  - `ARIADEV`: todo desbloqueado (nivel 30, todas las armas y mejoras, salas aprobadas) y créditos
+    infinitos; el Laboratorio Omega también es gratis.
   - `CREDITOS`: +50,000 créditos.
   - `INMORTAL`: no pierdes vidas (para probar). Otra vez para quitarlo.
   - `NORMAL`: desactiva el modo desarrollador.
@@ -96,22 +127,34 @@ termina la historia: ARIA te nombra Leyenda de la División Vanguardia (+5,000 �
 | V | cámara 1ª / 3ª persona |
 | F | inspeccionar el arma |
 | G | saludar (3ª persona) |
+| Ctrl | dash (Omega, con la carta Impulsor lateral) |
+| C | habilidad activa (Omega) |
 | Retroceso | reaparecer |
 | F11 | pantalla completa |
 | Esc | pausa |
 
 ## Cómo abrirlo
-1. Godot 4.7 → **Importar** → `project.godot`.
+1. Godot **4.7.2** → **Importar** → `project.godot`.
 2. Espera a que importe texturas y sonidos.
 3. **F5** → menú principal → *Nueva partida*.
+
+## Pruebas automáticas
+```
+bash tools/run_tests.sh
+```
+Corre todas las pruebas de `tests/` y abre cada escena unos segundos en modo headless (sin ventana).
+Trabaja sobre una copia del proyecto con otro nombre, así **no toca tu partida guardada**. Busca
+Godot en el Escritorio (`Godot_v4.7.2-stable_win64.exe`); si está en otro lado:
+`GODOT=/ruta/a/godot.exe bash tools/run_tests.sh`. Termina con `TODO EN VERDE` o `HAY FALLOS`.
 
 ## Estructura
 ```
 scenes/
   menu.tscn, main.tscn (patio), hud.tscn, player.tscn
   levels/      courtyard, courtyard_ambience, capsule_dome (cúpula de cristal)
-  rooms/       room_precision, room_tracking, room_reflejos, secret_arena
-  enemies/     turret (salas), sentinel (simulación Omega)
+  rooms/       room_precision, room_tracking, room_reflejos, omega_run (Omega roguelite),
+               secret_arena (Omega v1.2, ya no se usa)
+  enemies/     turret (salas), sentinel, swarm, bastion, sniper_enemy (Omega)
   props/       aria, door, console, target, drone, portal, crate, jump_pad
   fx/          impact, target_break, score_popup, rocket, explosion, enemy_shot
   ui/          dialogue, transition, pause_menu, options_panel
@@ -121,9 +164,13 @@ scripts/
   vm_rig.gd            brazos, manos y animaciones de 1ª persona (recargas, inspección, sable)
   room.gd              pruebas: tiempo, combos, vidas, torretas, estrellas, recompensas
   hub.gd               patio: tutorial, armería, circuito, portal, historia
-  secret_arena.gd      rondas de la simulación Omega
-  ui/shop.gd           interfaz de la armería
-  enemies/turret.gd, enemies/sentinel.gd, fx/rocket.gd, fx/enemy_shot.gd, ...
+  autoload/run.gd      estado de una partida de Omega (armas, cartas, módulos); Game lo consulta
+  shot_tracer.gd       disparo con perforación y rebote
+  omega/               omega_run (escena), waves (oleadas), cards (cartas y fusiones), modules,
+                       abilities, ally_turret, lab y lab_ui (Laboratorio Omega)
+  ui/shop.gd           interfaz de la armería · ui/card_pick.gd pantalla de cartas
+  enemies/turret.gd, enemies/sentinel.gd, swarm.gd, bastion.gd, sniper_enemy.gd, fx/rocket.gd, ...
+tests/    pruebas automáticas (test_*.gd) · tools/run_tests.sh las corre
 shaders/  space_sky (cielo espacial), dome, portal, holo, scope
 sounds/   efectos y dos pistas de música (academia y Omega)
 ```

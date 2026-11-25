@@ -27,11 +27,15 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
   trajes y colores. Dificultad Fácil/Normal/Difícil.
 
 ## Motor y reglas técnicas
-- **Godot 4.7, renderer Forward Plus.** Los dos deben usar **exactamente la misma versión**; si no,
+- **Godot 4.7.2, renderer Forward Plus.** Los dos deben usar **exactamente la misma versión** (4.7.2); si no,
   Godot reescribe los `.tscn`/`.tres` y salen conflictos en Git.
 - Lenguaje: **GDScript**. Comentarios y textos del juego en **español**.
 - Escena principal: `res://scenes/menu.tscn`. Resolución base 1280×720.
 - Los sonidos y la música son síntesis propia (no usar audio con copyright).
+- **Pruebas:** `bash tools/run_tests.sh` (pruebas de `tests/` + cada escena en headless, en una copia del
+  proyecto para no tocar la partida guardada). Correrlas antes de cada PR; debe decir `TODO EN VERDE`.
+- Al abrir el proyecto Godot crea archivos `.uid`/`.import` nuevos: **súbanlos** en el mismo PR que el
+  script o recurso, para que los dos tengan los mismos y no haya conflictos.
 
 ## Arquitectura
 **Autoloads** (singletons, en `project.godot`):
@@ -40,6 +44,10 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
   `user://reflex_academy.cfg`. Señales: `progress_changed`, `economy_changed`, `rewarded`,
   `leveled_up`, `inventory_changed`, `settings_changed`, `prompt_changed`.
 - `Sfx` → `scripts/autoload/sfx.gd`: reproducción de efectos.
+- `Run` → `scripts/autoload/run.gd`: estado de una partida de la Simulación Omega (armas, cartas,
+  módulos, habilidad). **No se guarda.** Mientras `Run.active`, las funciones de estadísticas de `Game`
+  (`weapon_level`, `weapon_info`, `upgrade_level`, `max_lives`, `speed_multiplier`, `shot_mods`) responden
+  con la partida en vez de la armería; `Game.go_to()` termina la partida al cambiar de escena.
 - `Transition`, `Dialogue`, `PauseMenu` → escenas en `scenes/ui/`.
 
 **Scripts principales:**
@@ -51,8 +59,12 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
 | `scripts/hub.gd` (~410) | Patio: tutorial, armería, circuito, portal, historia |
 | `scripts/hud.gd` (~350) | HUD |
 | `scripts/ui/shop.gd` (~360) | Interfaz de la armería |
-| `scripts/secret_arena.gd` | Rondas de la Simulación Omega y jefe |
-| `scripts/enemies/turret.gd`, `sentinel.gd` | Enemigos |
+| `scripts/omega/omega_run.gd` | Simulación Omega roguelite: sectores, oleadas, jefes, cartas, victoria, laboratorio |
+| `scripts/omega/waves.gd`, `cards.gd`, `lab.gd` | Datos: oleadas y recompensas, cartas y fusiones, laboratorio |
+| `scripts/omega/modules.gd`, `abilities.gd` | Módulos de disparo (escuchan `player.target_hit`), dash y habilidad (C) |
+| `scripts/shot_tracer.gd` | Disparo con perforación y rebote (lo usa `player.gd`) |
+| `scripts/enemies/turret.gd`, `sentinel.gd`, `swarm.gd`, `bastion.gd`, `sniper_enemy.gd` | Enemigos (los de Omega heredan de `sentinel.gd`) |
+| `scripts/secret_arena.gd` | Omega de la v1.2 (ya no se usa; se conserva como referencia) |
 
 Estructura de carpetas: ver la sección **Estructura** del `README.md`.
 
@@ -75,14 +87,15 @@ guardar progreso en otras escenas.
 | Área | Responsable | Estado |
 |---|---|---|
 | Jugador, armas, animaciones 1ª persona | Oziel | hecho v1.2 |
-| _(nueva sala / modo / sistema)_ | Ángel | pendiente |
+| Simulación Omega roguelite (cartas, fusiones, enemigos nuevos, laboratorio) y pruebas automáticas | Ángel | v1.3, falta balance jugando |
+| Ganchos en `player.gd` para Omega (`target_hit`, dash, habilidad, `ShotTracer`) | Ángel (revisa Oziel) | PR aparte |
 | _(...)_ | | |
 
 ## Roadmap / ideas para la versión de presentación (v1.3+)
 Marcar con [x] al terminar. Ideas, no compromisos:
-- [ ] Definir entre los dos qué se agrega para la presentación
+- [x] Definir entre los dos qué se agrega para la presentación (Omega roguelite, ver `docs/superpowers/specs/`)
 - [ ] Nueva sala de prueba (p. ej. "Flick" o "Supervivencia")
-- [ ] Nuevo tipo de enemigo o jefe
+- [x] Nuevo tipo de enemigo o jefe (Enjambre, Bastión, Francotirador, Prime Alfa y Beta)
 - [ ] Tabla de récords / estadísticas por sala
 - [ ] Más misiones de historia con ARIA
 - [ ] Pulir menú, créditos con los nombres de los dos autores
@@ -90,4 +103,6 @@ Marcar con [x] al terminar. Ideas, no compromisos:
 ## Bitácora de cambios
 - **v1.2** (Oziel): sonidos blaster/sable, animaciones 1ª persona, inspección, práctica libre,
   dificultad, jefe Centinela Prime. Versión entregada antes de la colaboración.
-- **v1.3** (en curso): repo en GitHub, colaboración con Ángel.
+- **v1.3** (en curso): repo en GitHub, colaboración con Ángel. Simulación Omega convertida en roguelite
+  (autoload `Run`, cartas, módulos, habilidades, 3 fusiones, 3 enemigos nuevos, Núcleos Ω y Laboratorio;
+  se abre al graduarse) y pruebas automáticas headless (`tools/run_tests.sh`).
