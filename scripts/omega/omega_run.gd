@@ -9,6 +9,8 @@ enum State { READY, PICK, COUNTDOWN, RUNNING, BREAK, RESULTS }
 
 const WAVES := preload("res://scripts/omega/waves.gd")
 const CARD_PICK := preload("res://scripts/ui/card_pick.gd")
+const MODULES := preload("res://scripts/omega/modules.gd")
+const ABILITIES := preload("res://scripts/omega/abilities.gd")
 const SENTINEL := preload("res://scenes/enemies/sentinel.tscn")
 ## Escena de cada tipo de enemigo. Los que falten salen como centinela.
 const ENEMY_SCENES := {"sentinel": SENTINEL}
@@ -37,6 +39,8 @@ var bosses_killed := 0
 var won := false
 var rng := RandomNumberGenerator.new()
 var card_pick: CanvasLayer
+var modules: Node
+var abilities: Node
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _plan := {}
 var _queue: Array[String] = []
@@ -53,6 +57,13 @@ func _ready() -> void:
 	add_child(card_pick)
 	card_pick.picked.connect(_on_card_picked)
 	card_pick.reroll_requested.connect(_on_reroll)
+	modules = MODULES.new()
+	add_child(modules)
+	modules.setup(player)
+	modules.life_stolen.connect(_on_life_stolen)
+	abilities = ABILITIES.new()
+	add_child(abilities)
+	abilities.setup(player)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
 	var spawn: Node3D = $PlayerSpawn
@@ -107,6 +118,8 @@ func begin_run(start_weapon: String) -> void:
 	hud.hide_results()
 	_clear_enemies()
 	Run.start(start_weapon)
+	modules.reset()
+	abilities.reset()
 	sector = 1
 	wave = 1
 	score = 0
@@ -369,6 +382,7 @@ func _finish() -> void:
 	if card_pick.visible:
 		card_pick.hide_cards()
 	_clear_enemies()
+	abilities.stop_all()
 	var gw := _global_wave()
 	var record := gw > Game.omega_best_wave
 	Game.omega_best_wave = maxi(Game.omega_best_wave, gw)
@@ -418,6 +432,8 @@ func _clear_projectiles() -> void:
 func _update_hud() -> void:
 	var stage := "JEFE" if _plan.get("boss", false) else "%d/%d" % [wave, WAVES.WAVES_PER_SECTOR]
 	var goal := "SECTOR %d  ·  OLEADA %s  ·  ENEMIGOS %d  ·  %s" % [sector, stage, _alive + _queue.size(), _weapons_text()]
+	if abilities.status_text() != "":
+		goal += "  ·  " + abilities.status_text()
 	if _boss != null and is_instance_valid(_boss):
 		var hp: float = _boss.health_ratio()
 		goal = "%s  %s %d%%   ·   %s" % [_plan.get("boss_name", "JEFE"),
@@ -437,3 +453,11 @@ func _weapons_text() -> String:
 func _update_record() -> void:
 	record_label.text = "MEJOR OLEADA\n%d" % Game.omega_best_wave if Game.omega_best_wave > 0 else "MEJOR OLEADA\n—"
 	console.set_screen("RÉCORD\nOLEADA %d" % Game.omega_best_wave if Game.omega_best_wave > 0 else "OMEGA\nLISTA")
+
+
+## Módulo "Sifón": cada 15 bajas recuperas una vida.
+func _on_life_stolen() -> void:
+	if lives < Game.max_lives():
+		lives += 1
+		hud.set_lives(lives, Game.max_lives())
+		hud.toast("SIFÓN  ·  +1 VIDA", Color(0.5, 1.0, 0.65))

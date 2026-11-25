@@ -35,6 +35,8 @@ var _retarget := 0.0
 var _state := "cool"
 var _t := 0.0
 var _eye_mat: StandardMaterial3D
+var _slow := 1.0           # 1 = normal; menos = congelado o aturdido (módulos de Omega)
+var _slow_t := 0.0
 
 
 func _ready() -> void:
@@ -77,6 +79,12 @@ func _pick_orbit() -> void:
 		_angle = atan2(d.z, d.x)
 
 
+## Lo frena "factor" (0.5 = mitad de velocidad) durante "duration" segundos (congelar, EMP).
+func slow(factor: float, duration: float) -> void:
+	_slow = minf(_slow, factor)
+	_slow_t = maxf(_slow_t, duration)
+
+
 func is_alive() -> bool:
 	return _alive
 
@@ -113,27 +121,32 @@ func _process(delta: float) -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
-	ring.rotate_y(delta * 3.0)
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if _slow_t <= 0.0:
+			_slow = 1.0
+	var d := delta * _slow
+	ring.rotate_y(d * 3.0)
 	visual.scale = visual.scale.lerp(Vector3.ONE, 1.0 - exp(-8.0 * delta))
 	_retarget -= delta
 	if _retarget <= 0.0:
 		_pick_orbit()
-	_angle += _orbit * delta
+	_angle += _orbit * d
 	var center: Vector3 = player.global_position
 	var desired := center + Vector3(cos(_angle) * _radius, _height, sin(_angle) * _radius)
 	desired.y = maxf(desired.y, 1.6)
-	global_position += (desired - global_position).limit_length(speed * delta)
+	global_position += (desired - global_position).limit_length(speed * d)
 	var aim: Vector3 = center + Vector3(0, 1.1, 0)
 	if global_position.distance_to(aim) > 0.5:
 		look_at(aim, Vector3.UP)
 	match _state:
 		"cool":
-			_t -= delta
+			_t -= d
 			if _t <= 0.0:
 				_state = "charge"
 				_t = 0.0
 		"charge":
-			_t += delta
+			_t += d
 			var k := clampf(_t / charge_time, 0.0, 1.0)
 			_eye_mat.emission_energy_multiplier = lerpf(1.5, 9.0, k)
 			light.light_energy = k * 2.5
