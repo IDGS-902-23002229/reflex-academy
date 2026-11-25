@@ -26,6 +26,7 @@ func start(start_weapon: String) -> void:
 	active = true
 	slots.append(start_weapon)
 	levels[start_weapon] = 1
+	rerolls_left = Game.lab_level("reroll")
 	_notify()
 
 

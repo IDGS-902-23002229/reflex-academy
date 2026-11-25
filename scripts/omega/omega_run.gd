@@ -11,6 +11,9 @@ const WAVES := preload("res://scripts/omega/waves.gd")
 const CARD_PICK := preload("res://scripts/ui/card_pick.gd")
 const MODULES := preload("res://scripts/omega/modules.gd")
 const ABILITIES := preload("res://scripts/omega/abilities.gd")
+const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
+const CONSOLE := preload("res://scenes/props/console.tscn")
+const LAB_CONSOLE_POS := Vector3(-3.6, 0, 9)
 const SENTINEL := preload("res://scenes/enemies/sentinel.tscn")
 ## Escena de cada tipo de enemigo. Los que falten salen como centinela.
 const ENEMY_SCENES := {
@@ -47,6 +50,8 @@ var card_pick: CanvasLayer
 var modules: Node
 var abilities: Node
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
+var _kit_pending := false     ## falta elegir la carta del Kit de inicio
+var _lab_ui: CanvasLayer
 var _plan := {}
 var _queue: Array[String] = []
 var _spawn_timer := 0.0
@@ -69,6 +74,7 @@ func _ready() -> void:
 	abilities = ABILITIES.new()
 	add_child(abilities)
 	abilities.setup(player)
+	_setup_lab()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
 	var spawn: Node3D = $PlayerSpawn
@@ -141,6 +147,16 @@ func begin_run(start_weapon: String) -> void:
 	hud.marker_target = null
 	hud.show_room_panel(true)
 	hud.set_lives(lives, Game.max_lives())
+	if Game.lab_level("carta_inicial") > 0:
+		# Laboratorio: "Kit de inicio" (una carta común antes de la primera oleada)
+		state = State.PICK
+		_kit_pending = true
+		card_pick.show_cards("KIT DE INICIO — ELIGE UNA", Run.draw_cards(rng, 3, "comun"))
+		return
+	await _countdown_and_start()
+
+
+func _countdown_and_start() -> void:
 	state = State.COUNTDOWN
 	Game.input_locked = true
 	for n in ["3", "2", "1"]:
@@ -290,6 +306,11 @@ func _on_card_picked(card: Dictionary) -> void:
 	match card.get("type", ""):
 		"start":
 			begin_run(card["target"])
+			return
+		_ when _kit_pending:
+			_kit_pending = false
+			_apply_card(card)
+			_countdown_and_start()
 			return
 		"replace":
 			var pending := _pending_card.duplicate()
@@ -466,3 +487,28 @@ func _on_life_stolen() -> void:
 		lives += 1
 		hud.set_lives(lives, Game.max_lives())
 		hud.toast("SIFÓN  ·  +1 VIDA", Color(0.5, 1.0, 0.65))
+
+
+# ------------------------------------------------------------------ LABORATORIO
+## Consola del Laboratorio Omega junto a la de inicio (solo funciona fuera de una partida).
+func _setup_lab() -> void:
+	_lab_ui = LAB_UI.new()
+	add_child(_lab_ui)
+	var lab_console = CONSOLE.instantiate()
+	lab_console.name = "LabConsole"
+	add_child(lab_console)
+	lab_console.position = LAB_CONSOLE_POS
+	lab_console.rotation.y = console.rotation.y
+	lab_console.prompt = "[E]  LABORATORIO OMEGA"
+	lab_console.activated.connect(_open_lab)
+	_lab_ui.closed.connect(func(): lab_console.set_screen("LAB\nΩ %d" % Game.omega_cores))
+	lab_console.set_screen.call_deferred("LAB\nΩ %d" % Game.omega_cores)
+
+
+func _open_lab() -> void:
+	if state != State.READY and state != State.RESULTS:
+		Sfx.play("deny")
+		return
+	if Dialogue.is_blocking():
+		return
+	_lab_ui.open()

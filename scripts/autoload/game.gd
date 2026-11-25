@@ -18,6 +18,7 @@ const SAVE_PATH := "user://reflex_academy.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const HUB_SCENE := "res://scenes/main.tscn"
 const SECRET_SCENE := "res://scenes/rooms/omega_run.tscn"
+const LAB_DATA := preload("res://scripts/omega/lab.gd")
 
 ## Las tres pruebas, en orden. "requires" = sala que hay que aprobar antes.
 const ROOMS := {
@@ -403,6 +404,24 @@ func lab_level(id: String) -> int:
 	return int(omega_lab.get(id, 0))
 
 
+## Precio del siguiente nivel en Núcleos Ω (0 = ya está al máximo).
+func lab_price(id: String) -> int:
+	var prices: Array = LAB_DATA.LAB[id]["prices"]
+	var lvl := lab_level(id)
+	return int(prices[lvl]) if lvl < prices.size() else 0
+
+
+func buy_lab(id: String) -> bool:
+	var price := lab_price(id)
+	if price <= 0 or (not dev_mode and omega_cores < price):
+		return false
+	if not dev_mode:
+		omega_cores -= price
+	omega_lab[id] = lab_level(id) + 1
+	_after_purchase()
+	return true
+
+
 ## Cuántas cosas faltan para el nivel oculto (para el letrero del portal).
 func completion() -> Vector2i:
 	var done := 0
@@ -567,7 +586,7 @@ func jet_multiplier() -> float:
 
 func max_lives() -> int:
 	if Run.active:
-		return 3 + Run.perk_stacks("vida")
+		return 3 + lab_level("vida_inicial") + Run.perk_stacks("vida")
 	return 3 + upgrade_level("escudo")
 
 
