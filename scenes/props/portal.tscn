@@ -1,0 +1,154 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/portal.gd" id="1_portal"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="2_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_magenta.tres" id="3_neonmagenta"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_red.tres" id="4_neonred"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="5_panel"]
+
+[ext_resource type="Shader" path="res://shaders/portal.gdshader" id="6_portal"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="CylinderMesh" id="cyl_2"]
+top_radius = 1.3
+bottom_radius = 1.5
+height = 0.2
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="torus_3"]
+inner_radius = 1.3
+outer_radius = 1.42
+rings = 48
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="torus_4"]
+inner_radius = 1.45
+outer_radius = 1.66
+rings = 64
+ring_segments = 10
+
+[sub_resource type="BoxMesh" id="box_5"]
+size = Vector3(0.25, 3.2, 0.4)
+
+[sub_resource type="ShaderMaterial" id="disk_mat_6"]
+shader = ExtResource("6_portal")
+
+[sub_resource type="QuadMesh" id="disk_mesh_7"]
+size = Vector2(2.9, 2.9)
+
+[sub_resource type="BoxShape3D" id="trig_shape_8"]
+size = Vector3(3.4, 3, 2.6)
+
+[sub_resource type="Gradient" id="p_grad_9"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1.5, 0.4, 1.6, 0, 2.5, 0.6, 2.2, 1, 0.4, 0.6, 2, 0)
+
+[sub_resource type="StandardMaterial3D" id="p_mat_10"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1)
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="p_mesh_11"]
+radius = 0.035
+height = 0.07
+radial_segments = 6
+rings = 3
+material = SubResource("p_mat_10")
+
+[node name="Portal" type="Node3D"]
+script = ExtResource("1_portal")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("cyl_2")
+material_override = ExtResource("2_metaldark")
+
+[node name="BaseGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+mesh = SubResource("torus_3")
+material_override = ExtResource("3_neonmagenta")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.75, 0)
+mesh = SubResource("torus_4")
+material_override = ExtResource("4_neonred")
+
+[node name="PylonL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.6, 0)
+mesh = SubResource("box_5")
+material_override = ExtResource("5_panel")
+
+[node name="PylonR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.6, 0)
+mesh = SubResource("box_5")
+material_override = ExtResource("5_panel")
+
+[node name="Disk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("disk_mesh_7")
+material_override = SubResource("disk_mat_6")
+cast_shadow = 0
+visible = false
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+font = SubResource("font_1")
+font_size = 64
+pixel_size = 0.01
+text = "? ? ?"
+modulate = Color(2.2, 0.6, 1.9, 1)
+outline_size = 10
+outline_modulate = Color(0.1, 0, 0.08, 1)
+
+[node name="Status" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+font = SubResource("font_1")
+font_size = 30
+pixel_size = 0.01
+text = ""
+modulate = Color(1, 0.85, 1, 1)
+outline_size = 6
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Trigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.3)
+
+[node name="Shape" type="CollisionShape3D" parent="Trigger"]
+shape = SubResource("trig_shape_8")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0.6)
+light_color = Color(1, 0.3, 0.85, 1)
+light_energy = 0.6
+omni_range = 7
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.75, 0)
+emitting = false
+amount = 60
+lifetime = 1.6
+mesh = SubResource("p_mesh_11")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.05
+emission_ring_radius = 1.55
+emission_ring_inner_radius = 1.4
+direction = Vector3(0, 1, 0)
+spread = 30
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.6
+radial_accel_min = -0.8
+radial_accel_max = -0.4
+color_ramp = SubResource("p_grad_9")

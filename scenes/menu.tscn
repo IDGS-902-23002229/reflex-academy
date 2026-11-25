@@ -1,0 +1,218 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/courtyard.tscn" id="2_courtyard"]
+
+[ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="3_orbitcamera"]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="4_theme"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/options_panel.tscn" id="5_optionspanel"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="LabelSettings" id="title_ls_2"]
+font = SubResource("font_1")
+font_size = 68
+font_color = Color(0.65, 1, 1, 1)
+outline_size = 10
+outline_color = Color(0, 0.08, 0.12, 1)
+shadow_size = 18
+shadow_color = Color(0, 0.6, 0.85, 0.45)
+
+[sub_resource type="LabelSettings" id="sub_ls_3"]
+font = SubResource("font_1")
+font_size = 18
+font_color = Color(1, 0.62, 0.3, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="small_ls_4"]
+font_size = 14
+font_color = Color(0.8, 0.88, 0.95, 0.85)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="rec_ls_5"]
+font = SubResource("font_1")
+font_size = 16
+font_color = Color(0.85, 0.95, 1, 1)
+outline_size = 5
+outline_color = Color(0, 0, 0, 0.85)
+
+[node name="Menu" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="Courtyard" parent="." instance=ExtResource("2_courtyard")]
+
+[node name="OrbitCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 30)
+script = ExtResource("3_orbitcamera")
+current = true
+fov = 60
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Shade" type="ColorRect" parent="UI"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1
+offset_right = 620
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.02, 0.05, 0.62)
+
+[node name="Center" type="MarginContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1
+offset_right = 620
+grow_vertical = 2
+theme = ExtResource("4_theme")
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_right = 40
+
+[node name="VBox" type="VBoxContainer" parent="UI/Center"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="UI/Center/VBox"]
+layout_mode = 2
+text = "REFLEX\nACADEMY"
+label_settings = SubResource("title_ls_2")
+
+[node name="Subtitle" type="Label" parent="UI/Center/VBox"]
+layout_mode = 2
+text = "PROGRAMA DE ENTRENAMIENTO  ·  DIVISIÓN VANGUARDIA"
+label_settings = SubResource("sub_ls_3")
+
+[node name="Spacer" type="Control" parent="UI/Center/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 18)
+
+[node name="Buttons" type="VBoxContainer" parent="UI/Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Continue" type="Button" parent="UI/Center/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 50)
+text = "CONTINUAR"
+alignment = 0
+
+[node name="NewGame" type="Button" parent="UI/Center/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 50)
+text = "NUEVA PARTIDA"
+alignment = 0
+
+[node name="Options" type="Button" parent="UI/Center/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 50)
+text = "OPCIONES"
+alignment = 0
+
+[node name="Controls" type="Button" parent="UI/Center/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 50)
+text = "CONTROLES"
+alignment = 0
+
+[node name="Quit" type="Button" parent="UI/Center/VBox/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 50)
+text = "SALIR"
+alignment = 0
+
+[node name="Info" type="Label" parent="UI/Center/VBox"]
+layout_mode = 2
+text = ""
+label_settings = SubResource("small_ls_4")
+
+[node name="Credits" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 64
+offset_top = -48
+offset_right = 900
+offset_bottom = -20
+grow_vertical = 0
+text = "Oziel Alejandro Pavón Gabriel  ·  IDGS-1002  ·  Creación de Videojuegos  ·  UTL 2026"
+label_settings = SubResource("small_ls_4")
+
+[node name="Records" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -420
+offset_top = -150
+offset_right = -40
+offset_bottom = -30
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+text = "RÉCORDS"
+label_settings = SubResource("rec_ls_5")
+
+[node name="ControlsPanel" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+
+[node name="Dim" type="ColorRect" parent="UI/ControlsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="UI/ControlsPanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300
+offset_top = -250
+offset_right = 300
+offset_bottom = 250
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="UI/ControlsPanel/Panel"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/ControlsPanel/Panel/Margin"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="UI/ControlsPanel/Panel/Margin/VBox"]
+layout_mode = 2
+text = "CONTROLES"
+label_settings = SubResource("sub_ls_3")
+
+[node name="Text" type="Label" parent="UI/ControlsPanel/Panel/Margin/VBox"]
+layout_mode = 2
+text = "W A S D / Flechas      Moverse\nMouse      Mirar\nShift      Correr\nEspacio      Saltar (en el aire: jetpack)\nClic izquierdo      Disparar (mantén con rifle y minigun)\nClic derecho      Apuntar · mira telescópica · bloquear con espada\n1 a 7 · rueda · Q      Cambiar de arma\nR      Recargar\nE / Enter      Interactuar · continuar diálogo\nV      Cámara 1ª / 3ª persona\nF      Inspeccionar arma   ·   G  Saludar (3ª persona)\nRetroceso      Reaparecer   ·   F11  Pantalla completa   ·   Esc  Pausa"
+
+[node name="Close" type="Button" parent="UI/ControlsPanel/Panel/Margin/VBox"]
+layout_mode = 2
+text = "CERRAR"
+
+[node name="Options" parent="UI" instance=ExtResource("5_optionspanel")]

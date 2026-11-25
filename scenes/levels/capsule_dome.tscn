@@ -1,0 +1,75 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://shaders/dome.gdshader" id="1_dome"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan_dim.tres" id="2_neoncyandim"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="3_panel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="4_neoncyan"]
+
+[sub_resource type="ShaderMaterial" id="dome_mat_1"]
+shader = ExtResource("1_dome")
+
+[sub_resource type="SphereMesh" id="dome_mesh_2"]
+radius = 66
+height = 66
+is_hemisphere = true
+radial_segments = 96
+rings = 32
+
+[sub_resource type="TorusMesh" id="arch_mesh_3"]
+inner_radius = 65.75
+outer_radius = 66
+rings = 160
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="torus_4"]
+inner_radius = 4.5
+outer_radius = 5.2
+rings = 64
+ring_segments = 8
+
+[node name="Capsule" type="Node3D"]
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
+mesh = SubResource("dome_mesh_2")
+material_override = SubResource("dome_mat_1")
+cast_shadow = 0
+
+[node name="Arch0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -4, 0)
+mesh = SubResource("arch_mesh_3")
+material_override = ExtResource("2_neoncyandim")
+cast_shadow = 0
+
+[node name="Arch1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0, -4, 0)
+mesh = SubResource("arch_mesh_3")
+material_override = ExtResource("2_neoncyandim")
+cast_shadow = 0
+
+[node name="Arch2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.707107, 0.707107, 0, 0, 0, -1, -0.707107, 0.707107, 0, 0, -4, 0)
+mesh = SubResource("arch_mesh_3")
+material_override = ExtResource("3_panel")
+cast_shadow = 0
+
+[node name="Arch3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.707107, 0.707107, 0, 0, 0, -1, -0.707107, -0.707107, 0, 0, -4, 0)
+mesh = SubResource("arch_mesh_3")
+material_override = ExtResource("3_panel")
+cast_shadow = 0
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 61.6, 0)
+mesh = SubResource("torus_4")
+material_override = ExtResource("4_neoncyan")
+cast_shadow = 0
+
+[node name="CrownLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 58, 0)
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 1.5
+omni_range = 30

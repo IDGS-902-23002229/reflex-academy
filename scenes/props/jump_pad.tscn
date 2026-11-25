@@ -1,0 +1,105 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/jump_pad.gd" id="1_jumppad"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="2_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/holo_floor_cyan.tres" id="3_holofloorcyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="4_neoncyan"]
+
+[sub_resource type="CylinderShape3D" id="pad_shape_1"]
+radius = 1
+height = 0.6
+
+[sub_resource type="CylinderMesh" id="cyl_2"]
+top_radius = 1.25
+bottom_radius = 1.35
+height = 0.08
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="cyl_3"]
+top_radius = 0.75
+bottom_radius = 0.75
+height = 0.02
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="torus_4"]
+inner_radius = 0.9
+outer_radius = 1.05
+rings = 48
+ring_segments = 8
+
+[sub_resource type="PrismMesh" id="prism_5"]
+size = Vector3(0.5, 0.35, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="spark_mat_6"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="spark_mesh_7"]
+radius = 0.03
+height = 0.06
+radial_segments = 6
+rings = 3
+material = SubResource("spark_mat_6")
+
+[sub_resource type="Gradient" id="spark_grad_8"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.4, 2.2, 3, 1, 0.1, 0.6, 1, 0)
+
+[node name="JumpPad" type="Area3D"]
+script = ExtResource("1_jumppad")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("pad_shape_1")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("cyl_2")
+material_override = ExtResource("2_metaldark")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("cyl_3")
+material_override = ExtResource("3_holofloorcyan")
+
+[node name="Ring" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+
+[node name="RingMesh" type="MeshInstance3D" parent="Ring"]
+mesh = SubResource("torus_4")
+material_override = ExtResource("4_neoncyan")
+
+[node name="Arrow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.1, 0)
+mesh = SubResource("prism_5")
+material_override = ExtResource("4_neoncyan")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+amount = 24
+lifetime = 1.2
+mesh = SubResource("spark_mesh_7")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.01
+emission_ring_radius = 0.95
+emission_ring_inner_radius = 0.7
+direction = Vector3(0, 1, 0)
+spread = 5
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1
+initial_velocity_max = 2.5
+color_ramp = SubResource("spark_grad_8")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+light_color = Color(0.2, 0.8, 1, 1)
+light_energy = 1.5
+omni_range = 4.5

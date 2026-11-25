@@ -1,0 +1,11 @@
+# Normaliza finales de línea para que Windows no marque todo como cambiado
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.ttf binary
+*.zip binary
+*.exe binary

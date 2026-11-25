@@ -1,0 +1,170 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/door.gd" id="1_door"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="2_panel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="3_neoncyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="4_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/wall.tres" id="5_wall"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/hazard.tres" id="6_hazard"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/holo_floor_cyan.tres" id="7_holofloorcyan"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="BoxMesh" id="box_2"]
+size = Vector3(0.5, 5, 0.6)
+
+[sub_resource type="BoxMesh" id="box_3"]
+size = Vector3(4.5, 0.8, 0.6)
+
+[sub_resource type="BoxMesh" id="box_4"]
+size = Vector3(0.06, 4.6, 0.62)
+
+[sub_resource type="BoxMesh" id="box_5"]
+size = Vector3(3.6, 4.2, 0.2)
+
+[sub_resource type="BoxMesh" id="box_6"]
+size = Vector3(1.6, 4.1, 0.15)
+
+[sub_resource type="BoxMesh" id="box_7"]
+size = Vector3(0.05, 3.2, 0.17)
+
+[sub_resource type="BoxMesh" id="box_8"]
+size = Vector3(1.6, 0.35, 0.16)
+
+[sub_resource type="BoxMesh" id="box_9"]
+size = Vector3(3.4, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="box_10"]
+size = Vector3(4, 0.04, 2.6)
+
+[sub_resource type="BoxShape3D" id="door_shape_11"]
+size = Vector3(4.6, 5, 0.6)
+
+[sub_resource type="BoxShape3D" id="trigger_shape_12"]
+size = Vector3(4, 3, 3)
+
+[node name="Door" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="FrameL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.5, 0)
+mesh = SubResource("box_2")
+material_override = ExtResource("2_panel")
+
+[node name="FrameR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.5, 0)
+mesh = SubResource("box_2")
+material_override = ExtResource("2_panel")
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+mesh = SubResource("box_3")
+material_override = ExtResource("2_panel")
+
+[node name="FrameStripL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.74, 2.3, 0)
+mesh = SubResource("box_4")
+material_override = ExtResource("3_neoncyan")
+
+[node name="FrameStripR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.74, 2.3, 0)
+mesh = SubResource("box_4")
+material_override = ExtResource("3_neoncyan")
+
+[node name="Backing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -0.3)
+mesh = SubResource("box_5")
+material_override = ExtResource("4_metaldark")
+
+[node name="PanelL" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 0)
+
+[node name="Slab" type="MeshInstance3D" parent="PanelL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("box_6")
+material_override = ExtResource("5_wall")
+
+[node name="Stripe" type="MeshInstance3D" parent="PanelL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 2.05, 0)
+mesh = SubResource("box_7")
+material_override = ExtResource("3_neoncyan")
+
+[node name="Hazard" type="MeshInstance3D" parent="PanelL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("box_8")
+material_override = ExtResource("6_hazard")
+
+[node name="PanelR" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0)
+
+[node name="Slab" type="MeshInstance3D" parent="PanelR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("box_6")
+material_override = ExtResource("5_wall")
+
+[node name="Stripe" type="MeshInstance3D" parent="PanelR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 2.05, 0)
+mesh = SubResource("box_7")
+material_override = ExtResource("3_neoncyan")
+
+[node name="Hazard" type="MeshInstance3D" parent="PanelR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("box_8")
+material_override = ExtResource("6_hazard")
+
+[node name="StatusLight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 0.32)
+mesh = SubResource("box_9")
+material_override = ExtResource("3_neoncyan")
+
+[node name="FloorPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 1.5)
+mesh = SubResource("box_10")
+material_override = ExtResource("7_holofloorcyan")
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 0.35)
+font = SubResource("font_1")
+font_size = 72
+pixel_size = 0.01
+text = "SALA 1\nPRECISIÓN"
+modulate = Color(0.6, 2, 2.4, 1)
+outline_size = 12
+outline_modulate = Color(0, 0.1, 0.15, 1)
+
+[node name="Status" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0.33)
+font = SubResource("font_1")
+font_size = 34
+pixel_size = 0.01
+text = "DISPONIBLE"
+modulate = Color(1, 1, 1, 1)
+outline_size = 8
+outline_modulate = Color(0, 0, 0, 1)
+
+[node name="Blocker" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("door_shape_11")
+
+[node name="Trigger" type="Area3D" parent="."]
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.8)
+shape = SubResource("trigger_shape_12")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 1.3)
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 1.2
+omni_range = 6

@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/crate_albedo.png" id="1_cratealbedo"]
+
+[ext_resource type="Texture2D" path="res://textures/crate_normal.png" id="2_cratenormal"]
+
+[resource]
+resource_name = "crate"
+albedo_texture = ExtResource("1_cratealbedo")
+normal_texture = ExtResource("2_cratenormal")
+metallic = 0.45
+roughness = 0.5
+normal_enabled = true
+uv1_triplanar = true
+uv1_world_triplanar = false
+uv1_triplanar_sharpness = 8
+uv1_scale = Vector3(0.6667, 0.6667, 0.6667)
+uv1_offset = Vector3(0.5, 0.5, 0.5)

@@ -1,0 +1,1384 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="ShaderMaterial" path="res://materials/space_sky.tres" id="1_spacesky"]
+
+[ext_resource type="Script" path="res://scripts/spinner.gd" id="2_spinner"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/crate.tscn" id="3_crate"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/target.tscn" id="4_target"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/jump_pad.tscn" id="5_jumppad"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/floor.tres" id="6_floor"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/wall.tres" id="7_wall"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="8_neoncyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_orange.tres" id="9_neonorange"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="10_panel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/holo_floor_cyan.tres" id="11_holofloorcyan"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/aria.tscn" id="12_aria"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/hazard.tres" id="13_hazard"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="14_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/holo_floor_magenta.tres" id="15_holofloormagen"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_magenta.tres" id="16_neonmagenta"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/glass.tres" id="17_glass"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/courtyard_ambience.tscn" id="18_courtyardambie"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/capsule_dome.tscn" id="19_capsuledome"]
+
+[sub_resource type="Sky" id="sky_1"]
+sky_material = ExtResource("1_spacesky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env_2"]
+background_mode = 2
+sky = SubResource("sky_1")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.44, 0.62, 1)
+ambient_light_energy = 0.95
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.05
+tonemap_white = 6
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.2
+glow_enabled = true
+glow_intensity = 0.9
+glow_strength = 1
+glow_bloom = 0.05
+glow_blend_mode = 1
+glow_hdr_threshold = 1
+fog_enabled = true
+fog_light_color = Color(0.3, 0.28, 0.45, 1)
+fog_density = 0.004
+fog_sky_affect = 0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.12
+
+[sub_resource type="SystemFont" id="font_3"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="TorusMesh" id="torus_4"]
+inner_radius = 1
+outer_radius = 1.08
+rings = 64
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="torus_5"]
+inner_radius = 1.3
+outer_radius = 1.36
+rings = 64
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="torus_6"]
+inner_radius = 1.62
+outer_radius = 1.66
+rings = 64
+ring_segments = 8
+
+[node name="Courtyard" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env_2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.469472, 0.467891, -0.748782, 0, 0.848048, 0.529919, 0.882948, -0.248782, 0.398134, 0, 0, 0)
+light_color = Color(1, 0.82, 0.66, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 90
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.5, -0.663414, 0.55667, 0, 0.642788, 0.766044, -0.866025, 0.383022, -0.321394, 0, 0, 0)
+light_color = Color(0.5, 0.6, 1, 1)
+light_energy = 0.25
+sky_mode = 1
+
+[node name="Arena" type="Node3D" parent="."]
+
+[node name="Floor" type="CSGBox3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(84, 1, 84)
+material = ExtResource("6_floor")
+
+[node name="Walls" type="Node3D" parent="Arena"]
+
+[node name="WallNorth" type="CSGBox3D" parent="Arena/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -42.5)
+use_collision = true
+size = Vector3(86, 10, 1)
+material = ExtResource("7_wall")
+
+[node name="WallSouth" type="CSGBox3D" parent="Arena/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 42.5)
+use_collision = true
+size = Vector3(86, 10, 1)
+material = ExtResource("7_wall")
+
+[node name="WallWest" type="CSGBox3D" parent="Arena/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 5, 0)
+use_collision = true
+size = Vector3(1, 10, 84)
+material = ExtResource("7_wall")
+
+[node name="WallEast" type="CSGBox3D" parent="Arena/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 5, 0)
+use_collision = true
+size = Vector3(1, 10, 84)
+material = ExtResource("7_wall")
+
+[node name="NeonTrims" type="Node3D" parent="Arena"]
+
+[node name="BaseN" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -41.95)
+use_collision = false
+size = Vector3(84, 0.1, 0.06)
+material = ExtResource("8_neoncyan")
+
+[node name="TopN" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, -41.95)
+use_collision = false
+size = Vector3(84, 0.1, 0.06)
+material = ExtResource("9_neonorange")
+
+[node name="BaseS" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 41.95)
+use_collision = false
+size = Vector3(84, 0.1, 0.06)
+material = ExtResource("8_neoncyan")
+
+[node name="TopS" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, 41.95)
+use_collision = false
+size = Vector3(84, 0.1, 0.06)
+material = ExtResource("9_neonorange")
+
+[node name="BaseW" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.95, 0.3, 0)
+use_collision = false
+size = Vector3(0.06, 0.1, 84)
+material = ExtResource("8_neoncyan")
+
+[node name="TopW" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.95, 9.6, 0)
+use_collision = false
+size = Vector3(0.06, 0.1, 84)
+material = ExtResource("9_neonorange")
+
+[node name="BaseE" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.95, 0.3, 0)
+use_collision = false
+size = Vector3(0.06, 0.1, 84)
+material = ExtResource("8_neoncyan")
+
+[node name="TopE" type="CSGBox3D" parent="Arena/NeonTrims"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.95, 9.6, 0)
+use_collision = false
+size = Vector3(0.06, 0.1, 84)
+material = ExtResource("9_neonorange")
+
+[node name="WallRibs" type="Node3D" parent="Arena"]
+
+[node name="RibN0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 5, -41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripN0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 5, -41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibS0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 5, 41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripS0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 5, 41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, -36)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, -36)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, -36)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE0" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, -36)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibN1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5, -41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripN1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5, -41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibS1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5, 41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripS1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5, 41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, -24)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, -24)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, -24)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE1" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, -24)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW2" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, -12)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW2" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, -12)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE2" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, -12)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE2" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, -12)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW3" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, 0)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW3" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, 0)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE3" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, 0)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE3" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, 0)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW4" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, 12)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW4" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, 12)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE4" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, 12)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE4" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, 12)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibN5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, -41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripN5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, -41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibS5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, 41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripS5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, 41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, 24)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, 24)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, 24)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE5" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, 24)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibN6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 5, -41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripN6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 5, -41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibS6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 5, 41.7)
+use_collision = true
+size = Vector3(0.8, 10, 0.6)
+material = ExtResource("10_panel")
+
+[node name="RibStripS6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 5, 41.38)
+use_collision = false
+size = Vector3(0.12, 8.5, 0.05)
+material = ExtResource("8_neoncyan")
+
+[node name="RibW6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.7, 5, 36)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripW6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.38, 5, 36)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="RibE6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.7, 5, 36)
+use_collision = true
+size = Vector3(0.6, 10, 0.8)
+material = ExtResource("10_panel")
+
+[node name="RibStripE6" type="CSGBox3D" parent="Arena/WallRibs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.38, 5, 36)
+use_collision = false
+size = Vector3(0.05, 8.5, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="CornerPylons" type="Node3D" parent="Arena"]
+
+[node name="Pylon0" type="CSGCylinder3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 6, -39.5)
+use_collision = true
+radius = 1.6
+height = 12
+sides = 8
+material = ExtResource("10_panel")
+
+[node name="PylonBandLow0" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 3, -39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBandHigh0" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 9, -39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBeacon0" type="CSGSphere3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 12.4, -39.5)
+radius = 0.5
+radial_segments = 16
+rings = 8
+material = ExtResource("9_neonorange")
+
+[node name="Pylon1" type="CSGCylinder3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 6, -39.5)
+use_collision = true
+radius = 1.6
+height = 12
+sides = 8
+material = ExtResource("10_panel")
+
+[node name="PylonBandLow1" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 3, -39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBandHigh1" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 9, -39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBeacon1" type="CSGSphere3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 12.4, -39.5)
+radius = 0.5
+radial_segments = 16
+rings = 8
+material = ExtResource("9_neonorange")
+
+[node name="Pylon2" type="CSGCylinder3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 6, 39.5)
+use_collision = true
+radius = 1.6
+height = 12
+sides = 8
+material = ExtResource("10_panel")
+
+[node name="PylonBandLow2" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 3, 39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBandHigh2" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 9, 39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBeacon2" type="CSGSphere3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 12.4, 39.5)
+radius = 0.5
+radial_segments = 16
+rings = 8
+material = ExtResource("9_neonorange")
+
+[node name="Pylon3" type="CSGCylinder3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 6, 39.5)
+use_collision = true
+radius = 1.6
+height = 12
+sides = 8
+material = ExtResource("10_panel")
+
+[node name="PylonBandLow3" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 3, 39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBandHigh3" type="CSGTorus3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 9, 39.5)
+inner_radius = 1.58
+outer_radius = 1.78
+sides = 8
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="PylonBeacon3" type="CSGSphere3D" parent="Arena/CornerPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 12.4, 39.5)
+radius = 0.5
+radial_segments = 16
+rings = 8
+material = ExtResource("9_neonorange")
+
+[node name="SpawnZone" type="Node3D" parent="."]
+
+[node name="SpawnPad" type="CSGCylinder3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 26)
+use_collision = true
+radius = 2.6
+height = 0.08
+sides = 48
+material = ExtResource("11_holofloorcyan")
+
+[node name="SpawnRing" type="CSGTorus3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 26)
+inner_radius = 2.5
+outer_radius = 2.75
+sides = 64
+ring_sides = 6
+material = ExtResource("8_neoncyan")
+
+[node name="LampPost0" type="CSGBox3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 29)
+use_collision = true
+size = Vector3(0.35, 4, 0.35)
+material = ExtResource("10_panel")
+
+[node name="LampStrip0" type="CSGBox3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2, 29)
+use_collision = false
+size = Vector3(0.06, 3.2, 0.37)
+material = ExtResource("8_neoncyan")
+
+[node name="LampHead0" type="CSGBox3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.05, 29)
+use_collision = false
+size = Vector3(0.6, 0.18, 0.6)
+material = ExtResource("8_neoncyan")
+
+[node name="LampPost1" type="CSGBox3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 29)
+use_collision = true
+size = Vector3(0.35, 4, 0.35)
+material = ExtResource("10_panel")
+
+[node name="LampStrip1" type="CSGBox3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2, 29)
+use_collision = false
+size = Vector3(0.06, 3.2, 0.37)
+material = ExtResource("8_neoncyan")
+
+[node name="LampHead1" type="CSGBox3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4.05, 29)
+use_collision = false
+size = Vector3(0.6, 0.18, 0.6)
+material = ExtResource("8_neoncyan")
+
+[node name="SpawnLight" type="OmniLight3D" parent="SpawnZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 27)
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 1
+omni_range = 8
+
+[node name="Plaza" type="Node3D" parent="."]
+
+[node name="PlazaFloor" type="CSGCylinder3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 4)
+use_collision = true
+radius = 10
+height = 0.06
+sides = 64
+material = ExtResource("11_holofloorcyan")
+
+[node name="PlazaRing" type="CSGTorus3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4)
+inner_radius = 9.85
+outer_radius = 10.15
+sides = 96
+ring_sides = 6
+material = ExtResource("8_neoncyan")
+
+[node name="Pedestal" type="CSGCylinder3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 4)
+use_collision = true
+radius = 1.8
+height = 0.9
+sides = 8
+material = ExtResource("10_panel")
+
+[node name="PedestalBand" type="CSGTorus3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 4)
+inner_radius = 1.79
+outer_radius = 1.92
+sides = 8
+ring_sides = 4
+material = ExtResource("8_neoncyan")
+
+[node name="ARIA" parent="Plaza" instance=ExtResource("12_aria")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.9, 4)
+
+[node name="Hologram" type="Node3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 4)
+
+[node name="RingATilt" type="Node3D" parent="Plaza/Hologram"]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866025, 0, 0.866025, 0.5, 0, 0, 0)
+
+[node name="RingA" type="MeshInstance3D" parent="Plaza/Hologram/RingATilt"]
+mesh = SubResource("torus_4")
+material_override = ExtResource("8_neoncyan")
+script = ExtResource("2_spinner")
+speed_degrees = 90
+
+[node name="RingBTilt" type="Node3D" parent="Plaza/Hologram"]
+transform = Transform3D(0.34202, -0.939693, 0, 0.939693, 0.34202, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="RingB" type="MeshInstance3D" parent="Plaza/Hologram/RingBTilt"]
+mesh = SubResource("torus_5")
+material_override = ExtResource("9_neonorange")
+script = ExtResource("2_spinner")
+speed_degrees = -70
+
+[node name="RingCTilt" type="Node3D" parent="Plaza/Hologram"]
+transform = Transform3D(0.906308, -0.422618, 0, 0.383022, 0.821394, -0.422618, 0.178606, 0.383022, 0.906308, 0, 0, 0)
+
+[node name="RingC" type="MeshInstance3D" parent="Plaza/Hologram/RingCTilt"]
+mesh = SubResource("torus_6")
+material_override = ExtResource("8_neoncyan")
+script = ExtResource("2_spinner")
+speed_degrees = 50
+
+[node name="HoloLight" type="OmniLight3D" parent="Plaza"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 4)
+light_color = Color(0.2, 0.85, 1, 1)
+light_energy = 3
+omni_range = 13
+
+[node name="Covers" type="Node3D" parent="Plaza"]
+
+[node name="Cover0" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.6, -4)
+use_collision = true
+size = Vector3(4, 1.2, 0.6)
+material = ExtResource("13_hazard")
+
+[node name="CoverCap0" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.22, -4)
+use_collision = true
+size = Vector3(4.04, 0.08, 0.64)
+material = ExtResource("14_metaldark")
+
+[node name="Cover1" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.6, -4)
+use_collision = true
+size = Vector3(4, 1.2, 0.6)
+material = ExtResource("13_hazard")
+
+[node name="CoverCap1" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.22, -4)
+use_collision = true
+size = Vector3(4.04, 0.08, 0.64)
+material = ExtResource("14_metaldark")
+
+[node name="Cover2" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0.6, 15)
+use_collision = true
+size = Vector3(4, 1.2, 0.6)
+material = ExtResource("13_hazard")
+
+[node name="CoverCap2" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 1.22, 15)
+use_collision = true
+size = Vector3(4.04, 0.08, 0.64)
+material = ExtResource("14_metaldark")
+
+[node name="Cover3" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0.6, 15)
+use_collision = true
+size = Vector3(4, 1.2, 0.6)
+material = ExtResource("13_hazard")
+
+[node name="CoverCap3" type="CSGBox3D" parent="Plaza/Covers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 1.22, 15)
+use_collision = true
+size = Vector3(4.04, 0.08, 0.64)
+material = ExtResource("14_metaldark")
+
+[node name="ShootingRange" type="Node3D" parent="."]
+
+[node name="RangeFloor" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -28)
+use_collision = true
+size = Vector3(40, 0.06, 26)
+material = ExtResource("15_holofloormagen")
+
+[node name="Counter" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -14)
+use_collision = true
+size = Vector3(30, 1.1, 1)
+material = ExtResource("10_panel")
+
+[node name="CounterTop" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, -14)
+use_collision = true
+size = Vector3(30.2, 0.08, 1.1)
+material = ExtResource("13_hazard")
+
+[node name="CounterGlow" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -13.48)
+use_collision = false
+size = Vector3(30, 0.05, 0.05)
+material = ExtResource("16_neonmagenta")
+
+[node name="LaneLine0" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.07, -27.75)
+use_collision = false
+size = Vector3(0.08, 0.02, 24.5)
+material = ExtResource("16_neonmagenta")
+
+[node name="LaneLine1" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.07, -27.75)
+use_collision = false
+size = Vector3(0.08, 0.02, 24.5)
+material = ExtResource("16_neonmagenta")
+
+[node name="LaneLine2" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -27.75)
+use_collision = false
+size = Vector3(0.08, 0.02, 24.5)
+material = ExtResource("16_neonmagenta")
+
+[node name="LaneLine3" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.07, -27.75)
+use_collision = false
+size = Vector3(0.08, 0.02, 24.5)
+material = ExtResource("16_neonmagenta")
+
+[node name="LaneLine4" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.07, -27.75)
+use_collision = false
+size = Vector3(0.08, 0.02, 24.5)
+material = ExtResource("16_neonmagenta")
+
+[node name="Baffle0" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 2, -28)
+use_collision = true
+size = Vector3(1, 4, 26)
+material = ExtResource("7_wall")
+
+[node name="BaffleGlow0" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 3.85, -28)
+use_collision = false
+size = Vector3(1.04, 0.1, 26.04)
+material = ExtResource("16_neonmagenta")
+
+[node name="Baffle1" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2, -28)
+use_collision = true
+size = Vector3(1, 4, 26)
+material = ExtResource("7_wall")
+
+[node name="BaffleGlow1" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 3.85, -28)
+use_collision = false
+size = Vector3(1.04, 0.1, 26.04)
+material = ExtResource("16_neonmagenta")
+
+[node name="BackScreen" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -41.3)
+use_collision = true
+size = Vector3(34, 9, 0.6)
+material = ExtResource("14_metaldark")
+
+[node name="ScreenFrameTop" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.95, -40.96)
+use_collision = false
+size = Vector3(34.2, 0.12, 0.1)
+material = ExtResource("8_neoncyan")
+
+[node name="ScreenFrameBottom" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -40.96)
+use_collision = false
+size = Vector3(34.2, 0.12, 0.1)
+material = ExtResource("8_neoncyan")
+
+[node name="ScreenFrameL" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.05, 5.5, -40.96)
+use_collision = false
+size = Vector3(0.12, 9, 0.1)
+material = ExtResource("8_neoncyan")
+
+[node name="ScreenFrameR" type="CSGBox3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.05, 5.5, -40.96)
+use_collision = false
+size = Vector3(0.12, 9, 0.1)
+material = ExtResource("8_neoncyan")
+
+[node name="Sign" type="Label3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, -40.9)
+text = "REFLEX ACADEMY"
+font = SubResource("font_3")
+font_size = 190
+pixel_size = 0.01
+modulate = Color(0.55, 2, 2.4, 1)
+outline_size = 18
+outline_modulate = Color(0, 0.12, 0.2, 1)
+
+[node name="SignSub" type="Label3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3, -40.9)
+text = "ZONA DE ENTRENAMIENTO"
+font = SubResource("font_3")
+font_size = 80
+pixel_size = 0.01
+modulate = Color(2.2, 0.9, 0.3, 1)
+outline_size = 10
+outline_modulate = Color(0.15, 0.04, 0, 1)
+
+[node name="SignHint" type="Label3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -40.9)
+text = "GALERÍA DE TIRO  ·  +2 ◈ POR DIANA  ·  DRONES DEL CIELO +40 ◈"
+font = SubResource("font_3")
+font_size = 48
+pixel_size = 0.01
+modulate = Color(0.85, 0.9, 1, 1)
+
+[node name="Targets" type="Node3D" parent="ShootingRange"]
+
+[node name="Target0" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, -30)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target1" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.2, -35)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target2" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -27)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target3" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6, -33)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target4" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.6, -29)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target5" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.6, -38)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target6" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4.2, -37)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target7" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -38.5)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="Target8" parent="ShootingRange/Targets" instance=ExtResource("4_target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.4, -22)
+respawn_time = 1.2
+free_practice = true
+credit_value = 2
+xp_value = 3
+
+[node name="RangeLightL" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 6, -28)
+light_color = Color(1, 0.3, 0.7, 1)
+light_energy = 1.6
+omni_range = 16
+
+[node name="RangeLightR" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, -28)
+light_color = Color(1, 0.3, 0.7, 1)
+light_energy = 1.6
+omni_range = 16
+
+[node name="SignLight" type="OmniLight3D" parent="ShootingRange"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -37)
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 2
+omni_range = 12
+
+[node name="ParkourZone" type="Node3D" parent="."]
+
+[node name="Step0" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, 10)
+use_collision = true
+size = Vector3(3, 1, 3)
+material = ExtResource("10_panel")
+
+[node name="StepBand0" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.8, 10)
+use_collision = false
+size = Vector3(3.04, 0.1, 3.04)
+material = ExtResource("9_neonorange")
+
+[node name="Step1" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 1, 7.5)
+use_collision = true
+size = Vector3(3, 2, 3)
+material = ExtResource("10_panel")
+
+[node name="StepBand1" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 1.8, 7.5)
+use_collision = false
+size = Vector3(3.04, 0.1, 3.04)
+material = ExtResource("9_neonorange")
+
+[node name="Step2" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 1.5, 5)
+use_collision = true
+size = Vector3(3, 3, 3)
+material = ExtResource("10_panel")
+
+[node name="StepBand2" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 2.8, 5)
+use_collision = false
+size = Vector3(3.04, 0.1, 3.04)
+material = ExtResource("9_neonorange")
+
+[node name="Step3" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 2, 2)
+use_collision = true
+size = Vector3(3, 4, 3)
+material = ExtResource("10_panel")
+
+[node name="StepBand3" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 3.8, 2)
+use_collision = false
+size = Vector3(3.04, 0.1, 3.04)
+material = ExtResource("9_neonorange")
+
+[node name="Walkway" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 3.7, -19)
+use_collision = true
+size = Vector3(5, 0.6, 34)
+material = ExtResource("10_panel")
+
+[node name="WalkwayBand" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 3.8, -19)
+use_collision = false
+size = Vector3(5.04, 0.1, 34.04)
+material = ExtResource("8_neoncyan")
+
+[node name="WalkwaySupport0" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 1.7, -5)
+use_collision = true
+size = Vector3(0.6, 3.4, 0.6)
+material = ExtResource("14_metaldark")
+
+[node name="WalkwaySupport1" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 1.7, -12)
+use_collision = true
+size = Vector3(0.6, 3.4, 0.6)
+material = ExtResource("14_metaldark")
+
+[node name="WalkwaySupport2" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 1.7, -19)
+use_collision = true
+size = Vector3(0.6, 3.4, 0.6)
+material = ExtResource("14_metaldark")
+
+[node name="WalkwaySupport3" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 1.7, -26)
+use_collision = true
+size = Vector3(0.6, 3.4, 0.6)
+material = ExtResource("14_metaldark")
+
+[node name="WalkwaySupport4" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 1.7, -33)
+use_collision = true
+size = Vector3(0.6, 3.4, 0.6)
+material = ExtResource("14_metaldark")
+
+[node name="Tower" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 4, -28)
+use_collision = true
+size = Vector3(5, 8, 5)
+material = ExtResource("7_wall")
+
+[node name="TowerBand0" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 1.8, -28)
+use_collision = false
+size = Vector3(5.04, 0.1, 5.04)
+material = ExtResource("9_neonorange")
+
+[node name="TowerBand1" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 3.8, -28)
+use_collision = false
+size = Vector3(5.04, 0.1, 5.04)
+material = ExtResource("9_neonorange")
+
+[node name="TowerBand2" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 5.8, -28)
+use_collision = false
+size = Vector3(5.04, 0.1, 5.04)
+material = ExtResource("9_neonorange")
+
+[node name="TowerBand3" type="CSGBox3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 7.8, -28)
+use_collision = false
+size = Vector3(5.04, 0.1, 5.04)
+material = ExtResource("9_neonorange")
+
+[node name="BeaconPole" type="CSGCylinder3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 8.75, -28)
+use_collision = true
+radius = 0.25
+height = 1.5
+sides = 12
+material = ExtResource("14_metaldark")
+
+[node name="Beacon" type="CSGSphere3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 9.8, -28)
+radius = 0.45
+radial_segments = 16
+rings = 8
+material = ExtResource("9_neonorange")
+
+[node name="BeaconLight" type="OmniLight3D" parent="ParkourZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 10.2, -28)
+light_color = Color(1, 0.5, 0.15, 1)
+light_energy = 2.5
+omni_range = 12
+
+[node name="JumpPadTower" parent="ParkourZone" instance=ExtResource("5_jumppad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, -28)
+launch_speed = 18
+
+[node name="Crates" type="Node3D" parent="ParkourZone"]
+
+[node name="Crate0" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.75, 20)
+
+[node name="Crate1" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -23.7, 0.75, 20.3)
+
+[node name="Crate2" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.996195, 0, 0.0871557, 0, 1, 0, -0.0871557, 0, 0.996195, -22.8, 2.25, 20.1)
+
+[node name="Crate3" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -30, 0.75, 18)
+
+[node name="Crate4" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.75, -9)
+
+[node name="Crate5" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -15.6, 0.75, -9.4)
+
+[node name="Crate6" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 0.75, -14)
+
+[node name="Crate7" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -26.5, 2.25, -14)
+
+[node name="Crate8" parent="ParkourZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.75, -15.3)
+
+[node name="DeckZone" type="Node3D" parent="."]
+
+[node name="Deck" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 2.6, 4)
+use_collision = true
+size = Vector3(15, 0.8, 18)
+material = ExtResource("10_panel")
+
+[node name="DeckBand" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 2.8, 4)
+use_collision = false
+size = Vector3(15.04, 0.1, 18.04)
+material = ExtResource("8_neoncyan")
+
+[node name="DeckSupport0" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.1, -4)
+use_collision = true
+radius = 0.35
+height = 2.2
+sides = 12
+material = ExtResource("14_metaldark")
+
+[node name="DeckSupport1" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 1.1, -4)
+use_collision = true
+radius = 0.35
+height = 2.2
+sides = 12
+material = ExtResource("14_metaldark")
+
+[node name="DeckSupport2" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.1, 12)
+use_collision = true
+radius = 0.35
+height = 2.2
+sides = 12
+material = ExtResource("14_metaldark")
+
+[node name="DeckSupport3" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 1.1, 12)
+use_collision = true
+radius = 0.35
+height = 2.2
+sides = 12
+material = ExtResource("14_metaldark")
+
+[node name="Ramp" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(0.936305, -0.351188, 0, 0.351188, 0.936305, 0, 0, 0, 1, 23.07, 1.313, 4)
+use_collision = true
+size = Vector3(8.6, 0.4, 5)
+material = ExtResource("10_panel")
+
+[node name="RampRail0" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(0.936305, -0.351188, 0, 0.351188, 0.936305, 0, 0, 0, 1, 22.9, 1.78, 1.6)
+use_collision = false
+size = Vector3(8.6, 0.1, 0.1)
+material = ExtResource("8_neoncyan")
+
+[node name="RampRail1" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(0.936305, -0.351188, 0, 0.351188, 0.936305, 0, 0, 0, 1, 22.9, 1.78, 6.4)
+use_collision = false
+size = Vector3(8.6, 0.1, 0.1)
+material = ExtResource("8_neoncyan")
+
+[node name="Glass0" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.05, 3.55, -1.75)
+use_collision = true
+size = Vector3(0.1, 1.1, 6.4)
+material = ExtResource("17_glass")
+
+[node name="GlassTop0" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.05, 4.12, -1.75)
+use_collision = false
+size = Vector3(0.12, 0.06, 6.42)
+material = ExtResource("8_neoncyan")
+
+[node name="Glass1" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.05, 3.55, 9.75)
+use_collision = true
+size = Vector3(0.1, 1.1, 6.4)
+material = ExtResource("17_glass")
+
+[node name="GlassTop1" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.05, 4.12, 9.75)
+use_collision = false
+size = Vector3(0.12, 0.06, 6.42)
+material = ExtResource("8_neoncyan")
+
+[node name="Glass2" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 3.55, 12.95)
+use_collision = true
+size = Vector3(15, 1.1, 0.1)
+material = ExtResource("17_glass")
+
+[node name="GlassTop2" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 4.12, 12.95)
+use_collision = false
+size = Vector3(15.02, 0.06, 0.12)
+material = ExtResource("8_neoncyan")
+
+[node name="JumpPadSky" parent="DeckZone" instance=ExtResource("5_jumppad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 3, 1)
+launch_speed = 18
+
+[node name="SkyPlatform" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 9.25, -5.5)
+use_collision = true
+size = Vector3(6, 0.5, 6)
+material = ExtResource("10_panel")
+
+[node name="SkyPlatformBand" type="CSGBox3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 9.3, -5.5)
+use_collision = false
+size = Vector3(6.04, 0.1, 6.04)
+material = ExtResource("8_neoncyan")
+
+[node name="SkyLight" type="OmniLight3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 11, -5.5)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2
+omni_range = 9
+
+[node name="Pillar0" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5, -10)
+use_collision = true
+radius = 0.8
+height = 10
+sides = 16
+material = ExtResource("10_panel")
+
+[node name="PillarBandLow0" type="CSGTorus3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2, -10)
+inner_radius = 0.79
+outer_radius = 0.95
+sides = 24
+ring_sides = 4
+material = ExtResource("8_neoncyan")
+
+[node name="PillarBandHigh0" type="CSGTorus3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7, -10)
+inner_radius = 0.79
+outer_radius = 0.95
+sides = 24
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="Pillar1" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5, 18)
+use_collision = true
+radius = 0.8
+height = 10
+sides = 16
+material = ExtResource("10_panel")
+
+[node name="PillarBandLow1" type="CSGTorus3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2, 18)
+inner_radius = 0.79
+outer_radius = 0.95
+sides = 24
+ring_sides = 4
+material = ExtResource("8_neoncyan")
+
+[node name="PillarBandHigh1" type="CSGTorus3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7, 18)
+inner_radius = 0.79
+outer_radius = 0.95
+sides = 24
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="Pillar2" type="CSGCylinder3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 5, 24)
+use_collision = true
+radius = 0.8
+height = 10
+sides = 16
+material = ExtResource("10_panel")
+
+[node name="PillarBandLow2" type="CSGTorus3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2, 24)
+inner_radius = 0.79
+outer_radius = 0.95
+sides = 24
+ring_sides = 4
+material = ExtResource("8_neoncyan")
+
+[node name="PillarBandHigh2" type="CSGTorus3D" parent="DeckZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 7, 24)
+inner_radius = 0.79
+outer_radius = 0.95
+sides = 24
+ring_sides = 4
+material = ExtResource("9_neonorange")
+
+[node name="Crates" type="Node3D" parent="DeckZone"]
+
+[node name="Crate0" parent="DeckZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 16, 0.75, -9)
+
+[node name="Crate1" parent="DeckZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.75, -8.6)
+
+[node name="Crate2" parent="DeckZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 16.8, 2.25, -8.8)
+
+[node name="Crate3" parent="DeckZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0.75, 20)
+
+[node name="Crate4" parent="DeckZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 26.6, 0.75, 20)
+
+[node name="Crate5" parent="DeckZone/Crates" instance=ExtResource("3_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.75, 22)
+
+[node name="Ambience" parent="." instance=ExtResource("18_courtyardambie")]
+
+[node name="Capsule" parent="." instance=ExtResource("19_capsuledome")]

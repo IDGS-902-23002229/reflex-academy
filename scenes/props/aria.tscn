@@ -1,0 +1,231 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/aria.gd" id="1_aria"]
+
+[ext_resource type="Script" path="res://scripts/spinner.gd" id="2_spinner"]
+
+[ext_resource type="ShaderMaterial" path="res://materials/holo_aria.tres" id="3_holoaria"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="4_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="5_neoncyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_orange.tres" id="6_neonorange"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="CylinderMesh" id="cyl_2"]
+top_radius = 0.45
+bottom_radius = 0.55
+height = 0.12
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="torus_3"]
+inner_radius = 0.4
+outer_radius = 0.48
+rings = 48
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="cyl_4"]
+top_radius = 0.17
+bottom_radius = 0.36
+height = 0.75
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CapsuleMesh" id="capsule_5"]
+radius = 0.17
+height = 0.55
+radial_segments = 24
+rings = 6
+
+[sub_resource type="CylinderMesh" id="cyl_6"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.12
+radial_segments = 24
+rings = 1
+
+[sub_resource type="SphereMesh" id="sphere_7"]
+radius = 0.13
+height = 0.3
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="sphere_8"]
+radius = 0.15
+height = 0.34
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CapsuleMesh" id="capsule_9"]
+radius = 0.045
+height = 0.55
+radial_segments = 24
+rings = 6
+
+[sub_resource type="BoxMesh" id="box_10"]
+size = Vector3(0.17, 0.025, 0.02)
+
+[sub_resource type="TorusMesh" id="torus_11"]
+inner_radius = 0.2
+outer_radius = 0.225
+rings = 48
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="torus_12"]
+inner_radius = 0.48
+outer_radius = 0.5
+rings = 64
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="torus_13"]
+inner_radius = 0.36
+outer_radius = 0.375
+rings = 64
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="dot_mat_14"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="dot_15"]
+radius = 0.015
+height = 0.03
+radial_segments = 6
+rings = 3
+material = SubResource("dot_mat_14")
+
+[sub_resource type="Gradient" id="dot_grad_16"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(0.3, 1.5, 2, 0, 0.3, 1.5, 2, 1, 0.3, 1.5, 2, 0)
+
+[node name="ARIA" type="Node3D"]
+script = ExtResource("1_aria")
+
+[node name="Projector" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("cyl_2")
+material_override = ExtResource("4_metaldark")
+
+[node name="ProjectorRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("torus_3")
+material_override = ExtResource("5_neoncyan")
+
+[node name="Figure" type="Node3D" parent="."]
+
+[node name="Skirt" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("cyl_4")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="Torso" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 0.75, 0, 1.25, 0)
+mesh = SubResource("capsule_5")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="Neck" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("cyl_6")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="Head" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+mesh = SubResource("sphere_7")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="Hair" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1.1, 0, 1.75, -0.03)
+mesh = SubResource("sphere_8")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="ArmL" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0, 0, 1, -0.22, 1.18, 0)
+mesh = SubResource("capsule_9")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="ArmR" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 0, 0, 1, 0.22, 1.18, 0)
+mesh = SubResource("capsule_9")
+material_override = ExtResource("3_holoaria")
+cast_shadow = 0
+
+[node name="Eyes" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.73, 0.125)
+mesh = SubResource("box_10")
+material_override = ExtResource("5_neoncyan")
+cast_shadow = 0
+
+[node name="Halo" type="MeshInstance3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, 0)
+mesh = SubResource("torus_11")
+material_override = ExtResource("5_neoncyan")
+cast_shadow = 0
+script = ExtResource("2_spinner")
+speed_degrees = 50
+
+[node name="RingTilt1" type="Node3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0.7, 0)
+
+[node name="Ring1" type="MeshInstance3D" parent="Figure/RingTilt1"]
+mesh = SubResource("torus_12")
+material_override = ExtResource("5_neoncyan")
+cast_shadow = 0
+script = ExtResource("2_spinner")
+speed_degrees = 40
+
+[node name="RingTilt2" type="Node3D" parent="Figure"]
+transform = Transform3D(0.990268, -0.139173, 0, 0.137059, 0.975224, 0.173648, -0.0241672, -0.171958, 0.984808, 0, 1.05, 0)
+
+[node name="Ring2" type="MeshInstance3D" parent="Figure/RingTilt2"]
+mesh = SubResource("torus_13")
+material_override = ExtResource("6_neonorange")
+cast_shadow = 0
+script = ExtResource("2_spinner")
+speed_degrees = -60
+
+[node name="Data" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+amount = 30
+lifetime = 2.2
+mesh = SubResource("dot_15")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.02
+emission_ring_radius = 0.42
+emission_ring_inner_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 4
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.1
+color_ramp = SubResource("dot_grad_16")
+
+[node name="NameTag" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+billboard = 1
+font = SubResource("font_1")
+font_size = 48
+pixel_size = 0.006
+text = "ARIA"
+modulate = Color(0.6, 2, 2.4, 1)
+outline_size = 8
+outline_modulate = Color(0, 0.1, 0.15, 1)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.4)
+light_color = Color(0.3, 0.85, 1, 1)
+light_energy = 1.2
+omni_range = 4

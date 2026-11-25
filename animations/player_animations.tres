@@ -1,0 +1,391 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_x4bq8"]
+length = 0.001
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body/Torso/TorsoAct")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.001, 1, 0, 0, 0, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body/Torso/TorsoAct/Head/HeadAct")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.001, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.001, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.001, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.001, 1, 0, 0, 0, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.001, 1, 0, 0, 0, 1)
+tracks/6/type = "position_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct/Blaster/EnergyCell")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, -0.12, 0.15)
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct/Blaster/EnergyCell:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct/SpareCell:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_m2tnj"]
+length = 0.2
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body/Torso/TorsoAct")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.04, 1, 0.009998708, -0.014998687, 0.00014999187, 0.9998375, 0.2, 1, 0, 0, 0, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body/Torso/TorsoAct/Head/HeadAct")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.2, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.04, 1, 0.0799147, 0, 0, 0.99680173, 0.2, 1, 0, 0, 0, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.04, 1, -0.04997917, 0, 0, 0.99875027, 0.2, 1, 0, 0, 0, 1)
+
+[sub_resource type="Animation" id="Animation_mullw"]
+length = 3.0
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body/Torso/TorsoAct")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.6, 1, 0, 0.059964005, 0, 0.99820054, 1.7, 1, 0, -0.059964005, 0, 0.99820054, 2.3, 1, 0, 0, 0, 1, 3, 1, 0, 0, 0, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body/Torso/TorsoAct/Head/HeadAct")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.5, 1, 0, 0.3193088, 0, 0.94765073, 1, 1, 0.0236888, 0.319209, -0.007981888, 0.9473546, 1.6, 1, 0, -0.3193088, 0, 0.94765073, 1.9, 1, 0, -0.29552022, 0, 0.9553365, 2.3, 1, -0.19767684, -0.09784341, -0.01983384, 0.97517043, 2.65, 1, -0.17274968, -0.12277052, -0.021706885, 0.9770434, 3, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 3, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 3, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 1.9, 1, 0, 0, 0, 1, 2.25, 1, 0.2502097, -0.07217197, 0.018706944, 0.9653167, 2.65, 1, 0.2502097, -0.07217197, 0.018706944, 0.9653167, 3, 1, 0, 0, 0, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 1.9, 1, 0, 0, 0, 1, 2.25, 1, 0.6430705, 0.33257654, -0.36561447, 0.5849609, 2.65, 1, 0.73320293, 0.61876917, 0.098117776, 0.26440707, 3, 1, 0, 0, 0, 1)
+
+[sub_resource type="Animation" id="Animation_23qrq"]
+length = 0.3
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body/Torso/TorsoAct")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body/Torso/TorsoAct/Head/HeadAct")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0, 1)
+tracks/6/type = "position_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct/Blaster/EnergyCell")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, -0.12, 0.15)
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct/Blaster/EnergyCell:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct/SpareCell:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_6dxdv"]
+length = 1.5
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body/Torso/TorsoAct")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.5, 1, 0, 0.07492971, 0, 0.9971888, 0.85, 1, 0, 0, 0, 1, 1.5, 1, 0, 0, 0, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body/Torso/TorsoAct/Head/HeadAct")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.25, 1, -0.14901803, -0.07408833, -0.011197356, 0.9859915, 0.5, 1, -0.22060111, 0.14567141, 0.0333406, 0.96384823, 0.75, 1, -0.14916922, -0.059290674, -0.008960909, 0.9869918, 1.15, 1, -0.13929202, -0.05937732, -0.0083675645, 0.98843414, 1.45, 1, 0, 0, 0, 1, 1.5, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.28, 1, 0, 0, 0, 1, 0.5, 1, 0.08103991, 0.91740924, -0.30191872, 0.24624762, 0.62, 1, 0.08103991, 0.91740924, -0.30191872, 0.24624762, 0.88, 1, 0.45567152, 0.0718728, -0.036944635, 0.88647217, 0.98, 1, 0.5342384, 0.016401429, -0.010368192, 0.84511113, 1.1, 1, 0.4422837, 0.08590592, -0.042607747, 0.8917342, 1.45, 1, 0, 0, 0, 1, 1.5, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.28, 1, 0, 0, 0, 1, 0.5, 1, 0.18150087, 0.7343713, -0.61736876, 0.21589859, 0.62, 1, 0.18150087, 0.7343713, -0.61736876, 0.21589859, 0.88, 1, 0.477949, -0.40729302, 0.26618505, 0.73131573, 0.98, 1, 0.4642944, -0.40096548, 0.24833457, 0.74965817, 1.1, 1, 0.49069247, -0.40738496, 0.27834323, 0.71818066, 1.45, 1, 0, 0, 0, 1, 1.5, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.22, 1, 0.5186448, 0.027429651, -0.016650815, 0.85438746, 0.42, 1, 0.5186448, 0.027429651, -0.016650815, 0.85438746, 0.92, 1, 0.5186448, 0.027429651, -0.016650815, 0.85438746, 1, 1, 0.549182, 0.02805711, -0.01845263, 0.8350278, 1.08, 1, 0.5186448, 0.027429651, -0.016650815, 0.85438746, 1.2, 1, 0.5186448, 0.027429651, -0.016650815, 0.85438746, 1.45, 1, 0, 0, 0, 1, 1.5, 1, 0, 0, 0, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.22, 1, 0.40681398, -0.11297104, -0.510097, 0.7493604, 0.42, 1, 0.40681398, -0.11297104, -0.510097, 0.7493604, 0.92, 1, 0.40681398, -0.11297104, -0.510097, 0.7493604, 1, 1, 0.40552688, -0.11517365, -0.50612766, 0.75240797, 1.08, 1, 0.40681398, -0.11297104, -0.510097, 0.7493604, 1.2, 1, 0.40681398, -0.11297104, -0.510097, 0.7493604, 1.45, 1, 0, 0, 0, 1, 1.5, 1, 0, 0, 0, 1)
+tracks/6/type = "position_3d"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct/Blaster/EnergyCell")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = PackedFloat32Array(0, 1, 0, -0.12, 0.15, 0.3, 1, 0, -0.12, 0.15, 0.42, 1, 0, -0.12, 0.31, 0.98, 1, 0, -0.12, 0.27, 1.06, 1, 0, -0.12, 0.15, 1.5, 1, 0, -0.12, 0.15)
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct/Blaster/EnergyCell:visible")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.98),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, false, true]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct/SpareCell:visible")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.58, 0.98),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/9/type = "method"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath(".")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0.44, 1.1),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"_anim_eject_cell"
+}, {
+"args": [],
+"method": &"_anim_reload_done"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_16uwy"]
+length = 1.8
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Visual/Body/Torso/TorsoAct")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0, 0, 0.029995501, 0.99955004, 1.4, 1, 0, 0, 0.029995501, 0.99955004, 1.8, 1, 0, 0, 0, 1)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Visual/Body/Torso/TorsoAct/Head/HeadAct")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0.032231387, 0.122924246, 0.05636662, 0.9902896, 1.4, 1, 0.032231387, 0.122924246, 0.05636662, 0.9902896, 1.8, 1, 0, 0, 0, 1)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0.621151, 0.33885992, -0.6196458, 0.33968303, 0.45, 1, -0.5956315, -0.37871304, 0.6006257, -0.37556404, 0.6, 1, 0.6458265, 0.29902998, -0.63271254, 0.30522785, 0.75, 1, -0.5956315, -0.37871304, 0.6006257, -0.37556404, 0.9, 1, 0.6458265, 0.29902998, -0.63271254, 0.30522785, 1.05, 1, -0.5956315, -0.37871304, 0.6006257, -0.37556404, 1.2, 1, 0.6458265, 0.29902998, -0.63271254, 0.30522785, 1.4, 1, 0.621151, 0.33885992, -0.6196458, 0.33968303, 1.8, 1, 0, 0, 0, 1)
+tracks/3/type = "rotation_3d"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Visual/Body/Torso/TorsoAct/ArmL/ShoulderLAct/ElbowL/ElbowLAct")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3, 1, 0.63281727, -0.13886829, 0.116743326, 0.7527476, 0.45, 1, 0.5644651, -0.15979166, 0.11246545, 0.8019958, 0.6, 1, 0.7077048, -0.12294696, 0.1272078, 0.68400013, 0.75, 1, 0.5644651, -0.15979166, 0.11246545, 0.8019958, 0.9, 1, 0.7077048, -0.12294696, 0.1272078, 0.68400013, 1.05, 1, 0.5644651, -0.15979166, 0.11246545, 0.8019958, 1.2, 1, 0.7077048, -0.12294696, 0.1272078, 0.68400013, 1.4, 1, 0.63281727, -0.13886829, 0.116743326, 0.7527476, 1.8, 1, 0, 0, 0, 1)
+tracks/4/type = "rotation_3d"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 1.8, 1, 0, 0, 0, 1)
+tracks/5/type = "rotation_3d"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Visual/Body/Torso/TorsoAct/ArmR/ShoulderRAct/ElbowR/ElbowRAct")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 1.8, 1, 0, 0, 0, 1)
+
+[resource]
+_data = {
+&"RESET": SubResource("Animation_x4bq8"),
+&"disparar": SubResource("Animation_m2tnj"),
+&"mirar_alrededor": SubResource("Animation_mullw"),
+&"neutral": SubResource("Animation_23qrq"),
+&"recargar": SubResource("Animation_6dxdv"),
+&"saludar": SubResource("Animation_16uwy")
+}

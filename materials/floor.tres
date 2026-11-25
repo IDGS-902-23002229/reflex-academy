@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/floor_albedo.png" id="1_flooralbedo"]
+
+[ext_resource type="Texture2D" path="res://textures/floor_normal.png" id="2_floornormal"]
+
+[ext_resource type="Texture2D" path="res://textures/floor_roughness.png" id="3_floorroughness"]
+
+[resource]
+resource_name = "floor"
+albedo_texture = ExtResource("1_flooralbedo")
+normal_texture = ExtResource("2_floornormal")
+roughness_texture = ExtResource("3_floorroughness")
+metallic = 0.35
+roughness = 1
+normal_enabled = true
+normal_scale = 1
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_triplanar_sharpness = 6
+uv1_scale = Vector3(0.125, 0.125, 0.125)
+texture_filter = 5

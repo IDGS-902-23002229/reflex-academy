@@ -1,0 +1,87 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/dialogue.gd" id="1_dialogue"]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="2_theme"]
+
+[ext_resource type="Script" path="res://scripts/ui/portrait.gd" id="3_portrait"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="LabelSettings" id="name_ls_2"]
+font = SubResource("font_1")
+font_size = 20
+font_color = Color(0.45, 0.95, 1, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="text_ls_3"]
+font_size = 19
+font_color = Color(0.95, 0.97, 1, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="hint_ls_4"]
+font_size = 13
+font_color = Color(1, 0.85, 0.45, 0.9)
+
+[node name="Dialogue" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_dialogue")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -370
+offset_top = -216
+offset_right = 370
+offset_bottom = -62
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HBox" type="HBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Portrait" type="Control" parent="Panel/Margin/HBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(92, 92)
+mouse_filter = 2
+script = ExtResource("3_portrait")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Panel/Margin/HBox/VBox"]
+layout_mode = 2
+text = "ARIA"
+label_settings = SubResource("name_ls_2")
+
+[node name="Text" type="Label" parent="Panel/Margin/HBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(560, 62)
+autowrap_mode = 3
+text = ""
+label_settings = SubResource("text_ls_3")
+
+[node name="Hint" type="Label" parent="Panel/Margin/HBox/VBox"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "[E] continuar"
+label_settings = SubResource("hint_ls_4")

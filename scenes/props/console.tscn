@@ -1,0 +1,99 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/console.gd" id="1_console"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="2_panel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="3_neoncyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="4_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/holo_floor_cyan.tres" id="5_holofloorcyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_green.tres" id="6_neongreen"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="BoxMesh" id="box_2"]
+size = Vector3(0.8, 1, 0.5)
+
+[sub_resource type="BoxMesh" id="box_3"]
+size = Vector3(0.82, 0.05, 0.52)
+
+[sub_resource type="BoxMesh" id="box_4"]
+size = Vector3(0.95, 0.06, 0.65)
+
+[sub_resource type="BoxMesh" id="box_5"]
+size = Vector3(0.8, 0.02, 0.5)
+
+[sub_resource type="CylinderMesh" id="cyl_6"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.04
+radial_segments = 24
+rings = 1
+
+[sub_resource type="BoxShape3D" id="console_shape_7"]
+size = Vector3(0.95, 1.2, 0.7)
+
+[sub_resource type="BoxShape3D" id="console_trigger_8"]
+size = Vector3(2.6, 2, 2.4)
+
+[node name="Console" type="Node3D"]
+script = ExtResource("1_console")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("box_2")
+material_override = ExtResource("2_panel")
+
+[node name="BaseStripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("box_3")
+material_override = ExtResource("3_neoncyan")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 1.06, 0.05)
+mesh = SubResource("box_4")
+material_override = ExtResource("4_metaldark")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 1.1, 0.06)
+mesh = SubResource("box_5")
+material_override = ExtResource("5_holofloorcyan")
+
+[node name="Button" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0.28, 1.13, 0.22)
+mesh = SubResource("cyl_6")
+material_override = ExtResource("6_neongreen")
+
+[node name="Screen" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0.1)
+font = SubResource("font_1")
+font_size = 44
+pixel_size = 0.008
+text = "PRUEBA\nLISTA"
+modulate = Color(0.6, 2, 2.4, 1)
+outline_size = 8
+outline_modulate = Color(0, 0.1, 0.15, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("console_shape_7")
+
+[node name="Trigger" type="Area3D" parent="."]
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1)
+shape = SubResource("console_trigger_8")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 0.8
+omni_range = 3

@@ -1,0 +1,20 @@
+# Caché de Godot 4 (se regenera sola al abrir el proyecto)
+.godot/
+.import/
+
+# Builds exportados (el .exe pesa >100 MB y GitHub no lo acepta)
+Ejecutable/
+*.exe
+*.pck
+export_presets.cfg
+
+# Respaldos locales
+_respaldo_*.zip
+*.zip
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.tmp

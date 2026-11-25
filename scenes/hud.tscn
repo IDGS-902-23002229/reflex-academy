@@ -1,0 +1,698 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+
+[ext_resource type="Theme" path="res://ui/theme.tres" id="2_theme"]
+
+[ext_resource type="Shader" path="res://shaders/scope.gdshader" id="3_scope"]
+
+[ext_resource type="Script" path="res://scripts/crosshair.gd" id="4_crosshair"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 700
+
+[sub_resource type="LabelSettings" id="title_ls_2"]
+font = SubResource("font_1")
+font_size = 22
+font_color = Color(0.65, 1, 1, 1)
+outline_size = 5
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 8
+shadow_color = Color(0, 0.6, 0.85, 0.35)
+
+[sub_resource type="LabelSettings" id="rank_ls_3"]
+font = SubResource("font_1")
+font_size = 15
+font_color = Color(1, 0.65, 0.3, 1)
+outline_size = 4
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="obj_ls_4"]
+font = SubResource("font_1")
+font_size = 19
+font_color = Color(1, 1, 1, 1)
+outline_size = 6
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="body_ls_5"]
+font = SubResource("font_1")
+font_size = 15
+font_color = Color(0.9, 0.95, 1, 0.92)
+outline_size = 5
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="big_ls_6"]
+font = SubResource("font_1")
+font_size = 84
+font_color = Color(1, 1, 1, 1)
+outline_size = 14
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 20
+shadow_color = Color(0, 0.6, 0.85, 0.35)
+
+[sub_resource type="LabelSettings" id="time_ls_7"]
+font = SubResource("font_1")
+font_size = 44
+font_color = Color(1, 1, 1, 1)
+outline_size = 8
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 10
+shadow_color = Color(0, 0.6, 0.85, 0.35)
+
+[sub_resource type="LabelSettings" id="ammo_ls_8"]
+font = SubResource("font_1")
+font_size = 40
+font_color = Color(0.65, 1, 1, 1)
+outline_size = 8
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 12
+shadow_color = Color(0, 0.6, 0.85, 0.35)
+
+[sub_resource type="LabelSettings" id="prompt_ls_9"]
+font = SubResource("font_1")
+font_size = 20
+font_color = Color(1, 0.88, 0.45, 1)
+outline_size = 6
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="sub_ls_10"]
+font = SubResource("font_1")
+font_size = 15
+font_color = Color(1, 0.62, 0.3, 1)
+outline_size = 4
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="goal_ls_11"]
+font = SubResource("font_1")
+font_size = 16
+font_color = Color(0.55, 0.95, 1, 1)
+outline_size = 5
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="ShaderMaterial" id="scope_mat_12"]
+shader = ExtResource("3_scope")
+
+[sub_resource type="LabelSettings" id="cred_ls_13"]
+font = SubResource("font_1")
+font_size = 20
+font_color = Color(1, 0.84, 0.35, 1)
+outline_size = 5
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 8
+shadow_color = Color(1, 0.6, 0.1, 0.35)
+
+[sub_resource type="LabelSettings" id="gain_ls_14"]
+font = SubResource("font_1")
+font_size = 17
+font_color = Color(1, 0.9, 0.5, 1)
+outline_size = 5
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="lives_ls_15"]
+font = SubResource("font_1")
+font_size = 26
+font_color = Color(1, 0.35, 0.35, 1)
+outline_size = 6
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 10
+shadow_color = Color(1, 0.1, 0.1, 0.35)
+
+[sub_resource type="LabelSettings" id="combo_ls_16"]
+font = SubResource("font_1")
+font_size = 26
+font_color = Color(1, 1, 1, 1)
+outline_size = 7
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 12
+shadow_color = Color(0, 0.6, 0.85, 0.35)
+
+[sub_resource type="LabelSettings" id="mk_icon_ls_17"]
+font = SubResource("font_1")
+font_size = 28
+font_color = Color(0.5, 1, 1, 1)
+outline_size = 6
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 10
+shadow_color = Color(0, 0.6, 0.85, 0.35)
+
+[sub_resource type="LabelSettings" id="mk_text_ls_18"]
+font = SubResource("font_1")
+font_size = 14
+font_color = Color(0.85, 1, 1, 1)
+outline_size = 5
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="res_title_ls_19"]
+font = SubResource("font_1")
+font_size = 30
+font_color = Color(1, 1, 1, 1)
+outline_size = 6
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[sub_resource type="LabelSettings" id="stars_ls_20"]
+font = SubResource("font_1")
+font_size = 46
+font_color = Color(1, 0.82, 0.3, 1)
+outline_size = 8
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 14
+shadow_color = Color(1, 0.6, 0.1, 0.4)
+
+[sub_resource type="LabelSettings" id="cert_title_ls_21"]
+font = SubResource("font_1")
+font_size = 30
+font_color = Color(1, 0.82, 0.3, 1)
+outline_size = 7
+outline_color = Color(0, 0.05, 0.08, 0.9)
+shadow_size = 14
+shadow_color = Color(1, 0.6, 0.1, 0.35)
+
+[sub_resource type="LabelSettings" id="click_ls_22"]
+font = SubResource("font_1")
+font_size = 26
+font_color = Color(1, 1, 1, 1)
+outline_size = 8
+outline_color = Color(0, 0.05, 0.08, 0.9)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Scope" type="ColorRect" parent="."]
+visible = false
+material = SubResource("scope_mat_12")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DamageFlash" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.05, 0.05, 0)
+
+[node name="Crosshair" type="Control" parent="."]
+script = ExtResource("4_crosshair")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLeft" type="VBoxContainer" parent="."]
+offset_left = 24
+offset_top = 16
+offset_right = 420
+offset_bottom = 130
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="TopLeft"]
+layout_mode = 2
+text = "REFLEX ACADEMY"
+label_settings = SubResource("title_ls_2")
+
+[node name="Rank" type="Label" parent="TopLeft"]
+layout_mode = 2
+text = "NV 1 · RECLUTA"
+label_settings = SubResource("rank_ls_3")
+
+[node name="XpBar" type="Control" parent="TopLeft"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 7)
+mouse_filter = 2
+
+[node name="Bg" type="ColorRect" parent="TopLeft/XpBar"]
+layout_mode = 0
+offset_right = 220
+offset_bottom = 7
+mouse_filter = 2
+color = Color(1, 1, 1, 0.14)
+
+[node name="Fill" type="ColorRect" parent="TopLeft/XpBar"]
+layout_mode = 0
+offset_right = 60
+offset_bottom = 7
+mouse_filter = 2
+color = Color(0.45, 1, 0.6, 0.95)
+
+[node name="Credits" type="Label" parent="TopLeft"]
+layout_mode = 2
+text = "◈ 0"
+label_settings = SubResource("cred_ls_13")
+
+[node name="Gain" type="Label" parent="."]
+offset_left = 185
+offset_top = 96
+offset_right = 520
+offset_bottom = 124
+text = ""
+label_settings = SubResource("gain_ls_14")
+
+[node name="Objective" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -460
+offset_top = 18
+offset_right = 460
+offset_bottom = 46
+grow_horizontal = 2
+horizontal_alignment = 1
+text = "◆  Objetivo"
+label_settings = SubResource("obj_ls_4")
+
+[node name="Toast" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -460
+offset_top = 204
+offset_right = 460
+offset_bottom = 230
+grow_horizontal = 2
+horizontal_alignment = 1
+text = ""
+label_settings = SubResource("sub_ls_10")
+
+[node name="Lives" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -460
+offset_top = 124
+offset_right = 460
+offset_bottom = 158
+grow_horizontal = 2
+horizontal_alignment = 1
+text = ""
+label_settings = SubResource("lives_ls_15")
+visible = false
+
+[node name="Stats" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1
+anchor_right = 1
+offset_left = -340
+offset_top = 18
+offset_right = -24
+offset_bottom = 90
+grow_horizontal = 0
+horizontal_alignment = 2
+text = ""
+label_settings = SubResource("body_ls_5")
+
+[node name="Prompt" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360
+offset_top = 52
+offset_right = 360
+offset_bottom = 84
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+text = ""
+label_settings = SubResource("prompt_ls_9")
+
+[node name="Ammo" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -330
+offset_top = -118
+offset_right = -28
+offset_bottom = -64
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+text = "12 / 12"
+label_settings = SubResource("ammo_ls_8")
+
+[node name="WeaponName" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -430
+offset_top = -146
+offset_right = -28
+offset_bottom = -120
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+text = "BLASTER DE PULSO  ·  NV 1"
+label_settings = SubResource("goal_ls_11")
+
+[node name="Slots" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -430
+offset_top = -172
+offset_right = -28
+offset_bottom = -148
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+text = "[1]"
+label_settings = SubResource("body_ls_5")
+
+[node name="AmmoBarBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -248
+offset_top = -60
+offset_right = -28
+offset_bottom = -52
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.15)
+
+[node name="AmmoBarFill" type="ColorRect" parent="AmmoBarBg"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1
+offset_right = 220
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.3, 0.95, 1, 0.95)
+
+[node name="AmmoHint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -330
+offset_top = -46
+offset_right = -28
+offset_bottom = -20
+grow_horizontal = 0
+grow_vertical = 0
+horizontal_alignment = 2
+text = ""
+label_settings = SubResource("sub_ls_10")
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1
+anchor_bottom = 1
+offset_left = 24
+offset_top = -44
+offset_right = 600
+offset_bottom = -20
+grow_vertical = 0
+text = "ESC  pausa   ·   1-7 / rueda  armas   ·   F  inspeccionar   ·   V  cámara   ·   E  interactuar"
+label_settings = SubResource("body_ls_5")
+
+[node name="RoomPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360
+offset_top = 8
+offset_right = 360
+offset_bottom = 122
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Bg" type="Panel" parent="RoomPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.8)
+
+[node name="Time" type="Label" parent="RoomPanel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1
+offset_bottom = 56
+grow_horizontal = 2
+horizontal_alignment = 1
+text = "01:00"
+label_settings = SubResource("time_ls_7")
+
+[node name="Score" type="Label" parent="RoomPanel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1
+offset_top = 58
+offset_bottom = 84
+grow_horizontal = 2
+horizontal_alignment = 1
+text = ""
+label_settings = SubResource("obj_ls_4")
+
+[node name="Goal" type="Label" parent="RoomPanel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1
+offset_top = 86
+offset_bottom = 112
+grow_horizontal = 2
+horizontal_alignment = 1
+text = ""
+label_settings = SubResource("goal_ls_11")
+
+[node name="Combo" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200
+offset_top = 160
+offset_right = 200
+offset_bottom = 196
+grow_horizontal = 2
+horizontal_alignment = 1
+text = "x2   COMBO 5"
+label_settings = SubResource("combo_ls_16")
+
+[node name="Marker" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 260
+offset_bottom = 64
+mouse_filter = 2
+
+[node name="Icon" type="Label" parent="Marker"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1
+offset_bottom = 34
+grow_horizontal = 2
+horizontal_alignment = 1
+text = "◆"
+label_settings = SubResource("mk_icon_ls_17")
+
+[node name="Text" type="Label" parent="Marker"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1
+offset_top = 32
+offset_bottom = 56
+grow_horizontal = 2
+horizontal_alignment = 1
+text = "SALA 1  ·  20 m"
+label_settings = SubResource("mk_text_ls_18")
+
+[node name="Big" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560
+offset_top = -190
+offset_right = 560
+offset_bottom = -60
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "3"
+label_settings = SubResource("big_ls_6")
+
+[node name="Results" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Panel" type="PanelContainer" parent="Results"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320
+offset_top = -220
+offset_right = 320
+offset_bottom = 130
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="Results/Panel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="Results/Panel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Results/Panel/Margin/VBox"]
+layout_mode = 2
+text = "PRUEBA APROBADA"
+horizontal_alignment = 1
+label_settings = SubResource("res_title_ls_19")
+
+[node name="Stars" type="Label" parent="Results/Panel/Margin/VBox"]
+layout_mode = 2
+text = "★★☆"
+horizontal_alignment = 1
+label_settings = SubResource("stars_ls_20")
+
+[node name="Body" type="Label" parent="Results/Panel/Margin/VBox"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+label_settings = SubResource("obj_ls_4")
+
+[node name="Footer" type="Label" parent="Results/Panel/Margin/VBox"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+label_settings = SubResource("goal_ls_11")
+
+[node name="Certificate" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Certificate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.01, 0.03, 0.55)
+
+[node name="Panel" type="PanelContainer" parent="Certificate"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330
+offset_top = -230
+offset_right = 330
+offset_bottom = 230
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Certificate/Panel"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Certificate/Panel/Margin"]
+layout_mode = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="Certificate/Panel/Margin/VBox"]
+layout_mode = 2
+text = "CERTIFICADO DE GRADUACIÓN"
+horizontal_alignment = 1
+label_settings = SubResource("cert_title_ls_21")
+
+[node name="Sub" type="Label" parent="Certificate/Panel/Margin/VBox"]
+layout_mode = 2
+text = "ACADEMIA REFLEX  ·  DIVISIÓN VANGUARDIA"
+horizontal_alignment = 1
+label_settings = SubResource("goal_ls_11")
+
+[node name="Body" type="Label" parent="Certificate/Panel/Margin/VBox"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+label_settings = SubResource("obj_ls_4")
+
+[node name="Footer" type="Label" parent="Certificate/Panel/Margin/VBox"]
+layout_mode = 2
+text = "[E] continuar"
+horizontal_alignment = 1
+label_settings = SubResource("sub_ls_10")
+
+[node name="ClickToPlay" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220
+offset_top = 100
+offset_right = 220
+offset_bottom = 140
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+text = "CLIC PARA JUGAR"
+label_settings = SubResource("click_ls_22")

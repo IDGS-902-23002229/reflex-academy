@@ -1,0 +1,46 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/target_break.gd" id="1_targetbreak"]
+
+[sub_resource type="StandardMaterial3D" id="shard_mat_1"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+transparency = 1
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="shard_mesh_2"]
+size = Vector3(0.1, 0.1, 0.02)
+material = SubResource("shard_mat_1")
+
+[sub_resource type="Gradient" id="shard_grad_3"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(2.5, 0.4, 0.4, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="TargetBreak" type="Node3D"]
+script = ExtResource("1_targetbreak")
+
+[node name="Shards" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 26
+lifetime = 0.9
+one_shot = true
+explosiveness = 1
+local_coords = false
+mesh = SubResource("shard_mesh_2")
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 0.4, 1)
+spread = 180
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 6
+angular_velocity_min = -400
+angular_velocity_max = 400
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+color_ramp = SubResource("shard_grad_3")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.35, 0.3, 1)
+light_energy = 4
+omni_range = 5

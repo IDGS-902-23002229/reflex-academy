@@ -1,0 +1,167 @@
+extends StaticBody3D
+## Centinela de la Simulación Omega (nivel secreto).
+## Vuela en círculos alrededor del jugador, cambia de altura y distancia,
+## carga un disparo (su ojo brilla) y dispara. Cubrirse detrás de las columnas lo bloquea.
+
+signal died(sentinel: Node3D)
+
+const SHOT := preload("res://scenes/fx/enemy_shot.tscn")
+const EXPLOSION := preload("res://scenes/fx/explosion.tscn")
+const GOLD_MAT := preload("res://materials/gold.tres")
+
+@export var max_hp: float = 4.0
+@export var speed: float = 5.0
+@export var fire_min: float = 2.4
+@export var fire_max: float = 3.8
+@export var charge_time: float = 0.9
+@export var shot_speed: float = 17.0
+@export var golden: bool = false     ## más vida; su disparo quita 2 vidas
+@export var points: int = 100
+@export var boss: bool = false       ## Centinela Prime: enorme, dispara ráfagas de 3
+
+@onready var visual: Node3D = $Visual
+@onready var eye: MeshInstance3D = $Visual/Eye
+@onready var muzzle: Node3D = $Visual/MuzzlePoint
+@onready var ring: Node3D = $Visual/Ring
+@onready var light: OmniLight3D = $Visual/Light
+
+var _hp := 4.0
+var _alive := true
+var _angle := 0.0
+var _orbit := 0.4
+var _radius := 10.0
+var _height := 4.0
+var _retarget := 0.0
+var _state := "cool"
+var _t := 0.0
+var _eye_mat: StandardMaterial3D
+
+
+func _ready() -> void:
+	add_to_group("enemies")
+	_eye_mat = (eye.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+	eye.material_override = _eye_mat
+	if golden:
+		max_hp *= 2.5
+		points *= 4
+		for part in ["Shell", "FinL", "FinR"]:
+			(visual.get_node(part) as MeshInstance3D).material_override = GOLD_MAT
+		_eye_mat.emission = Color(1.0, 0.7, 0.15)
+		_eye_mat.albedo_color = Color(1.0, 0.75, 0.2)
+		scale = Vector3.ONE * 1.3
+	if boss:
+		add_to_group("boss")
+		points = 3000
+		scale = Vector3.ONE * 3.2
+		charge_time = 1.2
+		for part in ["Shell", "FinL", "FinR"]:
+			(visual.get_node(part) as MeshInstance3D).material_override = GOLD_MAT
+		_eye_mat.emission = Color(1.0, 0.15, 0.6)
+		_eye_mat.albedo_color = Color(1.0, 0.2, 0.6)
+		light.light_color = Color(1.0, 0.25, 0.6)
+	_hp = max_hp
+	_orbit = randf_range(0.25, 0.55) * (1.0 if randf() < 0.5 else -1.0)
+	_t = randf_range(fire_min, fire_max) * 0.7
+	_pick_orbit()
+	visual.scale = Vector3.ONE * 0.1
+	create_tween().tween_property(visual, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK)
+
+
+func _pick_orbit() -> void:
+	_radius = randf_range(7.0, 14.0) if not boss else randf_range(13.0, 18.0)
+	_height = randf_range(2.6, 7.0) if not boss else randf_range(6.0, 10.0)
+	_retarget = randf_range(3.0, 6.0)
+	var player = get_tree().get_first_node_in_group("player")
+	if player != null:
+		var d: Vector3 = global_position - player.global_position
+		_angle = atan2(d.z, d.x)
+
+
+func is_alive() -> bool:
+	return _alive
+
+
+func health_ratio() -> float:
+	return clampf(_hp / maxf(max_hp, 0.01), 0.0, 1.0)
+
+
+func hit(_point: Vector3, damage := 1.0) -> void:
+	if not _alive:
+		return
+	_hp -= damage
+	Sfx.play("hit", -6.0)
+	visual.scale = Vector3.ONE * (0.8 if not boss else 0.93)
+	if _hp <= 0.0:
+		_die()
+
+
+func _die() -> void:
+	_alive = false
+	collision_layer = 0
+	var fx: Node3D = EXPLOSION.instantiate()
+	fx.set("size", 2.4 if boss else (0.6 if not golden else 1.0))
+	get_tree().current_scene.add_child(fx)
+	fx.global_position = global_position
+	Sfx.play("explosion" if boss else "explosion_small")
+	died.emit(self)
+	queue_free()
+
+
+func _process(delta: float) -> void:
+	if not _alive:
+		return
+	var player = get_tree().get_first_node_in_group("player")
+	if player == null:
+		return
+	ring.rotate_y(delta * 3.0)
+	visual.scale = visual.scale.lerp(Vector3.ONE, 1.0 - exp(-8.0 * delta))
+	_retarget -= delta
+	if _retarget <= 0.0:
+		_pick_orbit()
+	_angle += _orbit * delta
+	var center: Vector3 = player.global_position
+	var desired := center + Vector3(cos(_angle) * _radius, _height, sin(_angle) * _radius)
+	desired.y = maxf(desired.y, 1.6)
+	global_position += (desired - global_position).limit_length(speed * delta)
+	var aim: Vector3 = center + Vector3(0, 1.1, 0)
+	if global_position.distance_to(aim) > 0.5:
+		look_at(aim, Vector3.UP)
+	match _state:
+		"cool":
+			_t -= delta
+			if _t <= 0.0:
+				_state = "charge"
+				_t = 0.0
+		"charge":
+			_t += delta
+			var k := clampf(_t / charge_time, 0.0, 1.0)
+			_eye_mat.emission_energy_multiplier = lerpf(1.5, 9.0, k)
+			light.light_energy = k * 2.5
+			if _t >= charge_time:
+				if boss:
+					_burst_fire(aim)
+				else:
+					_fire(aim)
+				_state = "cool"
+				_t = randf_range(fire_min, fire_max)
+				_eye_mat.emission_energy_multiplier = 1.5
+				light.light_energy = 0.0
+
+
+func _fire(aim: Vector3, spread := Vector3.ZERO) -> void:
+	var shot: Node3D = SHOT.instantiate()
+	get_tree().current_scene.add_child(shot)
+	shot.setup(muzzle.global_position, aim + spread, shot_speed, 2 if golden else 1, self)
+	Sfx.play("enemy_shot", -4.0 if not boss else 0.0)
+
+
+## El jefe dispara tres rayos seguidos, el 2º y 3º un poco desviados (hay que moverse de lado).
+func _burst_fire(aim: Vector3) -> void:
+	for i in 3:
+		if not _alive or not is_inside_tree():
+			return
+		var player = get_tree().get_first_node_in_group("player")
+		var target: Vector3 = aim if player == null else player.global_position + Vector3(0, 1.1, 0)
+		var side := Vector3(randf_range(-1.2, 1.2), randf_range(-0.3, 0.6), randf_range(-1.2, 1.2)) * float(i)
+		_fire(target, side)
+		await get_tree().create_timer(0.22, false).timeout

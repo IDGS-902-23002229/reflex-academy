@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/score_popup.gd" id="1_scorepopup"]
+
+[sub_resource type="SystemFont" id="font_1"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[node name="ScorePopup" type="Label3D"]
+script = ExtResource("1_scorepopup")
+billboard = 1
+no_depth_test = true
+font = SubResource("font_1")
+font_size = 90
+pixel_size = 0.006
+text = "+100"
+modulate = Color(0.6, 2.2, 2.6, 1)
+outline_size = 14
+outline_modulate = Color(0, 0.1, 0.15, 1)

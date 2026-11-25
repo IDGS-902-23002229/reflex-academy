@@ -1,0 +1,560 @@
+[gd_scene load_steps=46 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub.gd" id="1_hub"]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/courtyard.tscn" id="2_courtyard"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/door.tscn" id="3_door"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/console.tscn" id="4_console"]
+
+[ext_resource type="Script" path="res://scripts/spinner.gd" id="5_spinner"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="6_panel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_orange.tres" id="7_neonorange"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_dark.tres" id="8_armordark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_white.tres" id="9_armorwhite"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan.tres" id="10_neoncyan"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan_dim.tres" id="11_neoncyandim"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/muzzle_flash.tres" id="12_muzzleflash"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_green.tres" id="13_neongreen"]
+
+[ext_resource type="PackedScene" path="res://scenes/props/portal.tscn" id="14_portal"]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="15_player"]
+
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="16_hud"]
+
+[sub_resource type="StandardMaterial3D" id="fw_mat_1"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="fw_mesh_2"]
+radius = 0.09
+height = 0.18
+radial_segments = 6
+rings = 3
+material = SubResource("fw_mat_1")
+
+[sub_resource type="Gradient" id="fw_grad_3"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(3, 0.8, 0.2, 1, 3, 0.8, 0.2, 1, 3, 0.8, 0.2, 0)
+
+[sub_resource type="Curve" id="curve_4"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="fw_grad_5"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(0.3, 2, 3, 1, 0.3, 2, 3, 1, 0.3, 2, 3, 0)
+
+[sub_resource type="Gradient" id="fw_grad_6"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(3, 2.2, 0.4, 1, 3, 2.2, 0.4, 1, 3, 2.2, 0.4, 0)
+
+[sub_resource type="Gradient" id="fw_grad_7"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(2.5, 0.4, 1.8, 1, 2.5, 0.4, 1.8, 1, 2.5, 0.4, 1.8, 0)
+
+[sub_resource type="SystemFont" id="font_x_8"]
+font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
+font_weight = 800
+
+[sub_resource type="BoxMesh" id="box_9"]
+size = Vector3(4.4, 4.2, 0.3)
+
+[sub_resource type="BoxMesh" id="box_10"]
+size = Vector3(4.42, 0.08, 0.32)
+
+[sub_resource type="BoxMesh" id="box_11"]
+size = Vector3(4.42, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="box_12"]
+size = Vector3(0.085, 0.11, 0.42)
+
+[sub_resource type="BoxMesh" id="box_13"]
+size = Vector3(0.075, 0.045, 0.36)
+
+[sub_resource type="BoxMesh" id="box_14"]
+size = Vector3(0.092, 0.085, 0.24)
+
+[sub_resource type="BoxMesh" id="box_15"]
+size = Vector3(0.004, 0.014, 0.2)
+
+[sub_resource type="BoxMesh" id="box_16"]
+size = Vector3(0.087, 0.012, 0.3)
+
+[sub_resource type="CylinderMesh" id="cyl_17"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.2
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="torus_18"]
+inner_radius = 0.016
+outer_radius = 0.03
+rings = 24
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="box_19"]
+size = Vector3(0.03, 0.035, 0.05)
+
+[sub_resource type="BoxMesh" id="box_20"]
+size = Vector3(0.018, 0.008, 0.012)
+
+[sub_resource type="BoxMesh" id="box_21"]
+size = Vector3(0.06, 0.1, 0.22)
+
+[sub_resource type="BoxMesh" id="box_22"]
+size = Vector3(0.066, 0.112, 0.03)
+
+[sub_resource type="BoxMesh" id="box_23"]
+size = Vector3(0.06, 0.15, 0.07)
+
+[sub_resource type="BoxMesh" id="box_24"]
+size = Vector3(0.016, 0.016, 0.08)
+
+[sub_resource type="BoxMesh" id="box_25"]
+size = Vector3(0.05, 0.16, 0.07)
+
+[sub_resource type="BoxMesh" id="box_26"]
+size = Vector3(0.056, 0.02, 0.076)
+
+[sub_resource type="SphereMesh" id="sphere_27"]
+radius = 0.032
+height = 0.064
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="box_28"]
+size = Vector3(0.14, 0.14, 0.01)
+
+[sub_resource type="TorusMesh" id="torus_29"]
+inner_radius = 1.45
+outer_radius = 1.62
+rings = 48
+ring_segments = 8
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_hub")
+
+[node name="Courtyard" parent="." instance=ExtResource("2_courtyard")]
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="DoorPrecision" parent="Doors" instance=ExtResource("3_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 0, 41.6)
+room_id = "precision"
+
+[node name="DoorTracking" parent="Doors" instance=ExtResource("3_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 41.6)
+room_id = "tracking"
+
+[node name="DoorReflejos" parent="Doors" instance=ExtResource("3_door")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 0, 41.6)
+room_id = "reflejos"
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Start" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 15.5)
+
+[node name="Door_precision" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.1, 37.5)
+
+[node name="Door_tracking" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 37.5)
+
+[node name="Door_reflejos" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.1, 37.5)
+
+[node name="TutorialTargets" type="Node3D" parent="."]
+
+[node name="Spot0" type="Marker3D" parent="TutorialTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.8, 9)
+
+[node name="Spot1" type="Marker3D" parent="TutorialTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 10)
+
+[node name="Spot2" type="Marker3D" parent="TutorialTargets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.8, 9)
+
+[node name="Fireworks" type="Node3D" parent="."]
+
+[node name="Burst0" type="CPUParticles3D" parent="Fireworks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 14, 0)
+emitting = false
+amount = 70
+lifetime = 1.6
+explosiveness = 1
+mesh = SubResource("fw_mesh_2")
+direction = Vector3(0, 1, 0)
+spread = 180
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 6
+initial_velocity_max = 8
+damping_min = 2
+damping_max = 3
+scale_amount_curve = SubResource("curve_4")
+color_ramp = SubResource("fw_grad_3")
+
+[node name="Burst1" type="CPUParticles3D" parent="Fireworks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 15, 2)
+emitting = false
+amount = 70
+lifetime = 1.6
+explosiveness = 1
+mesh = SubResource("fw_mesh_2")
+direction = Vector3(0, 1, 0)
+spread = 180
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 6
+initial_velocity_max = 8
+damping_min = 2
+damping_max = 3
+scale_amount_curve = SubResource("curve_4")
+color_ramp = SubResource("fw_grad_5")
+
+[node name="Burst2" type="CPUParticles3D" parent="Fireworks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, -6)
+emitting = false
+amount = 70
+lifetime = 1.6
+explosiveness = 1
+mesh = SubResource("fw_mesh_2")
+direction = Vector3(0, 1, 0)
+spread = 180
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 6
+initial_velocity_max = 8
+damping_min = 2
+damping_max = 3
+scale_amount_curve = SubResource("curve_4")
+color_ramp = SubResource("fw_grad_6")
+
+[node name="Burst3" type="CPUParticles3D" parent="Fireworks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 12)
+emitting = false
+amount = 70
+lifetime = 1.6
+explosiveness = 1
+mesh = SubResource("fw_mesh_2")
+direction = Vector3(0, 1, 0)
+spread = 180
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 6
+initial_velocity_max = 8
+damping_min = 2
+damping_max = 3
+scale_amount_curve = SubResource("curve_4")
+color_ramp = SubResource("fw_grad_7")
+
+[node name="ShopBooth" type="Node3D" parent="."]
+transform = Transform3D(-0.469472, 0, 0.882948, 0, 1, 0, -0.882948, 0, -0.469472, -8, 0, 19.5)
+
+[node name="Console" parent="ShopBooth" instance=ExtResource("4_console")]
+
+[node name="Back" type="MeshInstance3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -1.1)
+mesh = SubResource("box_9")
+material_override = ExtResource("6_panel")
+
+[node name="BackGlow" type="MeshInstance3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, -1.1)
+mesh = SubResource("box_10")
+material_override = ExtResource("7_neonorange")
+
+[node name="BackGlowLow" type="MeshInstance3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -1.1)
+mesh = SubResource("box_11")
+material_override = ExtResource("7_neonorange")
+
+[node name="Sign" type="Label3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, -0.92)
+font = SubResource("font_x_8")
+font_size = 96
+pixel_size = 0.01
+text = "ARMERÍA"
+modulate = Color(2.4, 1.3, 0.4, 1)
+outline_size = 12
+outline_modulate = Color(0.15, 0.05, 0, 1)
+
+[node name="SignSub" type="Label3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, -0.92)
+font = SubResource("font_x_8")
+font_size = 34
+pixel_size = 0.01
+text = "ARMAS  ·  MEJORAS  ·  TRAJES  ·  COLORES"
+modulate = Color(1, 0.9, 0.75, 1)
+
+[node name="Hologram" type="Node3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.9, -0.55)
+
+[node name="Spin" type="Node3D" parent="ShopBooth/Hologram"]
+script = ExtResource("5_spinner")
+speed_degrees = 45
+
+[node name="Show" type="Node3D" parent="ShopBooth/Hologram/Spin"]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0, 0)
+
+[node name="W_rifle" type="Node3D" parent="ShopBooth/Hologram/Spin/Show"]
+visible = true
+
+[node name="Receiver" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.08)
+mesh = SubResource("box_12")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="Upper" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.1)
+mesh = SubResource("box_13")
+material_override = ExtResource("9_armorwhite")
+cast_shadow = 0
+
+[node name="Handguard" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+mesh = SubResource("box_14")
+material_override = ExtResource("9_armorwhite")
+cast_shadow = 0
+
+[node name="GlowL" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.047, 0.012, -0.4)
+mesh = SubResource("box_15")
+material_override = ExtResource("10_neoncyan")
+cast_shadow = 0
+
+[node name="GlowR" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.047, 0.012, -0.4)
+mesh = SubResource("box_15")
+material_override = ExtResource("10_neoncyan")
+cast_shadow = 0
+
+[node name="GunStripe" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, -0.06)
+mesh = SubResource("box_16")
+material_override = ExtResource("10_neoncyan")
+cast_shadow = 0
+
+[node name="Barrel" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.01, -0.6)
+mesh = SubResource("cyl_17")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="MuzzleRing" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.01, -0.7)
+mesh = SubResource("torus_18")
+material_override = ExtResource("11_neoncyandim")
+cast_shadow = 0
+
+[node name="Sight" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.115, -0.05)
+mesh = SubResource("box_19")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="SightGlow" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.136, -0.028)
+mesh = SubResource("box_20")
+material_override = ExtResource("11_neoncyandim")
+cast_shadow = 0
+
+[node name="Stock" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.24)
+mesh = SubResource("box_21")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="StockPad" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0.36)
+mesh = SubResource("box_22")
+material_override = ExtResource("9_armorwhite")
+cast_shadow = 0
+
+[node name="Grip" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, -0.1, 0.06)
+mesh = SubResource("box_23")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="TriggerGuard" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, -0.02)
+mesh = SubResource("box_24")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="CellSlot" type="Node3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, -0.1, -0.17)
+
+[node name="Cell" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle/CellSlot"]
+mesh = SubResource("box_25")
+material_override = ExtResource("10_neoncyan")
+cast_shadow = 0
+
+[node name="CellCap" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle/CellSlot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
+mesh = SubResource("box_26")
+material_override = ExtResource("8_armordark")
+cast_shadow = 0
+
+[node name="Muzzle" type="Marker3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.73)
+
+[node name="Flash" type="Node3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle/Muzzle"]
+visible = false
+
+[node name="FlashCore" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle/Muzzle/Flash"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.4, 0, 0, -0.05)
+mesh = SubResource("sphere_27")
+material_override = ExtResource("12_muzzleflash")
+cast_shadow = 0
+
+[node name="FlashCross" type="MeshInstance3D" parent="ShopBooth/Hologram/Spin/Show/W_rifle/Muzzle/Flash"]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("box_28")
+material_override = ExtResource("12_muzzleflash")
+cast_shadow = 0
+
+[node name="HoloLight" type="OmniLight3D" parent="ShopBooth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0.4)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 1.8
+omni_range = 7
+
+[node name="RingCircuit" type="Node3D" parent="."]
+
+[node name="Console" parent="RingCircuit" instance=ExtResource("4_console")]
+transform = Transform3D(-0.275637, 0, 0.961262, 0, 1, 0, -0.961262, 0, -0.275637, -16, 0, 22)
+
+[node name="Sign" type="Label3D" parent="RingCircuit"]
+transform = Transform3D(-0.275637, 0, 0.961262, 0, 1, 0, -0.961262, 0, -0.275637, -16.3, 2.6, 21.2)
+font = SubResource("font_x_8")
+font_size = 48
+pixel_size = 0.01
+text = "CIRCUITO DE JETPACK"
+modulate = Color(0.6, 2.2, 1, 1)
+outline_size = 8
+outline_modulate = Color(0, 0.1, 0.05, 1)
+
+[node name="Rings" type="Node3D" parent="RingCircuit"]
+
+[node name="Ring0" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 2.6, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring1" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 4.8, 5)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring1"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring2" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 5.8, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring2"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring3" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 5.8, -24)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring3"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring4" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 6.5, -28)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring4"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring5" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 9.6, -28)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring5"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring6" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 4.2, -12)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring6"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring7" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring7"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring8" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 3.8, 4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring8"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring9" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 6.5, 0.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring9"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Ring10" type="Node3D" parent="RingCircuit/Rings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 11, -5)
+
+[node name="Mesh" type="MeshInstance3D" parent="RingCircuit/Rings/Ring10"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_29")
+material_override = ExtResource("13_neongreen")
+cast_shadow = 0
+
+[node name="Portal" parent="." instance=ExtResource("14_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 9.5, -7.6)
+
+[node name="Door_secret" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 37, 9.6, -4)
+
+[node name="Player" parent="." instance=ExtResource("15_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 15.5)
+
+[node name="HUD" parent="." instance=ExtResource("16_hud")]

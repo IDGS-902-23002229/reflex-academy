@@ -1,0 +1,97 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/rocket.gd" id="1_rocket"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_white.tres" id="2_armorwhite"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_orange.tres" id="3_neonorange"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_dark.tres" id="4_armordark"]
+
+[sub_resource type="CylinderMesh" id="cyl_1"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.36
+radial_segments = 24
+rings = 1
+
+[sub_resource type="SphereMesh" id="sphere_2"]
+radius = 0.065
+height = 0.13
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="box_3"]
+size = Vector3(0.3, 0.02, 0.1)
+
+[sub_resource type="Gradient" id="trail_grad_4"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(4, 2.4, 0.8, 1, 1.6, 0.5, 0.15, 0.7, 0.2, 0.2, 0.25, 0)
+
+[sub_resource type="StandardMaterial3D" id="trail_mat_5"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1)
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="trail_mesh_6"]
+radius = 0.09
+height = 0.18
+radial_segments = 6
+rings = 3
+material = SubResource("trail_mat_5")
+
+[sub_resource type="Curve" id="curve_7"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Rocket" type="Node3D"]
+script = ExtResource("1_rocket")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("cyl_1")
+material_override = ExtResource("2_armorwhite")
+cast_shadow = 0
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.6, 0, 0, -0.2)
+mesh = SubResource("sphere_2")
+material_override = ExtResource("3_neonorange")
+cast_shadow = 0
+
+[node name="Fin0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.16)
+mesh = SubResource("box_3")
+material_override = ExtResource("4_armordark")
+cast_shadow = 0
+
+[node name="Fin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0.16)
+mesh = SubResource("box_3")
+material_override = ExtResource("4_armordark")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.5
+omni_range = 5
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.22)
+amount = 48
+lifetime = 0.45
+local_coords = false
+mesh = SubResource("trail_mesh_6")
+direction = Vector3(0, 0, 1)
+spread = 12
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 1
+initial_velocity_max = 2.5
+scale_amount_min = 0.8
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("curve_7")
+color_ramp = SubResource("trail_grad_4")

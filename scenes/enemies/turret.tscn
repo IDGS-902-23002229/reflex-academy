@@ -1,0 +1,142 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/turret.gd" id="1_turret"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_dark.tres" id="2_armordark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_red.tres" id="3_neonred"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="4_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_orange.tres" id="5_neonorange"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_white.tres" id="6_armorwhite"]
+
+[sub_resource type="SphereShape3D" id="shape_1"]
+radius = 0.52
+
+[sub_resource type="CylinderMesh" id="cyl_2"]
+top_radius = 0.3
+bottom_radius = 0.38
+height = 0.32
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="torus_3"]
+inner_radius = 0.34
+outer_radius = 0.41
+rings = 32
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="cyl_4"]
+top_radius = 0.14
+bottom_radius = 0.1
+height = 0.1
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="cyl_5"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.02
+radial_segments = 24
+rings = 1
+
+[sub_resource type="SphereMesh" id="sphere_6"]
+radius = 0.3
+height = 0.6
+radial_segments = 24
+rings = 12
+
+[sub_resource type="TorusMesh" id="torus_7"]
+inner_radius = 0.29
+outer_radius = 0.35
+rings = 32
+ring_segments = 6
+
+[sub_resource type="SphereMesh" id="sphere_8"]
+radius = 0.11
+height = 0.22
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="cyl_9"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.34
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="laser_mat_10"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.15, 0.1, 0.6)
+cull_mode = 2
+
+[sub_resource type="BoxMesh" id="box_11"]
+size = Vector3(0.025, 0.025, 1)
+
+[node name="Turret" type="StaticBody3D" groups=["hazards"]]
+script = ExtResource("1_turret")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("shape_1")
+
+[node name="Pod" type="MeshInstance3D" parent="."]
+mesh = SubResource("cyl_2")
+material_override = ExtResource("2_armordark")
+
+[node name="PodBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("torus_3")
+material_override = ExtResource("3_neonred")
+
+[node name="Thruster" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("cyl_4")
+material_override = ExtResource("4_metaldark")
+
+[node name="ThrusterGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.255, 0)
+mesh = SubResource("cyl_5")
+material_override = ExtResource("5_neonorange")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+
+[node name="Shell" type="MeshInstance3D" parent="Head"]
+mesh = SubResource("sphere_6")
+material_override = ExtResource("2_armordark")
+
+[node name="Ring" type="MeshInstance3D" parent="Head"]
+mesh = SubResource("torus_7")
+material_override = ExtResource("3_neonred")
+
+[node name="Eye" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.26)
+mesh = SubResource("sphere_8")
+material_override = ExtResource("3_neonred")
+
+[node name="Barrel" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.1, -0.3)
+mesh = SubResource("cyl_9")
+material_override = ExtResource("6_armorwhite")
+
+[node name="MuzzlePoint" type="Marker3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -0.5)
+
+[node name="Laser" type="Node3D" parent="Head/MuzzlePoint"]
+
+[node name="Beam" type="MeshInstance3D" parent="Head/MuzzlePoint/Laser"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+mesh = SubResource("box_11")
+material_override = SubResource("laser_mat_10")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+light_color = Color(1, 0.2, 0.15, 1)
+light_energy = 0
+omni_range = 4

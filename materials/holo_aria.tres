@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/holo.gdshader" id="1_holo"]
+
+[resource]
+resource_name = "holo_aria"
+render_priority = 0
+shader = ExtResource("1_holo")
+shader_parameter/color = Color(0.25, 0.85, 1, 1)
+shader_parameter/intensity = 1.8
+shader_parameter/scan_density = 38
+shader_parameter/talk = 0

@@ -1,0 +1,72 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/enemy_shot.gd" id="1_enemyshot"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_red.tres" id="2_neonred"]
+
+[sub_resource type="SphereMesh" id="sphere_1"]
+radius = 0.16
+height = 0.32
+radial_segments = 24
+rings = 12
+
+[sub_resource type="TorusMesh" id="torus_2"]
+inner_radius = 0.2
+outer_radius = 0.26
+rings = 24
+ring_segments = 6
+
+[sub_resource type="Gradient" id="t_grad_3"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(3, 0.6, 0.4, 1, 1, 0.1, 0.05, 0)
+
+[sub_resource type="StandardMaterial3D" id="t_mat_4"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1)
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="t_mesh_5"]
+radius = 0.07
+height = 0.14
+radial_segments = 6
+rings = 3
+material = SubResource("t_mat_4")
+
+[sub_resource type="Curve" id="curve_6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="EnemyShot" type="Node3D"]
+script = ExtResource("1_enemyshot")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+mesh = SubResource("sphere_1")
+material_override = ExtResource("2_neonred")
+cast_shadow = 0
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("torus_2")
+material_override = ExtResource("2_neonred")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.2, 0.15, 1)
+light_energy = 1.8
+omni_range = 3.5
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+amount = 24
+lifetime = 0.3
+local_coords = false
+mesh = SubResource("t_mesh_5")
+direction = Vector3(0, 0, 0)
+spread = 180
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.4
+scale_amount_curve = SubResource("curve_6")
+color_ramp = SubResource("t_grad_3")

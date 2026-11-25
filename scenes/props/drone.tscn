@@ -1,0 +1,122 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/drone.gd" id="1_drone"]
+
+[ext_resource type="Script" path="res://scripts/spinner.gd" id="2_spinner"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="3_metaldark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/panel.tres" id="4_panel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/gold.tres" id="5_gold"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_orange.tres" id="6_neonorange"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_cyan_dim.tres" id="7_neoncyandim"]
+
+[sub_resource type="SphereShape3D" id="shape_1"]
+radius = 0.65
+
+[sub_resource type="SphereMesh" id="sphere_2"]
+radius = 0.32
+height = 0.5
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="sphere_3"]
+radius = 0.34
+height = 0.2
+radial_segments = 24
+rings = 12
+
+[sub_resource type="TorusMesh" id="torus_4"]
+inner_radius = 0.36
+outer_radius = 0.42
+rings = 32
+ring_segments = 6
+
+[sub_resource type="SphereMesh" id="sphere_5"]
+radius = 0.09
+height = 0.18
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="box_6"]
+size = Vector3(0.3, 0.04, 0.06)
+
+[sub_resource type="CylinderMesh" id="cyl_7"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.02
+radial_segments = 16
+rings = 1
+
+[node name="Drone" type="StaticBody3D" groups=["bonus"]]
+script = ExtResource("1_drone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape_1")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = SubResource("sphere_2")
+material_override = ExtResource("3_metaldark")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("sphere_3")
+material_override = ExtResource("4_panel")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+mesh = SubResource("torus_4")
+material_override = ExtResource("5_gold")
+
+[node name="Eye" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+mesh = SubResource("sphere_5")
+material_override = ExtResource("6_neonorange")
+
+[node name="Arm0" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.12, 0)
+
+[node name="Strut" type="MeshInstance3D" parent="Arm0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0, 0)
+mesh = SubResource("box_6")
+material_override = ExtResource("3_metaldark")
+
+[node name="Rotor" type="MeshInstance3D" parent="Arm0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("cyl_7")
+material_override = ExtResource("7_neoncyandim")
+script = ExtResource("2_spinner")
+speed_degrees = 900
+
+[node name="Arm1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.12, 0)
+
+[node name="Strut" type="MeshInstance3D" parent="Arm1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0, 0)
+mesh = SubResource("box_6")
+material_override = ExtResource("3_metaldark")
+
+[node name="Rotor" type="MeshInstance3D" parent="Arm1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("cyl_7")
+material_override = ExtResource("7_neoncyandim")
+script = ExtResource("2_spinner")
+speed_degrees = 900
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+light_color = Color(1, 0.7, 0.25, 1)
+light_energy = 1.4
+omni_range = 5
+
+[node name="Tag" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+billboard = 1
+text = "+40 ◈"
+font_size = 40
+pixel_size = 0.01
+modulate = Color(2, 1.5, 0.4, 1)
+outline_size = 8
+outline_modulate = Color(0.1, 0.05, 0, 1)

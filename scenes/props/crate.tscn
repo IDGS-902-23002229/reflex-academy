@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/crate.tres" id="1_crate"]
+
+[sub_resource type="BoxShape3D" id="box_shape_1"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="box_2"]
+size = Vector3(1.5, 1.5, 1.5)
+
+[node name="Crate" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("box_shape_1")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("box_2")
+material_override = ExtResource("1_crate")
