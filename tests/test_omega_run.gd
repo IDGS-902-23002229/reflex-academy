@@ -21,8 +21,10 @@ func _clear_wave(arena) -> void:
 		if e.has_method("hit") and e.is_alive():
 			e.hit(e.global_position, 99999.0)
 	var tree: SceneTree = Engine.get_main_loop()
-	for i in 40:
+	for i in 60:
 		await tree.process_frame
+		if arena.state == arena.State.PICK and arena.card_pick.visible:
+			arena.card_pick.choose(0)
 		if arena.state == arena.State.RUNNING and arena._alive + arena._queue.size() > 0:
 			break
 
@@ -55,4 +57,50 @@ func test_death_gives_cores_and_ends_run() -> void:
 	eq(Game.omega_cores, 2)
 	eq(Game.omega_best_wave, 3)
 	eq(arena.state, arena.State.RESULTS)
+	arena.queue_free()
+
+
+func test_cards_shown_between_waves() -> void:
+	var arena = _make()
+	await arena.begin_run("blaster")
+	for t in arena._queue.duplicate():
+		arena._spawn_enemy(t)
+	arena._queue.clear()
+	for e in arena.enemies_root.get_children():
+		e.hit(e.global_position, 99999.0)
+	for i in 20:
+		await Engine.get_main_loop().process_frame
+	eq(arena.state, arena.State.PICK)
+	ok(arena.card_pick.visible, "aparecen las cartas")
+	eq(arena.card_pick.current.size(), 3)
+	arena.card_pick.choose(0)
+	eq(arena.state, arena.State.RUNNING)
+	arena.queue_free()
+
+
+func test_new_weapon_with_full_slots_asks_replace() -> void:
+	var arena = _make()
+	await arena.begin_run("blaster")
+	Run.add_weapon("rifle")
+	arena.state = arena.State.BREAK
+	arena._on_card_picked({"id": "weapon_new:shotgun", "type": "weapon_new", "rarity": "comun",
+			"name": "Escopeta", "desc": "", "target": "shotgun"})
+	eq(arena.state, arena.State.PICK)
+	eq(arena.card_pick.current.size(), 2)
+	arena.card_pick.choose(1)   # soltar el rifle
+	eq(Run.slots, ["blaster", "shotgun"])
+	eq(arena.player.weapon, "shotgun")
+	arena.queue_free()
+
+
+func test_console_offers_all_bought_weapons() -> void:
+	Game.owned_weapons = {"blaster": 2, "rifle": 1, "minigun": 1}
+	var arena = _make()
+	arena.start_run()
+	ok(arena.card_pick.visible, "aparece la elección de arma inicial")
+	eq(arena.card_pick.current.map(func(c): return c["target"]), ["blaster", "rifle", "minigun"])
+	arena.card_pick.choose(2)
+	ok(Run.active, "empieza la partida")
+	eq(Run.slots, ["minigun"])
+	eq(Game.weapon_level("minigun"), 1)
 	arena.queue_free()

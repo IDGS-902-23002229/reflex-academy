@@ -8,6 +8,7 @@ extends Node3D
 enum State { READY, PICK, COUNTDOWN, RUNNING, BREAK, RESULTS }
 
 const WAVES := preload("res://scripts/omega/waves.gd")
+const CARD_PICK := preload("res://scripts/ui/card_pick.gd")
 const SENTINEL := preload("res://scenes/enemies/sentinel.tscn")
 ## Escena de cada tipo de enemigo. Los que falten salen como centinela.
 const ENEMY_SCENES := {"sentinel": SENTINEL}
@@ -35,6 +36,8 @@ var waves_cleared := 0
 var bosses_killed := 0
 var won := false
 var rng := RandomNumberGenerator.new()
+var card_pick: CanvasLayer
+var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _plan := {}
 var _queue: Array[String] = []
 var _spawn_timer := 0.0
@@ -46,6 +49,10 @@ var _boss: Node3D = null
 func _ready() -> void:
 	add_to_group("room")
 	rng.randomize()
+	card_pick = CARD_PICK.new()
+	add_child(card_pick)
+	card_pick.picked.connect(_on_card_picked)
+	card_pick.reroll_requested.connect(_on_reroll)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
 	var spawn: Node3D = $PlayerSpawn
@@ -74,18 +81,26 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if card_pick != null and card_pick.visible:
+		card_pick.hide_cards()
 	if Run.active:
 		Run.end_run()
 
 
 # ------------------------------------------------------------------ INICIO
-## Consola: empieza una partida nueva.
+## Consola: elige el arma inicial (entre las compradas) y empieza una partida nueva.
 func start_run() -> void:
 	if state != State.READY and state != State.RESULTS:
 		return
 	if Dialogue.is_blocking():
 		return
-	begin_run(Game.equipped_weapon)
+	state = State.PICK
+	var cards := []
+	for id in Game.owned_weapon_list():
+		var w: Dictionary = Game.WEAPONS[id]
+		cards.append({"id": "start:" + id, "type": "start", "rarity": "comun", "name": w["name"],
+				"desc": w["desc"] + "\nEmpieza en nivel 1.", "target": id})
+	card_pick.show_cards("ELIGE TU ARMA INICIAL", cards)
 
 
 func begin_run(start_weapon: String) -> void:
@@ -234,11 +249,73 @@ func _wave_cleared() -> void:
 	_after_wave_pick()
 
 
-## Entre oleadas. (La pantalla de cartas se conecta aquí en la Task 8.)
+## Entre oleadas: una pausa corta y luego las cartas.
 func _after_wave_pick() -> void:
 	await get_tree().create_timer(break_time, false).timeout
 	if is_inside_tree() and state == State.BREAK:
+		state = State.PICK
+		_show_draw()
+
+
+func _show_draw() -> void:
+	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng), Run.rerolls_left)
+
+
+func _on_reroll() -> void:
+	if Run.rerolls_left <= 0 or state != State.PICK:
+		return
+	Run.rerolls_left -= 1
+	_show_draw()
+
+
+func _on_card_picked(card: Dictionary) -> void:
+	match card.get("type", ""):
+		"start":
+			begin_run(card["target"])
+			return
+		"replace":
+			var pending := _pending_card.duplicate()
+			pending["replace"] = card["target"]
+			_pending_card = {}
+			_apply_card(pending)
+		"weapon_new":
+			if Run.slots.size() >= Run.MAX_WEAPONS and not Run.has_weapon(card["target"]):
+				_ask_replace(card)
+				return
+			_apply_card(card)
+		_:
+			_apply_card(card)
+	if state == State.PICK or state == State.BREAK:
 		_start_wave()
+
+
+func _ask_replace(card: Dictionary) -> void:
+	state = State.PICK
+	_pending_card = card
+	var cards := []
+	for id in Run.slots:
+		cards.append({"id": "replace:" + id, "type": "replace", "rarity": "comun",
+				"name": "Soltar %s" % Game.weapon_info(id)["name"],
+				"desc": "%s toma su lugar." % Game.WEAPONS[card["target"]]["name"], "target": id})
+	card_pick.show_cards("¿QUÉ ARMA REEMPLAZAS?", cards)
+
+
+func _apply_card(card: Dictionary) -> void:
+	Run.apply_card(card)
+	var target: String = card.get("target", "")
+	match card.get("type", ""):
+		"weapon_new":
+			player.equip(target, true)
+		"fusion":
+			player.equip(Run.CARDS.FUSIONS[target]["base"], true)
+		"perk":
+			if target == "vida":
+				lives = mini(lives + 1, Game.max_lives())
+	if not Run.has_weapon(player.weapon) and not Run.slots.is_empty():
+		player.equip(Run.slots[0], true)
+	player.refill_ammo()
+	hud.set_lives(lives, Game.max_lives())
+	hud.toast(card.get("name", ""), Color(1.0, 0.75, 0.95))
 
 
 func _victory() -> void:
@@ -289,6 +366,8 @@ func _finish() -> void:
 	if state == State.RESULTS:
 		return
 	state = State.RESULTS
+	if card_pick.visible:
+		card_pick.hide_cards()
 	_clear_enemies()
 	var gw := _global_wave()
 	var record := gw > Game.omega_best_wave
