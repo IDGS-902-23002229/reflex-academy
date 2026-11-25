@@ -347,6 +347,7 @@ func _apply_card(card: Dictionary) -> void:
 			player.equip(target, true)
 		"fusion":
 			player.equip(Run.CARDS.FUSIONS[target]["base"], true)
+			_paint_gold(Run.CARDS.FUSIONS[target]["base"])
 		"perk":
 			if target == "vida":
 				lives = mini(lives + 1, Game.max_lives())
@@ -512,3 +513,13 @@ func _open_lab() -> void:
 	if Dialogue.is_blocking():
 		return
 	_lab_ui.open()
+
+
+## Las armas fusionadas se ven doradas (la escena se recarga al salir, no hace falta restaurarlas).
+func _paint_gold(weapon_id: String) -> void:
+	var gold := preload("res://materials/gold.tres")
+	for model in player.weapon_models(weapon_id):
+		for m in model.find_children("*", "MeshInstance3D", true, false):
+			var n := String(m.name)
+			if not n.begins_with("Glow") and n != "Blade" and n != "GunStripe" and n != "Cell":
+				(m as MeshInstance3D).material_override = gold

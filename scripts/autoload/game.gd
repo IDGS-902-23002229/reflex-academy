@@ -344,6 +344,13 @@ func _spend(price: int) -> bool:
 # ------------------------------------------------------------------ ARMAS
 ## Datos del arma (daño, cargador, cadencia...). El jugador y la armería los leen de aquí.
 func weapon_info(id: String) -> Dictionary:
+	# En Omega, un arma fusionada mezcla sus datos con los de la fusión (scripts/omega/cards.gd)
+	if Run.active and Run.fusions.has(id):
+		var fusion: Dictionary = Run.CARDS.FUSIONS[Run.fusions[id]]
+		var merged: Dictionary = WEAPONS[id].duplicate()
+		merged.merge(fusion["stats"], true)
+		merged["name"] = fusion["name"]
+		return merged
 	return WEAPONS[id]
 
 
@@ -555,7 +562,7 @@ func energy_color() -> Color:
 
 # ------------------------------------------------------------------ ESTADÍSTICAS PARA EL JUGADOR
 func magazine(id: String) -> int:
-	var base := int(WEAPONS[id]["mag"])
+	var base := int(weapon_info(id)["mag"])
 	if base <= 0:
 		return 0
 	# +20 % por la mejora "Cargador ampliado" y +15 % por cada nivel del arma
@@ -564,15 +571,15 @@ func magazine(id: String) -> int:
 
 
 func fire_interval(id: String) -> float:
-	return float(WEAPONS[id]["rate"]) * (1.0 - 0.07 * upgrade_level("cadencia"))
+	return float(weapon_info(id)["rate"]) * (1.0 - 0.07 * upgrade_level("cadencia"))
 
 
 func reload_time(id: String) -> float:
-	return float(WEAPONS[id]["reload"]) / (1.0 + 0.15 * upgrade_level("recarga"))
+	return float(weapon_info(id)["reload"]) / (1.0 + 0.15 * upgrade_level("recarga"))
 
 
 func weapon_damage(id: String) -> float:
-	return float(WEAPONS[id]["damage"]) * (1.0 + 0.25 * (maxi(weapon_level(id), 1) - 1))
+	return float(weapon_info(id)["damage"]) * (1.0 + 0.25 * (maxi(weapon_level(id), 1) - 1))
 
 
 func air_jumps() -> int:
