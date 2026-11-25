@@ -13,6 +13,7 @@ signal economy_changed                                   ## créditos o experien
 signal rewarded(credits: int, xp: int)                   ## para el texto flotante del HUD
 signal leveled_up(level: int, rank_name: String, rank_changed: bool)
 signal inventory_changed                                 ## compra, mejora o equipo
+signal leaving_scene                                     ## v1.3: justo antes de cambiar de escena
 
 const SAVE_PATH := "user://reflex_academy.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
@@ -786,6 +787,7 @@ func go_to(scene_path: String) -> void:
 
 ## Lo que se limpia al salir de cualquier escena (también termina una partida de Omega a medias).
 func _leave_scene_cleanup() -> void:
+	leaving_scene.emit()
 	clear_interactable(current_interactable)
 	Dialogue.clear()
 	input_locked = false

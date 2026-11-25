@@ -18,6 +18,7 @@ const GOLD_MAT := preload("res://materials/gold.tres")
 @export var golden: bool = false     ## más vida; su disparo quita 2 vidas
 @export var points: int = 100
 @export var boss: bool = false       ## Centinela Prime: enorme, dispara ráfagas de 3
+@export var turn_speed: float = 0.0  ## grados por segundo para girar hacia el jugador (0 = al instante)
 
 @onready var visual: Node3D = $Visual
 @onready var eye: MeshInstance3D = $Visual/Eye
@@ -148,7 +149,7 @@ func _process(delta: float) -> void:
 	global_position += (desired - global_position).limit_length(speed * d)
 	var aim: Vector3 = center + Vector3(0, 1.1, 0)
 	if global_position.distance_to(aim) > 0.5:
-		look_at(aim, Vector3.UP)
+		_face(aim, d)
 	match _state:
 		"cool":
 			_t -= d
@@ -188,3 +189,20 @@ func _burst_fire(aim: Vector3) -> void:
 		var side := Vector3(randf_range(-1.2, 1.2), randf_range(-0.3, 0.6), randf_range(-1.2, 1.2)) * float(i)
 		_fire(target, side)
 		await get_tree().create_timer(0.22, false).timeout
+
+
+## Gira hacia "target". Con turn_speed > 0 gira poco a poco (el Bastión: así se le puede rodear).
+func _face(target: Vector3, delta: float) -> void:
+	if turn_speed <= 0.0:
+		look_at(target, Vector3.UP)
+		return
+	var dir := target - global_position
+	if dir.length() < 0.01:
+		return
+	var current := global_basis.get_rotation_quaternion()
+	var wanted := Basis.looking_at(dir, Vector3.UP).get_rotation_quaternion()
+	var angle := current.angle_to(wanted)
+	if angle < 0.001:
+		return
+	var step := minf(1.0, deg_to_rad(turn_speed) * delta / angle)
+	global_basis = Basis(current.slerp(wanted, step)).scaled(scale)

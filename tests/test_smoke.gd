@@ -11,3 +11,9 @@ func test_level_from_xp() -> void:
 	eq(Game.level(), 1)
 	Game.xp = Game.xp_for_level(2)
 	eq(Game.level(), 2)
+
+
+func test_runner_refuses_real_project() -> void:
+	var runner := preload("res://tests/test_runner.gd")
+	ok(not runner.safe_to_run("Reflex Academy"), "en el proyecto real (F6 en el editor) no debe correr")
+	ok(runner.safe_to_run("Reflex Academy Tests"), "en la copia de tools/run_tests.sh sí")

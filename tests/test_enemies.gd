@@ -59,3 +59,25 @@ func test_sniper_has_laser_and_double_power() -> void:
 	ok(e.get_node_or_null("Visual/MuzzlePoint/SniperLaser") != null, "tiene láser de apuntado")
 	eq(e.shot_power(), 2)
 	e.queue_free()
+
+
+func test_bastion_can_be_flanked() -> void:
+	# El jugador está detrás del Bastión: el escudo tarda en girar, así que el disparo real entra.
+	var player = PLAYER.instantiate()
+	Engine.get_main_loop().root.add_child(player)
+	player.global_position = Vector3(0, 0, 8)
+	var e := _spawn(BASTION, Vector3(0, 1.5, 0))
+	e.global_basis = Basis().scaled(e.scale)   # mira hacia -Z, de espaldas al jugador
+	for i in 3:
+		await Engine.get_main_loop().process_frame
+	await Engine.get_main_loop().physics_frame
+	var from: Vector3 = player.global_position + Vector3(0, 1.6, 0)
+	var ex: Array[RID] = [player.get_rid()]
+	var res: Dictionary = preload("res://scripts/shot_tracer.gd").trace(
+			Engine.get_main_loop().root.world_3d.direct_space_state, from, e.global_position - from, 50.0, ex)
+	ok(not res.hits.is_empty() and res.hits[0].collider == e, "el rayo llega al Bastión")
+	if not res.hits.is_empty():
+		e.hit(res.hits[0].position, 5.0)
+	ok(e.health_ratio() < 1.0, "por la espalda el disparo real le hace daño")
+	e.queue_free()
+	player.queue_free()

@@ -13,6 +13,7 @@ var _shield: MeshInstance3D
 func _ready() -> void:
 	points = 250
 	speed = 3.0
+	turn_speed = 60.0   # gira lento: rodéalo para pegarle por la espalda
 	super._ready()
 	scale = Vector3.ONE * 1.35
 	_shield = MeshInstance3D.new()

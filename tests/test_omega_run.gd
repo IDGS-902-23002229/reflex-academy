@@ -104,3 +104,26 @@ func test_console_offers_all_bought_weapons() -> void:
 	eq(Run.slots, ["minigun"])
 	eq(Game.weapon_level("minigun"), 1)
 	arena.queue_free()
+
+
+func test_leaving_after_victory_keeps_rewards() -> void:
+	var arena = _make()
+	await arena.begin_run("blaster")
+	arena.waves_cleared = 15
+	arena.bosses_killed = 3
+	arena.score = 8000
+	arena._victory()
+	eq(arena.exit_door.locked_reason, "", "tras ganar se puede salir por la puerta")
+	Game._leave_scene_cleanup()   # lo mismo que pausa → patio o la puerta
+	eq(Game.omega_cores, 40, "15 oleadas + 3 jefes + victoria")
+	ok(Game.omega_best_wave >= 1, "se guarda la mejor oleada")
+	arena.queue_free()
+
+
+func test_leaving_without_victory_forfeits() -> void:
+	var arena = _make()
+	await arena.begin_run("blaster")
+	arena.waves_cleared = 3
+	Game._leave_scene_cleanup()
+	eq(Game.omega_cores, 0, "salir sin ganar pierde la partida (roguelite)")
+	arena.queue_free()

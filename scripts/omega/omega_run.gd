@@ -51,6 +51,7 @@ var modules: Node
 var abilities: Node
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _kit_pending := false     ## falta elegir la carta del Kit de inicio
+var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
 var _queue: Array[String] = []
@@ -75,6 +76,7 @@ func _ready() -> void:
 	add_child(abilities)
 	abilities.setup(player)
 	_setup_lab()
+	Game.leaving_scene.connect(_on_leaving_scene)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
 	var spawn: Node3D = $PlayerSpawn
@@ -138,6 +140,7 @@ func begin_run(start_weapon: String) -> void:
 	waves_cleared = 0
 	bosses_killed = 0
 	won = false
+	_paid = false
 	lives = Game.max_lives()
 	player.equip(start_weapon, true)
 	player.refill_ammo()
@@ -360,6 +363,7 @@ func _apply_card(card: Dictionary) -> void:
 
 func _victory() -> void:
 	won = true
+	exit_door.locked_reason = ""   # ya se puede salir cobrando la partida
 	Game.omega_runs_won += 1
 	Sfx.play("rank_up")
 	hud.big("¡SIMULACIÓN SUPERADA!", Color(1.0, 0.85, 0.3), 2.2)
@@ -410,13 +414,8 @@ func _finish() -> void:
 		card_pick.hide_cards()
 	_clear_enemies()
 	abilities.stop_all()
-	var gw := _global_wave()
-	var record := gw > Game.omega_best_wave
-	Game.omega_best_wave = maxi(Game.omega_best_wave, gw)
-	var r: Dictionary = WAVES.rewards(waves_cleared, bosses_killed, won, score)
-	Game.omega_cores += int(r["cores"])
-	Game.add_rewards(int(r["credits"]), int(r["xp"]))
-	Game.save_game()
+	var record := _global_wave() > Game.omega_best_wave
+	var r := _pay_rewards()
 	Run.end_run()
 	player.equip(Game.equipped_weapon, true)
 	player.refill_ammo()
@@ -523,3 +522,23 @@ func _paint_gold(weapon_id: String) -> void:
 			var n := String(m.name)
 			if not n.begins_with("Glow") and n != "Blade" and n != "GunStripe" and n != "Cell":
 				(m as MeshInstance3D).material_override = gold
+
+
+## Entrega Núcleos Ω, créditos y XP de la partida (una sola vez) y guarda la mejor oleada.
+func _pay_rewards() -> Dictionary:
+	var r: Dictionary = WAVES.rewards(waves_cleared, bosses_killed, won, score)
+	if _paid:
+		return r
+	_paid = true
+	Game.omega_best_wave = maxi(Game.omega_best_wave, _global_wave())
+	Game.omega_cores += int(r["cores"])
+	Game.add_rewards(int(r["credits"]), int(r["xp"]))
+	Game.save_game()
+	return r
+
+
+## Antes de salir de la escena (pausa → patio/menú o la puerta): después de ganar, salir cobra
+## la partida; sin ganar, la partida se pierde (roguelite).
+func _on_leaving_scene() -> void:
+	if won and not _paid:
+		_pay_rewards()

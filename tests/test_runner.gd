@@ -28,7 +28,17 @@ class ErrorCounter extends Logger:
 		return out
 
 
+## Las pruebas borran y escriben la partida guardada: solo corren en la copia de tools/run_tests.sh,
+## que cambia el nombre del proyecto (si alguien abre esta escena con F6 en el editor, no hace nada).
+static func safe_to_run(project_name: String) -> bool:
+	return project_name == "Reflex Academy Tests"
+
+
 func _ready() -> void:
+	if not safe_to_run(str(ProjectSettings.get_setting("application/config/name"))):
+		push_error("Las pruebas solo corren con: bash tools/run_tests.sh (protegen tu partida guardada).")
+		get_tree().quit(2)
+		return
 	var counter := ErrorCounter.new()
 	OS.add_logger(counter)
 	await get_tree().process_frame
