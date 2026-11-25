@@ -46,6 +46,10 @@ const ABILITIES := {
 		"desc": "C: despliega una torreta que dispara 12 segundos."},
 }
 
+## Armas nuevas en las cartas: solo después de superar esta cantidad de oleadas (antes, solo
+## subir de nivel la que traes). Así las primeras rondas se juegan con el arma inicial.
+const NEW_WEAPONS_AFTER_WAVES := 2
+
 ## Fusiones: con las dos armas en nivel 3 o más, se unen en una y liberan un espacio.
 const FUSION_MIN_LEVEL := 3
 const FUSIONS := {

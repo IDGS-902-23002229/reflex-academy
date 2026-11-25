@@ -121,8 +121,11 @@ func available_fusions() -> Array[String]:
 
 ## Sortea "count" cartas distintas. Si hay fusión disponible, va primero; siempre hay una de arma
 ## si se puede. Con only_rarity solo salen cartas de esa rareza (Kit de inicio del laboratorio).
-func draw_cards(rng: RandomNumberGenerator, count := 3, only_rarity := "") -> Array[Dictionary]:
+## Con allow_new_weapons = false no salen armas nuevas (primeras oleadas).
+func draw_cards(rng: RandomNumberGenerator, count := 3, only_rarity := "", allow_new_weapons := true) -> Array[Dictionary]:
 	var pool := _candidates()
+	if not allow_new_weapons:
+		pool = pool.filter(func(c): return c["type"] != "weapon_new")
 	if only_rarity != "":
 		pool = pool.filter(func(c): return c["rarity"] == only_rarity)
 	var first: Array[Dictionary] = []

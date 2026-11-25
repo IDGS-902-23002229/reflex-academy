@@ -13,7 +13,7 @@ const MODULES := preload("res://scripts/omega/modules.gd")
 const ABILITIES := preload("res://scripts/omega/abilities.gd")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
-const LAB_CONSOLE_POS := Vector3(-3.6, 0, 9)
+const LAB_CONSOLE_POS := Vector3(-2, 0, 7)   ## espejo de la consola de inicio, sin columnas enfrente
 const SENTINEL := preload("res://scenes/enemies/sentinel.tscn")
 ## Escena de cada tipo de enemigo. Los que falten salen como centinela.
 const ENEMY_SCENES := {
@@ -77,6 +77,9 @@ func _ready() -> void:
 	abilities.setup(player)
 	_setup_lab()
 	Game.leaving_scene.connect(_on_leaving_scene)
+	# Los letreros 3D siempre miran al jugador (si no, desde atrás se leen al revés)
+	for label in find_children("*", "Label3D", true, false):
+		(label as Label3D).billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
 	var spawn: Node3D = $PlayerSpawn
@@ -154,7 +157,7 @@ func begin_run(start_weapon: String) -> void:
 		# Laboratorio: "Kit de inicio" (una carta común antes de la primera oleada)
 		state = State.PICK
 		_kit_pending = true
-		card_pick.show_cards("KIT DE INICIO — ELIGE UNA", Run.draw_cards(rng, 3, "comun"))
+		card_pick.show_cards("KIT DE INICIO — ELIGE UNA", Run.draw_cards(rng, 3, "comun", false))
 		return
 	await _countdown_and_start()
 
@@ -295,7 +298,8 @@ func _after_wave_pick() -> void:
 
 
 func _show_draw() -> void:
-	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng), Run.rerolls_left)
+	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng, 3, "", _allow_new_weapons()),
+			Run.rerolls_left)
 
 
 func _on_reroll() -> void:
@@ -542,3 +546,16 @@ func _pay_rewards() -> Dictionary:
 func _on_leaving_scene() -> void:
 	if won and not _paid:
 		_pay_rewards()
+
+
+## Las primeras oleadas se juegan con el arma inicial: las cartas de arma nueva salen después.
+func _allow_new_weapons() -> bool:
+	return waves_cleared > Run.CARDS.NEW_WEAPONS_AFTER_WAVES
+
+
+## E cierra la ventana de resultados (antes se quedaba hasta empezar otra partida).
+func _input(event: InputEvent) -> void:
+	if hud.results.visible and state == State.RESULTS and event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		hud.hide_results()
+		hud.marker_target = console
