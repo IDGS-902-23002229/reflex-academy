@@ -79,6 +79,20 @@ func _pick_orbit() -> void:
 		_angle = atan2(d.z, d.x)
 
 
+## delta afectado por la ralentización (y la cuenta hacia atrás del efecto).
+func _slow_delta(delta: float) -> float:
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if _slow_t <= 0.0:
+			_slow = 1.0
+	return delta * _slow
+
+
+## Vidas que quita su disparo.
+func shot_power() -> int:
+	return 2 if golden else 1
+
+
 ## Lo frena "factor" (0.5 = mitad de velocidad) durante "duration" segundos (congelar, EMP).
 func slow(factor: float, duration: float) -> void:
 	_slow = minf(_slow, factor)
@@ -121,11 +135,7 @@ func _process(delta: float) -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
-	if _slow_t > 0.0:
-		_slow_t -= delta
-		if _slow_t <= 0.0:
-			_slow = 1.0
-	var d := delta * _slow
+	var d := _slow_delta(delta)
 	ring.rotate_y(d * 3.0)
 	visual.scale = visual.scale.lerp(Vector3.ONE, 1.0 - exp(-8.0 * delta))
 	_retarget -= delta
@@ -164,7 +174,7 @@ func _process(delta: float) -> void:
 func _fire(aim: Vector3, spread := Vector3.ZERO) -> void:
 	var shot: Node3D = SHOT.instantiate()
 	get_tree().current_scene.add_child(shot)
-	shot.setup(muzzle.global_position, aim + spread, shot_speed, 2 if golden else 1, self)
+	shot.setup(muzzle.global_position, aim + spread, shot_speed, shot_power(), self)
 	Sfx.play("enemy_shot", -4.0 if not boss else 0.0)
 
 

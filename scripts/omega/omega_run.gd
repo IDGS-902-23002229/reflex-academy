@@ -13,7 +13,12 @@ const MODULES := preload("res://scripts/omega/modules.gd")
 const ABILITIES := preload("res://scripts/omega/abilities.gd")
 const SENTINEL := preload("res://scenes/enemies/sentinel.tscn")
 ## Escena de cada tipo de enemigo. Los que falten salen como centinela.
-const ENEMY_SCENES := {"sentinel": SENTINEL}
+const ENEMY_SCENES := {
+	"sentinel": SENTINEL,
+	"swarm": preload("res://scenes/enemies/swarm.tscn"),
+	"bastion": preload("res://scenes/enemies/bastion.tscn"),
+	"sniper": preload("res://scenes/enemies/sniper_enemy.tscn"),
+}
 const BASE_HP := {"sentinel": 3.0, "swarm": 1.5, "bastion": 8.0, "sniper": 4.0}
 const ENEMY_TYPES := ["sentinel", "swarm", "bastion", "sniper"]
 
