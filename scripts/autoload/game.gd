@@ -203,6 +203,13 @@ func _ensure_input_actions() -> void:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_F
 		InputMap.action_add_event("inspect", ev)
+	# v1.3 (Omega roguelite): Ctrl = dash, C = habilidad activa
+	for pair in [["dash", KEY_CTRL], ["ability", KEY_C]]:
+		if not InputMap.has_action(pair[0]):
+			InputMap.add_action(pair[0])
+			var key := InputEventKey.new()
+			key.physical_keycode = pair[1]
+			InputMap.action_add_event(pair[0], key)
 
 
 ## Munición infinita: en la Práctica libre o si activaste la opción del patio (nunca en las pruebas).
@@ -329,6 +336,16 @@ func _spend(price: int) -> bool:
 
 
 # ------------------------------------------------------------------ ARMAS
+## Datos del arma (daño, cargador, cadencia...). El jugador y la armería los leen de aquí.
+func weapon_info(id: String) -> Dictionary:
+	return WEAPONS[id]
+
+
+## Modificadores del disparo: cuántos enemigos atraviesa y cuántas veces rebota en paredes.
+func shot_mods(id: String) -> Dictionary:
+	return {"pierce": int(weapon_info(id).get("pierce", 0)), "bounce": 0}
+
+
 func weapon_level(id: String) -> int:
 	return int(owned_weapons.get(id, 0))
 
