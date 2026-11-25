@@ -152,6 +152,11 @@ var secret_best_round := 0
 var secret_seen := false
 var omega_cleared := false    # v1.2: derrotaste a Centinela Prime (final de la historia)
 var rings_best := 0.0         # mejor tiempo del circuito de anillos (0 = sin completar)
+# v1.3: Omega roguelite (se guarda en la sección [omega])
+var omega_cores := 0          # Núcleos Ω: moneda permanente del Laboratorio Omega
+var omega_lab := {}           # id de mejora del laboratorio -> nivel
+var omega_runs_won := 0       # partidas ganadas (venciste a Centinela Prime)
+var omega_best_wave := 0      # mejor oleada alcanzada (contando las de jefe)
 
 # --- Economía e inventario (se guarda)
 var credits := 0
@@ -388,14 +393,14 @@ func specials_unlocked() -> bool:
 	return true
 
 
-## El nivel oculto se abre con TODAS las armas y mejoras al máximo.
+## v1.3: la Simulación Omega (roguelite) se abre al graduarte (aprobar las tres salas).
 func secret_unlocked() -> bool:
-	if not specials_unlocked():
-		return false
-	for id in WEAPON_ORDER:
-		if weapon_level(id) < MAX_WEAPON_LEVEL:
-			return false
-	return true
+	return graduated
+
+
+## Nivel de una mejora del Laboratorio Omega (0 = no comprada).
+func lab_level(id: String) -> int:
+	return int(omega_lab.get(id, 0))
 
 
 ## Cuántas cosas faltan para el nivel oculto (para el letrero del portal).
@@ -710,6 +715,10 @@ func new_game() -> void:
 	secret_seen = false
 	omega_cleared = false
 	rings_best = 0.0
+	omega_cores = 0
+	omega_lab = {}
+	omega_runs_won = 0
+	omega_best_wave = 0
 	credits = 0
 	xp = 0
 	owned_weapons = {"blaster": 1}
@@ -830,6 +839,10 @@ func save_game() -> void:
 	cfg.set_value("records", "free_practice_best", free_practice_best)
 	cfg.set_value("records", "secret_best_round", secret_best_round)
 	cfg.set_value("records", "rings_best", rings_best)
+	cfg.set_value("omega", "cores", omega_cores)
+	cfg.set_value("omega", "lab", omega_lab)
+	cfg.set_value("omega", "runs_won", omega_runs_won)
+	cfg.set_value("omega", "best_wave", omega_best_wave)
 	cfg.set_value("economia", "credits", credits)
 	cfg.set_value("economia", "xp", xp)
 	cfg.set_value("economia", "dev_mode", dev_mode)
@@ -867,6 +880,10 @@ func load_game() -> void:
 	free_practice_best = cfg.get_value("records", "free_practice_best", 0)
 	secret_best_round = cfg.get_value("records", "secret_best_round", 0)
 	rings_best = cfg.get_value("records", "rings_best", 0.0)
+	omega_cores = int(cfg.get_value("omega", "cores", 0))
+	omega_lab = cfg.get_value("omega", "lab", {})
+	omega_runs_won = int(cfg.get_value("omega", "runs_won", 0))
+	omega_best_wave = int(cfg.get_value("omega", "best_wave", 0))
 	if cfg.has_section("economia"):
 		credits = cfg.get_value("economia", "credits", 0)
 		xp = cfg.get_value("economia", "xp", 0)

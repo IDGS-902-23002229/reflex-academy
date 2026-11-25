@@ -135,8 +135,8 @@ func _announce_secret() -> void:
 	_update_marker()
 	await _say([
 		"Recluta… detecto una señal cifrada que nunca había visto. Viene de la plataforma elevada.",
-		"Tu equipo está al máximo: es la llave. Se abrió el Portal Omega, una simulación de combate real.",
-		"Ahí no hay dianas: hay centinelas que disparan. Cúbrete, vuela y cambia de arma. Sobrevive todas las rondas que puedas.",
+		"Te graduaste: esa es la llave. Se abrió el Portal Omega, una simulación de combate real.",
+		"Ahí empiezas desde cero: cada oleada que superes te deja elegir armas, módulos y habilidades. Si caes, vuelves a empezar.",
 	])
 
 
@@ -343,7 +343,7 @@ func _update_marker() -> void:
 		return
 	var next := Game.next_room()
 	if next == "":
-		if Game.secret_unlocked() and Game.secret_best_round == 0:
+		if Game.secret_unlocked() and Game.omega_runs_won == 0 and Game.omega_best_wave == 0:
 			hud.marker_target = portal
 			hud.marker_text = "PORTAL OMEGA"
 			hud.marker_height = 3.6
@@ -389,13 +389,15 @@ func _graduation() -> void:
 	await _say([
 		"Lo lograste. Superaste las tres pruebas de la academia.",
 		"Por la presente te gradúo como Agente de la División Vanguardia. Tu rango actual: %s." % Game.rank(),
-		"La academia sigue abierta: sube de nivel, completa tu equipo en la armería… dicen que con todo al máximo se revela un secreto.",
+		"La academia sigue abierta: sube de nivel y mejora tu equipo… y presta atención a la plataforma elevada.",
 	])
 	Sfx.play("rank_up")
 	hud.show_certificate()
 	await hud.certificate_closed
 	Game.graduation_seen = true
 	Game.save_game()
+	if _secret_needs_announce():
+		await _announce_secret()
 	hud.refresh_story()
 	_update_marker()
 	Dialogue.say(["Puedes seguir entrenando: las salas, la armería y el patio siguen abiertos."], false)

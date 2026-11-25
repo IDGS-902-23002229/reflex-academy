@@ -284,7 +284,7 @@ func _fill_upgrades(list: VBoxContainer) -> void:
 			_button(row, "NIVEL MÁXIMO", false, func(): pass)
 	var c := Game.completion()
 	var info := Label.new()
-	info.text = "Progreso del equipo: %d / %d niveles.  Con TODO al máximo se revela algo en la academia…" % [c.x, c.y]
+	info.text = "Progreso del equipo: %d / %d niveles.  Las armas especiales que compres también aparecen en la Simulación Omega." % [c.x, c.y]
 	info.add_theme_font_size_override("font_size", 14)
 	info.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35))
 	list.add_child(info)

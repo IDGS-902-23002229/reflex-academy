@@ -35,6 +35,8 @@ func _ready() -> void:
 			lines.append("%s    %s    %d pts" % [Game.ROOMS[id]["short"], Game.stars_text(Game.stars(id)), int(rec["score"])])
 	if Game.secret_best_round > 0:
 		lines.append("Simulación Omega    ronda %d%s" % [Game.secret_best_round, "  ★ superada" if Game.omega_cleared else ""])
+	if Game.omega_best_wave > 0:
+		lines.append("Omega roguelite    oleada %d  ·  %d victorias" % [Game.omega_best_wave, Game.omega_runs_won])
 	if Game.rings_best > 0.0:
 		lines.append("Circuito de jetpack    %.1f s" % Game.rings_best)
 	records_label.text = "\n".join(lines)
