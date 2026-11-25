@@ -343,10 +343,18 @@ func weapon_info(id: String) -> Dictionary:
 
 ## Modificadores del disparo: cuántos enemigos atraviesa y cuántas veces rebota en paredes.
 func shot_mods(id: String) -> Dictionary:
-	return {"pierce": int(weapon_info(id).get("pierce", 0)), "bounce": 0}
+	var pierce := int(weapon_info(id).get("pierce", 0))
+	var bounce := 0
+	if Run.active:
+		pierce += Run.module_stacks("perforacion")
+		bounce += Run.module_stacks("rebote")
+	return {"pierce": pierce, "bounce": bounce}
 
 
+## Nivel del arma (0 = no la tienes). En Omega cuenta el de la partida, no el de la armería.
 func weapon_level(id: String) -> int:
+	if Run.active:
+		return Run.weapon_level(id)
 	return int(owned_weapons.get(id, 0))
 
 
@@ -426,13 +434,18 @@ func upgrade_weapon(id: String) -> bool:
 
 
 func equip_weapon(id: String) -> void:
+	if Run.active:
+		return   # en Omega no se cambia el arma guardada de la armería
 	if owns_weapon(id):
 		equipped_weapon = id
 		_mark_dirty()
 
 
 # ------------------------------------------------------------------ MEJORAS
+## En Omega las mejoras de la armería no cuentan; solo el jetpack que ganes con cartas.
 func upgrade_level(id: String) -> int:
+	if Run.active:
+		return Run.perk_stacks("jetpack") if id == "jetpack" else 0
 	return int(upgrades.get(id, 0))
 
 
@@ -548,11 +561,16 @@ func jet_multiplier() -> float:
 
 
 func max_lives() -> int:
+	if Run.active:
+		return 3 + Run.perk_stacks("vida")
 	return 3 + upgrade_level("escudo")
 
 
 func speed_multiplier() -> float:
-	return float(SKINS.get(equipped_skin, {}).get("speed", 1.0))
+	var mult := float(SKINS.get(equipped_skin, {}).get("speed", 1.0))
+	if Run.active:
+		mult *= 1.0 + 0.1 * Run.perk_stacks("velocidad")
+	return mult
 
 
 func jump_multiplier() -> float:
@@ -727,13 +745,20 @@ func start_practice() -> void:
 
 # ------------------------------------------------------------------ ESCENAS
 func go_to(scene_path: String) -> void:
+	_leave_scene_cleanup()
+	Transition.change_scene(scene_path)
+
+
+## Lo que se limpia al salir de cualquier escena (también termina una partida de Omega a medias).
+func _leave_scene_cleanup() -> void:
 	clear_interactable(current_interactable)
 	Dialogue.clear()
 	input_locked = false
 	ui_open = false
+	if Run.active:
+		Run.end_run()
 	if _dirty:
 		save_game()
-	Transition.change_scene(scene_path)
 
 
 func enter_room(room_id: String) -> void:
