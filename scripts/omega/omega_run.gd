@@ -13,6 +13,7 @@ const MODULES := preload("res://scripts/omega/modules.gd")
 const ABILITIES := preload("res://scripts/omega/abilities.gd")
 const ELEMENTS := preload("res://scripts/omega/elements.gd")
 const ELITES := preload("res://scripts/omega/elites.gd")
+const ARIA := preload("res://scripts/omega/aria_lines.gd")
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
@@ -55,6 +56,9 @@ var abilities: Node
 var elements: Node
 var _pending_start := ""      ## arma inicial elegida mientras se elige el elemento
 var _elite_seen := false       ## ya apareció un élite en esta partida (ARIA)
+var _said := {}               ## eventos que ARIA ya comentó en esta partida
+var _best_at_start := 0       ## mejor oleada guardada al empezar (para el récord)
+var _record_this_run := false
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _kit_pending := false     ## falta elegir la carta del Kit de inicio
 var _paid := false            ## ya se entregaron las recompensas de esta partida
@@ -156,6 +160,9 @@ func begin_run(start_weapon: String) -> void:
 	won = false
 	_paid = false
 	_elite_seen = false
+	_said = {}
+	_best_at_start = Game.omega_best_wave
+	_record_this_run = false
 	lives = Game.max_lives()
 	player.equip(start_weapon, true)
 	player.refill_ammo()
@@ -252,6 +259,8 @@ func _spawn_enemy_with_prefix(type: String, prefix: String) -> Node3D:
 	e.died.connect(_on_enemy_died)
 	_alive += 1
 	if prefix != "":
+		if not _elite_seen:
+			_aria("elite")
 		ELITES.apply(e, prefix)
 		ELITES.decorate(e, prefix)
 		if prefix == "explosivo":
@@ -297,6 +306,9 @@ func _wave_cleared() -> void:
 	waves_cleared += 1
 	var bonus := 500 * _global_wave()
 	score += bonus
+	if _best_at_start > 0 and _global_wave() > _best_at_start:
+		_record_this_run = true
+		_aria("record")
 	var was_boss: bool = _plan["boss"]
 	if was_boss:
 		bosses_killed += 1
@@ -395,6 +407,8 @@ func _apply_card(card: Dictionary) -> void:
 		"perk":
 			if target == "vida":
 				lives = mini(lives + 1, Game.max_lives())
+	if card.get("type", "") in ["fusion", "synergy", "cursed"]:
+		_aria(card["type"])
 	if not Run.has_weapon(player.weapon) and not Run.slots.is_empty():
 		player.equip(Run.slots[0], true)
 	player.refill_ammo()
@@ -433,6 +447,8 @@ func _on_player_hurt(power: int) -> void:
 	lives = 0 if power >= 99 else maxi(lives - power, 0)
 	hud.flash_damage(power >= 2)
 	hud.set_lives(lives, Game.max_lives())
+	if lives == 1:
+		_aria("last_life")
 	if lives <= 0:
 		_finish()
 	else:
@@ -480,7 +496,7 @@ func _finish() -> void:
 	_update_record()
 	await get_tree().create_timer(1.2, false).timeout
 	if is_inside_tree() and state == State.RESULTS:
-		Dialogue.say(["Simulación terminada: %s. Tus Núcleos Ω se quedan; la próxima vez llegarás más lejos." % where.to_lower()])
+		Dialogue.say([_death_line()])
 
 
 func _clear_enemies() -> void:
@@ -634,3 +650,25 @@ func _on_explosive_died(enemy: Node3D) -> void:
 	Sfx.play("explosion", -2.0)
 	if player.global_position.distance_to(at) <= ELITES.EXPLOSION_RADIUS:
 		player.take_hit(1, at)
+
+
+# ------------------------------------------------------------------ ARIA REACTIVA
+## ARIA comenta un evento (una sola vez por partida, sin bloquear). Devuelve si habló.
+func _aria(event: String) -> bool:
+	if _said.has(event) or not ARIA.LINES.has(event):
+		return false
+	_said[event] = true
+	Dialogue.say([ARIA.LINES[event]], false)
+	return true
+
+
+## Lo que dice ARIA al terminar la partida, según cómo fue.
+func _death_line() -> String:
+	if _record_this_run:
+		return ARIA.LINES["death_record"]
+	if _plan.get("boss", false):
+		return ARIA.LINES["death_boss"]
+	if _global_wave() <= 2:
+		return ARIA.LINES["death_fast"]
+	var where := "sector %d, oleada %d" % [sector, wave]
+	return "Simulación terminada en el %s. Tus Núcleos Ω se quedan; la próxima vez llegarás más lejos." % where
