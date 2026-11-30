@@ -121,6 +121,8 @@ func start_run() -> void:
 		return
 	if Dialogue.is_blocking():
 		return
+	if Game.exhibition:
+		Game.apply_exhibition_preset()   # modo feria: cada visitante empieza limpio
 	state = State.PICK
 	var cards := []
 	for id in Game.owned_weapon_list():

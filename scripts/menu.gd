@@ -49,6 +49,15 @@ func _ready() -> void:
 	btn_practice.pressed.connect(Game.start_practice)
 	btn_practice.mouse_entered.connect(Sfx.play.bind("ui_hover", -8.0, 0.0))
 	btn_practice.pressed.connect(Sfx.play.bind("ui_select", -4.0, 0.0))
+	# v1.3: Modo feria (empieza en Omega, no guarda progreso)
+	var btn_fair := btn_options.duplicate() as Button
+	btn_fair.name = "Fair"
+	btn_fair.text = "MODO FERIA · OMEGA"
+	btn_new.get_parent().add_child(btn_fair)
+	btn_new.get_parent().move_child(btn_fair, btn_practice.get_index() + 1)
+	btn_fair.pressed.connect(Game.start_exhibition)
+	btn_fair.mouse_entered.connect(Sfx.play.bind("ui_hover", -8.0, 0.0))
+	btn_fair.pressed.connect(Sfx.play.bind("ui_select", -4.0, 0.0))
 	btn_options.pressed.connect(options.open)
 	btn_new.pressed.connect(_on_new)
 	btn_continue.pressed.connect(Game.continue_game)

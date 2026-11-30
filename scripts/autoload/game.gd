@@ -174,6 +174,7 @@ var dev_mode := false         # código ARIADEV: créditos infinitos
 var difficulty := 1           # 0 fácil, 1 normal, 2 difícil
 var patio_infinite_ammo := false   # opción: munición infinita en el patio
 var practice_mode := false    # "Práctica libre" desde el menú (no se guarda)
+var exhibition := false       # v1.3: "Modo feria" (no se guarda el progreso, solo las opciones)
 
 # --- Opciones (se guardan)
 var mouse_sensitivity := 1.0   ## multiplicador
@@ -730,6 +731,13 @@ func room_rewards(room_id: String, score: int, success: bool, first_clear: bool)
 
 
 func new_game() -> void:
+	reset_to_defaults()
+	save_game()
+	go_to(HUB_SCENE)
+
+
+## Deja el progreso como partida nueva (no toca las opciones, no guarda ni cambia de escena).
+func reset_to_defaults() -> void:
 	intro_done = false
 	passed = {}
 	best = {}
@@ -760,8 +768,6 @@ func new_game() -> void:
 	return_room = ""
 	pending_event = ""
 	practice_mode = false
-	save_game()
-	go_to(HUB_SCENE)
 
 
 func continue_game() -> void:
@@ -815,6 +821,8 @@ func return_to_hub() -> void:
 
 
 func go_to_menu() -> void:
+	if exhibition:
+		end_exhibition()
 	practice_mode = false
 	return_room = ""
 	go_to(MENU_SCENE)
@@ -854,6 +862,9 @@ func _mark_dirty() -> void:
 
 func save_game() -> void:
 	_dirty = false
+	if exhibition:
+		_save_options_only()
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("historia", "intro_done", intro_done)
 	cfg.set_value("historia", "passed", passed)
@@ -939,3 +950,76 @@ func load_game() -> void:
 	fullscreen = cfg.get_value("opciones", "fullscreen", false)
 	difficulty = clampi(int(cfg.get_value("opciones", "difficulty", 1)), 0, 2)
 	patio_infinite_ammo = cfg.get_value("opciones", "patio_infinite_ammo", false)
+
+
+# ------------------------------------------------------------------ MODO FERIA (v1.3)
+## Botón del menú: partida de exhibición en memoria que empieza justo cuando ARIA anuncia el
+## Portal Omega. No se guarda nada del progreso; al volver al menú se recarga la partida real.
+func start_exhibition() -> void:
+	exhibition = true
+	reset_to_defaults()
+	omega_best_wave = 0
+	secret_seen = false
+	apply_exhibition_preset()
+	go_to(HUB_SCENE)
+
+
+## Estado de cada visitante. Se aplica al entrar y cada vez que se inicia una partida en Omega
+## (así el siguiente visitante empieza limpio). La mejor oleada del día y si ARIA ya explicó
+## Omega se conservan durante toda la sesión de feria.
+func apply_exhibition_preset() -> void:
+	intro_done = true
+	passed = {"precision": true, "tracking": true, "reflejos": true}
+	rooms_seen = passed.duplicate()
+	graduated = true
+	graduation_seen = true
+	secret_announced = false
+	omega_cleared = false
+	omega_runs_won = 0
+	owned_weapons = {}
+	for id in WEAPON_ORDER:
+		owned_weapons[id] = 1
+	equipped_weapon = "blaster"
+	upgrades = {}
+	owned_skins = {"rango": true}
+	equipped_skin = "rango"
+	owned_colors = {}
+	for id in COLOR_ORDER:
+		owned_colors[id] = true
+	gun_color = "cian"
+	credits = 0
+	xp = xp_for_level(10)
+	omega_cores = 60
+	omega_lab = {}
+	dev_mode = false
+	return_room = ""
+	pending_event = ""
+	practice_mode = false
+	inventory_changed.emit()
+	economy_changed.emit()
+	progress_changed.emit()
+
+
+## Sale del modo feria: vuelve la partida real del disco (o una nueva si no hay archivo).
+func end_exhibition() -> void:
+	exhibition = false
+	reset_to_defaults()
+	load_game()
+	inventory_changed.emit()
+	economy_changed.emit()
+	progress_changed.emit()
+
+
+## En modo feria solo se guardan las opciones (volumen, sensibilidad, pantalla), nunca el progreso.
+func _save_options_only() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)   # si no existe, se crea solo con las opciones
+	cfg.set_value("opciones", "prefer_first_person", prefer_first_person)
+	cfg.set_value("opciones", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("opciones", "music_volume", music_volume)
+	cfg.set_value("opciones", "sfx_volume", sfx_volume)
+	cfg.set_value("opciones", "fov", fov)
+	cfg.set_value("opciones", "fullscreen", fullscreen)
+	cfg.set_value("opciones", "difficulty", difficulty)
+	cfg.set_value("opciones", "patio_infinite_ammo", patio_infinite_ammo)
+	cfg.save(SAVE_PATH)
