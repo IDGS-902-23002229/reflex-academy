@@ -94,7 +94,7 @@ guardar progreso en otras escenas.
 
 ## Roadmap / ideas para la versión de presentación (v1.3+)
 Marcar con [x] al terminar. Ideas, no compromisos:
-- [x] Definir entre los dos qué se agrega para la presentación (Omega roguelite, ver `docs/superpowers/specs/`)
+- [x] Definir entre los dos qué se agrega para la presentación (Omega roguelite, ver `docs/diseno/`)
 - [ ] Nueva sala de prueba (p. ej. "Flick" o "Supervivencia")
 - [x] Nuevo tipo de enemigo o jefe (Enjambre, Bastión, Francotirador, Prime Alfa y Beta)
 - [ ] Tabla de récords / estadísticas por sala

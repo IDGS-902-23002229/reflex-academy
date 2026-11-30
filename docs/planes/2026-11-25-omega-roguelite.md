@@ -1,14 +1,12 @@
 # Omega Roguelite — Plan de implementación
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Convertir la Simulación Omega en un roguelite de disparos por oleadas (3 sectores × 4 oleadas + jefe, cartas entre oleadas, fusiones, Núcleos Ω y Laboratorio) en una semana.
 
 **Architecture:** Un autoload nuevo `Run` guarda el estado de la partida; las funciones de estadísticas de `Game` consultan `Run` mientras `Run.active`, así el jugador recibe armas/mejoras de la partida sin cambios. Omega pasa a una escena nueva `omega_run.tscn` (copia de `secret_arena.tscn`) con `omega_run.gd`; cartas, oleadas y laboratorio son datos en `scripts/omega/`. En `player.gd` solo entran ganchos mínimos, en un PR aparte para Oziel.
 
 **Tech Stack:** Godot 4.7.2 (Forward Plus), GDScript, Git Bash para el script de pruebas.
 
-**Spec:** `docs/superpowers/specs/2026-11-25-omega-roguelite-design.md`
+**Spec:** `docs/diseno/2026-11-25-omega-roguelite-design.md`
 
 ## Global Constraints
 - Godot **4.7.2** exactamente; no abrir el proyecto con otra versión.
@@ -33,7 +31,7 @@
 **Files:**
 - Create: `tests/test_case.gd`, `tests/test_runner.gd`, `tests/test_runner.tscn`, `tests/test_smoke.gd`, `tools/run_tests.sh`
 - Create (generado por Godot al importar): `scripts/vm_rig.gd.uid`
-- Add: `docs/superpowers/specs/2026-11-25-omega-roguelite-design.md` (ya existe sin commit)
+- Add: `docs/diseno/2026-11-25-omega-roguelite-design.md` (ya existe sin commit)
 
 **Interfaces:**
 - Produces: `tests/test_case.gd` (`extends RefCounted`) con `var failures: Array[String]`, `func eq(actual, expected, msg := "") -> void`, `func ok(cond: bool, msg := "") -> void`, `func reset_game() -> void` (primero, si `root.get_node_or_null("Run")` existe, llama su `end_run()`; luego pone en `Game`: `owned_weapons = {"blaster": 1}`, `upgrades = {}`, `equipped_weapon = "blaster"`, `graduated = false`, `credits = 0`, `xp = 0`, `dev_mode = false`, `god_mode = false`; y, si `"omega_cores" in Game`, `omega_cores = 0`, `omega_lab = {}`, `omega_runs_won = 0`, `omega_best_wave = 0` — sin nombrar `Run` ni campos futuros directamente, para que compile desde la Task 1).
@@ -59,7 +57,7 @@ func test_level_from_xp() -> void:
 - [ ] **Step 5: Abrir el proyecto una vez (o `--import`) en el repo real para que exista `scripts/vm_rig.gd.uid`; confirmar con `git status` que es el único archivo nuevo fuera de `tests/ tools/ docs/`.**
 - [ ] **Step 6: Commit**
 ```bash
-git add docs/superpowers/specs tests tools scripts/vm_rig.gd.uid
+git add docs/diseno tests tools scripts/vm_rig.gd.uid
 git commit -m "Pruebas automáticas headless, diseño de Omega roguelite y uid de vm_rig"
 ```
 

@@ -1,14 +1,12 @@
 # Omega: extras para la feria — Plan de implementación
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Agregar a Omega modo feria, elementos por color, cartas malditas, sinergias de módulos, enemigos élite y ARIA reactiva.
 
 **Architecture:** Igual que la v1.3: datos en `scripts/omega/*.gd`, lo elegido en la partida en `Run`, multiplicadores en las funciones de `Game` mientras `Run.active`, y efectos al pegar en nodos que escuchan `player.target_hit` (como `modules.gd`). El modo feria es un estado en memoria de `Game` que no se escribe en disco salvo las opciones.
 
 **Tech Stack:** Godot 4.7.2, GDScript, pruebas con `bash tools/run_tests.sh`.
 
-**Spec:** `docs/superpowers/specs/2026-11-30-omega-extras-design.md`
+**Spec:** `docs/diseno/2026-11-30-omega-extras-design.md`
 
 ## Global Constraints
 - Godot 4.7.2; GDScript; comentarios y textos en español.

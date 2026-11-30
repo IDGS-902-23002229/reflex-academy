@@ -91,7 +91,7 @@ cartas (3 tarjetas centradas, como la armería); si `omega_run.tscn` parte de co
 ## Plan por días (1 semana) — rama `angel/omega-roguelite`
 | Día | Entrega | Archivos |
 |---|---|---|
-| 1 | Diseño en `docs/superpowers/specs/2026-11-25-omega-roguelite-design.md`; autoload `Run`; `game.gd` consulta `Run`; desbloqueo al graduarse; `vm_rig.gd.uid` | `scripts/autoload/run.gd`, `game.gd`, `project.godot`, `portal.gd`, `hub.gd` |
+| 1 | Diseño en `docs/diseno/2026-11-25-omega-roguelite-design.md`; autoload `Run`; `game.gd` consulta `Run`; desbloqueo al graduarse; `vm_rig.gd.uid` | `scripts/autoload/run.gd`, `game.gd`, `project.godot`, `portal.gd`, `hub.gd` |
 | 2 | Escena `omega_run` con 3 sectores × 4 oleadas + jefes + victoria + infinito (enemigos actuales) | `scenes/rooms/omega_run.tscn`, `scripts/omega/omega_run.gd` (reusa `_spawn_enemy/_spawn_boss/_finish` de `secret_arena.gd`) |
 | 3 | Cartas como datos + pantalla de elección; cartas de **armas** y **agente** | `scripts/omega/cards.gd`, `scripts/ui/card_pick.gd` (por código, como `shop.gd`) |
 | 4 | **PR de ganchos en `player.gd`** para Oziel; módulos de disparo, dash y habilidades | `player.gd` (mínimo), `scripts/omega/modules.gd`, `scripts/omega/abilities.gd` |
@@ -103,7 +103,7 @@ cartas (3 tarjetas centradas, como la armería); si `omega_run.tscn` parte de co
 **Si vamos atrasados, se recorta en este orden:** Laboratorio a 2 mejoras → Espada de cohetes →
 Francotirador → torreta aliada → Bastión (los sectores siguen distinguiéndose por jefe y cantidad).
 
-Tras aprobar: guardar el diseño (día 1) y usar `superpowers:writing-plans` para el plan detallado por tareas.
+Tras aprobar: guardar el diseño (día 1) y escribir el plan detallado por tareas en `docs/planes/`.
 
 ## Verificación
 - Cada día: correr las escenas con Godot 4.7.2 headless (`--headless --quit-after 400`) **en una copia del
