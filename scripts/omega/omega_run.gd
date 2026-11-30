@@ -14,6 +14,7 @@ const ABILITIES := preload("res://scripts/omega/abilities.gd")
 const ELEMENTS := preload("res://scripts/omega/elements.gd")
 const ELITES := preload("res://scripts/omega/elites.gd")
 const ARIA := preload("res://scripts/omega/aria_lines.gd")
+const RADAR := preload("res://scripts/omega/radar.gd")
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
@@ -88,6 +89,16 @@ func _ready() -> void:
 	elements = ELEMENTS.new()
 	add_child(elements)
 	elements.setup(player)
+	# Radar estilo Halo (solo en Omega), abajo a la izquierda
+	var radar_layer := CanvasLayer.new()
+	radar_layer.name = "RadarLayer"
+	radar_layer.layer = 5
+	add_child(radar_layer)
+	var radar = RADAR.new()
+	radar.name = "Radar"
+	radar_layer.add_child(radar)
+	radar.player = player
+	radar.yaw_node = player.cam_yaw
 	_setup_lab()
 	Game.leaving_scene.connect(_on_leaving_scene)
 	# Los letreros 3D siempre miran al jugador (si no, desde atrás se leen al revés)

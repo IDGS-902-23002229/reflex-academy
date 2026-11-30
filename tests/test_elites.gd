@@ -31,6 +31,7 @@ func test_blindado_doubles_hp() -> void:
 	eq(e.max_hp, 6.0)
 	eq(e.health_ratio(), 1.0, "empieza con la vida llena")
 	eq(e.points, 200)
+	e.queue_free()
 
 
 func test_veloz_is_faster_even_on_bastion() -> void:
@@ -38,6 +39,7 @@ func test_veloz_is_faster_even_on_bastion() -> void:
 	ELITES.apply(e, "veloz")
 	ok(is_equal_approx(e.speed, 3.0 * 1.6), "Bastión veloz: %f" % e.speed)
 	eq(e.points, 500)
+	e.queue_free()
 
 
 func test_decorate_adds_billboard_label() -> void:
@@ -50,6 +52,7 @@ func test_decorate_adds_billboard_label() -> void:
 		eq(labels[0].text, "BLINDADO")
 		eq(labels[0].billboard, BaseMaterial3D.BILLBOARD_FIXED_Y)
 	eq(e.get_meta("elite", ""), "blindado")
+	e.queue_free()
 
 
 func test_explosive_elite_hurts_only_near() -> void:
