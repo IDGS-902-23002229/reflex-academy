@@ -12,6 +12,8 @@ const CARD_PICK := preload("res://scripts/ui/card_pick.gd")
 const MODULES := preload("res://scripts/omega/modules.gd")
 const ABILITIES := preload("res://scripts/omega/abilities.gd")
 const ELEMENTS := preload("res://scripts/omega/elements.gd")
+const ELITES := preload("res://scripts/omega/elites.gd")
+const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
 const LAB_CONSOLE_POS := Vector3(-2, 0, 7)   ## espejo de la consola de inicio, sin columnas enfrente
@@ -52,6 +54,7 @@ var modules: Node
 var abilities: Node
 var elements: Node
 var _pending_start := ""      ## arma inicial elegida mientras se elige el elemento
+var _elite_seen := false       ## ya apareció un élite en esta partida (ARIA)
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _kit_pending := false     ## falta elegir la carta del Kit de inicio
 var _paid := false            ## ya se entregaron las recompensas de esta partida
@@ -152,6 +155,7 @@ func begin_run(start_weapon: String) -> void:
 	bosses_killed = 0
 	won = false
 	_paid = false
+	_elite_seen = false
 	lives = Game.max_lives()
 	player.equip(start_weapon, true)
 	player.refill_ammo()
@@ -226,6 +230,11 @@ func _process(delta: float) -> void:
 
 
 func _spawn_enemy(type: String) -> void:
+	_spawn_enemy_with_prefix(type, ELITES.roll(rng, sector))
+
+
+## Crea un enemigo; con "prefix" sale élite (Blindado, Veloz o Explosivo).
+func _spawn_enemy_with_prefix(type: String, prefix: String) -> Node3D:
 	var portal: Node3D = portals.get_child(rng.randi() % portals.get_child_count())
 	var known := ENEMY_SCENES.has(type)
 	var e: Node3D = (ENEMY_SCENES[type] if known else SENTINEL).instantiate()
@@ -242,6 +251,13 @@ func _spawn_enemy(type: String) -> void:
 	e.global_position = portal.global_position
 	e.died.connect(_on_enemy_died)
 	_alive += 1
+	if prefix != "":
+		ELITES.apply(e, prefix)
+		ELITES.decorate(e, prefix)
+		if prefix == "explosivo":
+			e.died.connect(_on_explosive_died)
+		_elite_seen = true
+	return e
 
 
 func _spawn_boss() -> void:
@@ -606,3 +622,15 @@ func _enemy_hp_mult() -> float:
 	if Run.has_curse("pacto"):
 		mult *= 1.25
 	return mult
+
+
+## Élite "Explosivo": al morir explota; si estás cerca te quita una vida.
+func _on_explosive_died(enemy: Node3D) -> void:
+	var at := enemy.global_position
+	var fx: Node3D = EXPLOSION_FX.instantiate()
+	fx.set("size", 1.0)
+	add_child(fx)
+	fx.global_position = at
+	Sfx.play("explosion", -2.0)
+	if player.global_position.distance_to(at) <= ELITES.EXPLOSION_RADIUS:
+		player.take_hit(1, at)
