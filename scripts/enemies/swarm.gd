@@ -17,6 +17,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _alive:
 		return
+	_tick_status(delta)
+	if not _alive:
+		return
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
 		return

@@ -15,7 +15,7 @@ const RARITY_COLORS := {
 const FUSION_COLOR := Color(1.0, 0.75, 0.2)
 const TYPE_NAMES := {"weapon_new": "ARMA NUEVA", "weapon_level": "MEJORA DE ARMA", "module": "MÓDULO",
 	"perk": "AGENTE", "ability": "HABILIDAD", "fusion": "FUSIÓN", "start": "ARMA INICIAL",
-	"replace": "REEMPLAZAR"}
+	"replace": "REEMPLAZAR", "element": "ELEMENTO"}
 
 var current: Array = []          ## cartas que se están mostrando
 var _title: Label

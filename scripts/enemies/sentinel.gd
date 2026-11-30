@@ -38,6 +38,10 @@ var _t := 0.0
 var _eye_mat: StandardMaterial3D
 var _slow := 1.0           # 1 = normal; menos = congelado o aturdido (módulos de Omega)
 var _slow_t := 0.0
+var _burn_dps := 0.0        # elementos de Omega: quemadura, corrosión
+var _burn_t := 0.0
+var _expose_mult := 1.0
+var _expose_t := 0.0
 
 
 func _ready() -> void:
@@ -111,9 +115,16 @@ func health_ratio() -> float:
 func hit(_point: Vector3, damage := 1.0) -> void:
 	if not _alive:
 		return
-	_hp -= damage
 	Sfx.play("hit", -6.0)
 	visual.scale = Vector3.ONE * (0.8 if not boss else 0.93)
+	_take_damage(damage * _expose_mult)
+
+
+## Resta vida sin sonido ni animación (la usan hit() y la quemadura). Muere una sola vez.
+func _take_damage(amount: float) -> void:
+	if not _alive:
+		return
+	_hp -= amount
 	if _hp <= 0.0:
 		_die()
 
@@ -131,6 +142,9 @@ func _die() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _alive:
+		return
+	_tick_status(delta)
 	if not _alive:
 		return
 	var player = get_tree().get_first_node_in_group("player")
@@ -206,3 +220,54 @@ func _face(target: Vector3, delta: float) -> void:
 		return
 	var step := minf(1.0, deg_to_rad(turn_speed) * delta / angle)
 	global_basis = Basis(current.slerp(wanted, step)).scaled(scale)
+
+
+# ------------------------------------------------------------------ ELEMENTOS (Omega)
+## Quemadura: "dps" de daño por segundo durante "duration" segundos (no se acumula, se renueva).
+func burn(dps: float, duration: float) -> void:
+	_burn_dps = maxf(_burn_dps, dps)
+	_burn_t = maxf(_burn_t, duration)
+
+
+## Corrosión: recibe "mult" veces el daño durante "duration" segundos.
+func expose(mult: float, duration: float) -> void:
+	_expose_mult = maxf(_expose_mult, mult)
+	_expose_t = maxf(_expose_t, duration)
+
+
+## Pulso: lo empuja "force" metros en horizontal.
+func knockback(direction: Vector3, force: float) -> void:
+	var dir := Vector3(direction.x, 0.0, direction.z)
+	if dir.length() < 0.01:
+		return
+	global_position += dir.normalized() * force
+
+
+## Cancela el disparo que estaba cargando.
+func interrupt() -> void:
+	_state = "cool"
+	_t = randf_range(fire_min, fire_max)
+	_eye_mat.emission_energy_multiplier = 1.5
+	light.light_energy = 0.0
+
+
+## Destello del ojo con el color del elemento.
+func flash(color: Color) -> void:
+	var base := _eye_mat.emission
+	_eye_mat.emission = color
+	var tween := create_tween()
+	tween.tween_interval(0.3)
+	tween.tween_callback(func(): _eye_mat.emission = base)
+
+
+## Avanza quemadura y corrosión (lo llama _process; el Enjambre también).
+func _tick_status(delta: float) -> void:
+	if _expose_t > 0.0:
+		_expose_t -= delta
+		if _expose_t <= 0.0:
+			_expose_mult = 1.0
+	if _burn_t > 0.0:
+		_burn_t -= delta
+		_take_damage(_burn_dps * delta)
+		if _burn_t <= 0.0:
+			_burn_dps = 0.0

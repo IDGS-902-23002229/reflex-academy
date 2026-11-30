@@ -11,6 +11,7 @@ const WAVES := preload("res://scripts/omega/waves.gd")
 const CARD_PICK := preload("res://scripts/ui/card_pick.gd")
 const MODULES := preload("res://scripts/omega/modules.gd")
 const ABILITIES := preload("res://scripts/omega/abilities.gd")
+const ELEMENTS := preload("res://scripts/omega/elements.gd")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
 const LAB_CONSOLE_POS := Vector3(-2, 0, 7)   ## espejo de la consola de inicio, sin columnas enfrente
@@ -49,6 +50,8 @@ var rng := RandomNumberGenerator.new()
 var card_pick: CanvasLayer
 var modules: Node
 var abilities: Node
+var elements: Node
+var _pending_start := ""      ## arma inicial elegida mientras se elige el elemento
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _kit_pending := false     ## falta elegir la carta del Kit de inicio
 var _paid := false            ## ya se entregaron las recompensas de esta partida
@@ -75,6 +78,9 @@ func _ready() -> void:
 	abilities = ABILITIES.new()
 	add_child(abilities)
 	abilities.setup(player)
+	elements = ELEMENTS.new()
+	add_child(elements)
+	elements.setup(player)
 	_setup_lab()
 	Game.leaving_scene.connect(_on_leaving_scene)
 	# Los letreros 3D siempre miran al jugador (si no, desde atrás se leen al revés)
@@ -257,7 +263,10 @@ func _spawn_boss() -> void:
 func _on_enemy_died(enemy: Node3D) -> void:
 	_alive -= 1
 	kills += 1
-	var pts := int(enemy.get("points")) * _global_wave()
+	var base_points := int(enemy.get("points"))
+	if Game.gun_color == "oro":
+		base_points = int(base_points * 1.5)   # elemento Codicia
+	var pts := base_points * _global_wave()
 	score += pts
 	if enemy == _boss:
 		_boss = null
@@ -314,7 +323,15 @@ func _on_reroll() -> void:
 func _on_card_picked(card: Dictionary) -> void:
 	match card.get("type", ""):
 		"start":
-			begin_run(card["target"])
+			if Game.owned_colors.size() > 1:
+				_pending_start = card["target"]
+				_show_element_pick()
+			else:
+				begin_run(card["target"])
+			return
+		"element":
+			Game.equip_color(card["target"])
+			begin_run(_pending_start)
 			return
 		_ when _kit_pending:
 			_kit_pending = false
@@ -466,6 +483,7 @@ func _update_hud() -> void:
 	var goal := "SECTOR %d  ·  OLEADA %s  ·  ENEMIGOS %d  ·  %s" % [sector, stage, _alive + _queue.size(), _weapons_text()]
 	if abilities.status_text() != "":
 		goal += "  ·  " + abilities.status_text()
+	goal += "  ·  ELEMENTO %s" % String(ELEMENTS.element_for(Game.gun_color)["name"]).to_upper()
 	if _boss != null and is_instance_valid(_boss):
 		var hp: float = _boss.health_ratio()
 		goal = "%s  %s %d%%   ·   %s" % [_plan.get("boss_name", "JEFE"),
@@ -561,3 +579,14 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		hud.hide_results()
 		hud.marker_target = console
+
+
+## Después del arma inicial: elige el elemento entre los colores comprados en la armería.
+func _show_element_pick() -> void:
+	var cards := []
+	for id in Game.COLOR_ORDER:
+		if Game.owned_colors.has(id):
+			var el: Dictionary = ELEMENTS.element_for(id)
+			cards.append({"id": "element:" + id, "type": "element", "rarity": "comun",
+					"name": "%s · %s" % [Game.GUN_COLORS[id]["name"], el["name"]], "desc": el["desc"], "target": id})
+	card_pick.show_cards("ELIGE TU ELEMENTO", cards)

@@ -325,7 +325,9 @@ func _fill_skins(list: VBoxContainer) -> void:
 func _fill_colors(list: VBoxContainer) -> void:
 	for id in Game.COLOR_ORDER:
 		var c: Dictionary = Game.GUN_COLORS[id]
-		var row := _row(list, c["name"], "Color de la energía de todas tus armas.", "", c["color"])
+		var el: Dictionary = preload("res://scripts/omega/elements.gd").element_for(id)
+		var row := _row(list, c["name"], "Color de la energía de todas tus armas.  En Omega: %s — %s" % [el["name"], el["desc"]],
+				"", c["color"])
 		if Game.owned_colors.has(id):
 			var on: bool = Game.gun_color == id
 			_button(row, "EQUIPADO" if on else "EQUIPAR", not on, func(): Game.equip_color(id))
