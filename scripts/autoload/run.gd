@@ -20,6 +20,7 @@ var perks := {}                 ## id -> cuántas veces se eligió
 var ability := ""               ## habilidad activa (tecla C)
 var rerolls_left := 0           ## cambios de cartas que quedan
 var curses := {}                ## cartas malditas elegidas (id -> true)
+var synergies := {}             ## sinergias de módulos elegidas (id -> true)
 
 
 func start(start_weapon: String) -> void:
@@ -48,6 +49,7 @@ func _clear() -> void:
 	ability = ""
 	rerolls_left = 0
 	curses = {}
+	synergies = {}
 
 
 func _notify() -> void:
@@ -137,6 +139,11 @@ func draw_cards(rng: RandomNumberGenerator, count := 3, only_rarity := "", allow
 		var fusions_ready := available_fusions()
 		if not fusions_ready.is_empty():
 			first.append(_fusion_card(fusions_ready[0]))
+		var synergies_ready := available_synergies()
+		if not synergies_ready.is_empty() and first.size() < count:
+			var sid: String = synergies_ready[0]
+			first.append(_card("synergy", sid, "epica", "SINERGIA: %s" % CARDS.SYNERGIES[sid]["name"],
+					CARDS.SYNERGIES[sid]["desc"]))
 		var weapon_cards := pool.filter(func(c): return String(c["type"]).begins_with("weapon"))
 		if not weapon_cards.is_empty() and first.size() < count:
 			var w: Dictionary = weapon_cards[rng.randi() % weapon_cards.size()]
@@ -187,6 +194,9 @@ func apply_card(card: Dictionary) -> void:
 			fuse(target)
 		"cursed":
 			curses[target] = true
+			_notify()
+		"synergy":
+			synergies[target] = true
 			_notify()
 	card_applied.emit(card)
 
@@ -270,4 +280,22 @@ func _available_curses(max_lives: int) -> Array[String]:
 		if id == "gatillo" and max_lives <= 1:
 			continue
 		list.append(id)
+	return list
+
+
+func has_synergy(id: String) -> bool:
+	return synergies.has(id)
+
+
+## Sinergias que ya puedes tomar: tienes los dos módulos y no la has elegido.
+func available_synergies() -> Array[String]:
+	var list: Array[String] = []
+	for sid in CARDS.SYNERGIES:
+		if synergies.has(sid):
+			continue
+		var ready := true
+		for part in CARDS.SYNERGIES[sid]["parts"]:
+			ready = ready and module_stacks(part) > 0
+		if ready:
+			list.append(sid)
 	return list

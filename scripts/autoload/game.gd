@@ -363,6 +363,9 @@ func shot_mods(id: String) -> Dictionary:
 	if Run.active:
 		pierce += Run.module_stacks("perforacion")
 		bounce += Run.module_stacks("rebote")
+		if Run.has_synergy("lanza"):
+			pierce += 1
+			bounce += 1
 	return {"pierce": pierce, "bounce": bounce}
 
 

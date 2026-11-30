@@ -75,3 +75,13 @@ const CURSES := {
 	"adrenalina": {"name": "Adrenalina", "desc": "+25 % de velocidad.  COSTO: los enemigos tienen +20 % de vida."},
 	"pacto": {"name": "Pacto Omega", "desc": "×2 Núcleos Ω al terminar.  COSTO: los enemigos tienen +25 % de vida."},
 }
+
+## Sinergias de módulos (idea de Hades): con los dos módulos aparece una carta especial.
+const SYNERGIES := {
+	"lanza": {"name": "Lanza", "parts": ["rebote", "perforacion"],
+		"desc": "Rebote + Perforación: tus disparos rebotan y atraviesan una vez más."},
+	"tormenta": {"name": "Tormenta de hielo", "parts": ["explosion", "congelar"],
+		"desc": "Carga volátil + Núcleo criogénico: las explosiones congelan a quienes alcanzan."},
+	"cosecha": {"name": "Cosecha", "parts": ["robo_vida", "explosion"],
+		"desc": "Sifón + Carga volátil: recuperas una vida cada 8 bajas en vez de 15."},
+}

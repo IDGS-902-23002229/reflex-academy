@@ -42,7 +42,7 @@ func _on_target_hit(collider: Object, point: Vector3, killed: bool) -> void:
 		_explode(collider, point)
 	if Run.module_stacks("robo_vida") > 0:
 		_kills += 1
-		if lifesteal_due(_kills):
+		if lifesteal_due(_kills, 8 if Run.has_synergy("cosecha") else LIFESTEAL_EVERY):
 			life_stolen.emit()
 
 
@@ -61,3 +61,5 @@ func _explode(dead: Object, point: Vector3) -> void:
 			continue
 		if (n as Node3D).global_position.distance_to(center) <= EXPLOSION_RADIUS:
 			n.hit(center, damage)
+			if Run.has_synergy("tormenta") and n.has_method("slow"):
+				n.slow(0.5, 2.0)   # sinergia "Tormenta de hielo"

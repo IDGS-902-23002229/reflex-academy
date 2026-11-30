@@ -14,9 +14,10 @@ const RARITY_COLORS := {
 	"maldita": Color(0.75, 0.1, 0.15),
 }
 const FUSION_COLOR := Color(1.0, 0.75, 0.2)
+const SYNERGY_COLOR := Color(0.2, 0.9, 0.8)
 const TYPE_NAMES := {"weapon_new": "ARMA NUEVA", "weapon_level": "MEJORA DE ARMA", "module": "MÓDULO",
 	"perk": "AGENTE", "ability": "HABILIDAD", "fusion": "FUSIÓN", "start": "ARMA INICIAL",
-	"replace": "REEMPLAZAR", "element": "ELEMENTO", "cursed": "PACTO"}
+	"replace": "REEMPLAZAR", "element": "ELEMENTO", "cursed": "PACTO", "synergy": "SINERGIA"}
 
 var current: Array = []          ## cartas que se están mostrando
 var _title: Label
@@ -121,7 +122,11 @@ func _build() -> void:
 
 
 func _make_card(card: Dictionary, index: int, width: float) -> Control:
-	var color: Color = FUSION_COLOR if card.get("type") == "fusion" else RARITY_COLORS.get(card.get("rarity"), Color.WHITE)
+	var color: Color = RARITY_COLORS.get(card.get("rarity"), Color.WHITE)
+	if card.get("type") == "fusion":
+		color = FUSION_COLOR
+	elif card.get("type") == "synergy":
+		color = SYNERGY_COLOR
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(width, 340)
 	var style := StyleBoxFlat.new()
