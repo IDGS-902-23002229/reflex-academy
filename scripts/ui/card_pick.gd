@@ -11,11 +11,12 @@ const RARITY_COLORS := {
 	"comun": Color(0.75, 0.8, 0.85),
 	"rara": Color(0.25, 0.6, 1.0),
 	"epica": Color(0.75, 0.3, 1.0),
+	"maldita": Color(0.75, 0.1, 0.15),
 }
 const FUSION_COLOR := Color(1.0, 0.75, 0.2)
 const TYPE_NAMES := {"weapon_new": "ARMA NUEVA", "weapon_level": "MEJORA DE ARMA", "module": "MÓDULO",
 	"perk": "AGENTE", "ability": "HABILIDAD", "fusion": "FUSIÓN", "start": "ARMA INICIAL",
-	"replace": "REEMPLAZAR", "element": "ELEMENTO"}
+	"replace": "REEMPLAZAR", "element": "ELEMENTO", "cursed": "PACTO"}
 
 var current: Array = []          ## cartas que se están mostrando
 var _title: Label

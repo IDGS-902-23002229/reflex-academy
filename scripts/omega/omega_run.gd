@@ -231,7 +231,7 @@ func _spawn_enemy(type: String) -> void:
 	var e: Node3D = (ENEMY_SCENES[type] if known else SENTINEL).instantiate()
 	var gw := _global_wave()
 	var hp_type: String = type if known else "sentinel"
-	e.set("max_hp", float(BASE_HP[hp_type]) * float(_plan.get("hp_mult", 1.0)))
+	e.set("max_hp", float(BASE_HP[hp_type]) * float(_plan.get("hp_mult", 1.0)) * _enemy_hp_mult())
 	if hp_type == "sentinel":
 		e.set("golden", rng.randf() < float(_plan.get("golden_chance", 0.0)))
 		e.set("speed", 4.5 + gw * 0.15)
@@ -248,7 +248,7 @@ func _spawn_boss() -> void:
 	var portal: Node3D = portals.get_child(rng.randi() % portals.get_child_count())
 	var e: Node3D = SENTINEL.instantiate()
 	e.set("boss", true)
-	e.set("max_hp", float(_plan["boss_hp"]))
+	e.set("max_hp", float(_plan["boss_hp"]) * _enemy_hp_mult())
 	e.set("speed", 3.2)
 	e.set("fire_min", 2.0)
 	e.set("fire_max", 3.0)
@@ -309,7 +309,8 @@ func _after_wave_pick() -> void:
 
 
 func _show_draw() -> void:
-	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng, 3, "", _allow_new_weapons()),
+	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng, 3, "", _allow_new_weapons(),
+			waves_cleared >= Run.CARDS.CURSES_AFTER_WAVES),
 			Run.rerolls_left)
 
 
@@ -367,6 +368,7 @@ func _ask_replace(card: Dictionary) -> void:
 
 func _apply_card(card: Dictionary) -> void:
 	Run.apply_card(card)
+	lives = mini(lives, Game.max_lives())   # "Gatillo sangriento" baja la vida máxima
 	var target: String = card.get("target", "")
 	match card.get("type", ""):
 		"weapon_new":
@@ -407,6 +409,8 @@ func _victory() -> void:
 func _on_player_hurt(power: int) -> void:
 	if state != State.RUNNING and state != State.BREAK:
 		return
+	if Run.has_curse("cristal") and power < 99:
+		power *= 2   # maldita "Cristal"
 	if Game.god_mode:
 		hud.flash_damage(false)
 		return
@@ -551,6 +555,8 @@ func _paint_gold(weapon_id: String) -> void:
 ## Entrega Núcleos Ω, créditos y XP de la partida (una sola vez) y guarda la mejor oleada.
 func _pay_rewards() -> Dictionary:
 	var r: Dictionary = WAVES.rewards(waves_cleared, bosses_killed, won, score)
+	if Run.has_curse("pacto"):
+		r["cores"] = int(r["cores"]) * 2   # maldita "Pacto Omega"
 	if _paid:
 		return r
 	_paid = true
@@ -590,3 +596,13 @@ func _show_element_pick() -> void:
 			cards.append({"id": "element:" + id, "type": "element", "rarity": "comun",
 					"name": "%s · %s" % [Game.GUN_COLORS[id]["name"], el["name"]], "desc": el["desc"], "target": id})
 	card_pick.show_cards("ELIGE TU ELEMENTO", cards)
+
+
+## Vida extra de los enemigos por cartas malditas.
+func _enemy_hp_mult() -> float:
+	var mult := 1.0
+	if Run.has_curse("adrenalina"):
+		mult *= 1.2
+	if Run.has_curse("pacto"):
+		mult *= 1.25
+	return mult

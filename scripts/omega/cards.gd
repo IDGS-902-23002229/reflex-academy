@@ -4,7 +4,7 @@ extends RefCounted
 ## El sorteo y cómo se aplican están en scripts/autoload/run.gd.
 
 const RARITY_WEIGHTS := {"comun": 60.0, "rara": 30.0, "epica": 10.0}
-const RARITY_NAMES := {"comun": "COMÚN", "rara": "RARA", "epica": "ÉPICA"}
+const RARITY_NAMES := {"comun": "COMÚN", "rara": "RARA", "epica": "ÉPICA", "maldita": "MALDITA"}
 
 ## Armas que siempre pueden salir; las especiales solo si se compraron en la armería.
 const NORMAL_WEAPONS := ["blaster", "rifle", "sniper", "shotgun"]
@@ -62,4 +62,16 @@ const FUSIONS := {
 	"espada_cohetes": {"name": "Espada de cohetes", "parts": ["sword", "bazooka"], "base": "sword",
 		"desc": "Espada + bazuca: cada tajo lanza un cohete.",
 		"stats": {"rocket_slash": true, "radius": 2.6}},
+}
+
+## Cartas malditas: ventaja grande con un costo (idea de Returnal). Salen después de superar
+## CURSES_AFTER_WAVES oleadas, como mucho una por sorteo (CURSE_CHANCE). Cada una, una vez.
+const CURSE_CHANCE := 0.2
+const CURSES_AFTER_WAVES := 3
+const CURSES := {
+	"gatillo": {"name": "Gatillo sangriento", "desc": "+40 % de daño.  COSTO: −1 vida máxima."},
+	"sobrecarga": {"name": "Sobrecarga", "desc": "+30 % de cadencia.  COSTO: recargas 50 % más lentas."},
+	"cristal": {"name": "Cristal", "desc": "Daño ×1.6.  COSTO: todo golpe te quita el doble de vidas."},
+	"adrenalina": {"name": "Adrenalina", "desc": "+25 % de velocidad.  COSTO: los enemigos tienen +20 % de vida."},
+	"pacto": {"name": "Pacto Omega", "desc": "×2 Núcleos Ω al terminar.  COSTO: los enemigos tienen +25 % de vida."},
 }

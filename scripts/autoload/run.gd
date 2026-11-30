@@ -19,6 +19,7 @@ var modules := {}               ## id -> cuántas veces se eligió
 var perks := {}                 ## id -> cuántas veces se eligió
 var ability := ""               ## habilidad activa (tecla C)
 var rerolls_left := 0           ## cambios de cartas que quedan
+var curses := {}                ## cartas malditas elegidas (id -> true)
 
 
 func start(start_weapon: String) -> void:
@@ -46,6 +47,7 @@ func _clear() -> void:
 	perks = {}
 	ability = ""
 	rerolls_left = 0
+	curses = {}
 
 
 func _notify() -> void:
@@ -122,7 +124,8 @@ func available_fusions() -> Array[String]:
 ## Sortea "count" cartas distintas. Si hay fusión disponible, va primero; siempre hay una de arma
 ## si se puede. Con only_rarity solo salen cartas de esa rareza (Kit de inicio del laboratorio).
 ## Con allow_new_weapons = false no salen armas nuevas (primeras oleadas).
-func draw_cards(rng: RandomNumberGenerator, count := 3, only_rarity := "", allow_new_weapons := true) -> Array[Dictionary]:
+func draw_cards(rng: RandomNumberGenerator, count := 3, only_rarity := "", allow_new_weapons := true,
+		allow_curses := false) -> Array[Dictionary]:
 	var pool := _candidates()
 	if not allow_new_weapons:
 		pool = pool.filter(func(c): return c["type"] != "weapon_new")
@@ -152,7 +155,14 @@ func draw_cards(rng: RandomNumberGenerator, count := 3, only_rarity := "", allow
 		var tmp: Dictionary = rest[i]
 		rest[i] = rest[j]
 		rest[j] = tmp
-	return first + rest
+	var result: Array[Dictionary] = first + rest
+	# A veces la última carta se cambia por una maldita (solo si se permiten en esta oleada)
+	if allow_curses and not result.is_empty() and rng.randf() < CARDS.CURSE_CHANCE:
+		var options := _available_curses(Game.max_lives())
+		if not options.is_empty():
+			var id: String = options[rng.randi() % options.size()]
+			result[result.size() - 1] = _card("cursed", id, "maldita", CARDS.CURSES[id]["name"], CARDS.CURSES[id]["desc"])
+	return result
 
 
 func apply_card(card: Dictionary) -> void:
@@ -175,6 +185,9 @@ func apply_card(card: Dictionary) -> void:
 			_notify()
 		"fusion":
 			fuse(target)
+		"cursed":
+			curses[target] = true
+			_notify()
 	card_applied.emit(card)
 
 
@@ -242,3 +255,19 @@ func _fusion_card(fusion_id: String) -> Dictionary:
 func _card(type: String, target: String, rarity: String, title: String, desc: String) -> Dictionary:
 	return {"id": "%s:%s" % [type, target], "type": type, "rarity": rarity, "name": title, "desc": desc,
 			"target": target}
+
+
+func has_curse(id: String) -> bool:
+	return curses.has(id)
+
+
+## Malditas que se pueden ofrecer: las no tomadas; "Gatillo sangriento" no si te dejaría en 0 vidas.
+func _available_curses(max_lives: int) -> Array[String]:
+	var list: Array[String] = []
+	for id in CARDS.CURSES:
+		if curses.has(id):
+			continue
+		if id == "gatillo" and max_lives <= 1:
+			continue
+		list.append(id)
+	return list

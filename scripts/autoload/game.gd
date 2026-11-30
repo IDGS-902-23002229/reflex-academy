@@ -573,15 +573,27 @@ func magazine(id: String) -> int:
 
 
 func fire_interval(id: String) -> float:
-	return float(weapon_info(id)["rate"]) * (1.0 - 0.07 * upgrade_level("cadencia"))
+	var interval := float(weapon_info(id)["rate"]) * (1.0 - 0.07 * upgrade_level("cadencia"))
+	if Run.active and Run.has_curse("sobrecarga"):
+		interval /= 1.3
+	return interval
 
 
 func reload_time(id: String) -> float:
-	return float(weapon_info(id)["reload"]) / (1.0 + 0.15 * upgrade_level("recarga"))
+	var time := float(weapon_info(id)["reload"]) / (1.0 + 0.15 * upgrade_level("recarga"))
+	if Run.active and Run.has_curse("sobrecarga"):
+		time *= 1.5
+	return time
 
 
 func weapon_damage(id: String) -> float:
-	return float(weapon_info(id)["damage"]) * (1.0 + 0.25 * (maxi(weapon_level(id), 1) - 1))
+	var damage := float(weapon_info(id)["damage"]) * (1.0 + 0.25 * (maxi(weapon_level(id), 1) - 1))
+	if Run.active:
+		if Run.has_curse("gatillo"):
+			damage *= 1.4
+		if Run.has_curse("cristal"):
+			damage *= 1.6
+	return damage
 
 
 func air_jumps() -> int:
@@ -595,7 +607,7 @@ func jet_multiplier() -> float:
 
 func max_lives() -> int:
 	if Run.active:
-		return 3 + lab_level("vida_inicial") + Run.perk_stacks("vida")
+		return 3 + lab_level("vida_inicial") + Run.perk_stacks("vida") - (1 if Run.has_curse("gatillo") else 0)
 	return 3 + upgrade_level("escudo")
 
 
@@ -603,6 +615,8 @@ func speed_multiplier() -> float:
 	var mult := float(SKINS.get(equipped_skin, {}).get("speed", 1.0))
 	if Run.active:
 		mult *= 1.0 + 0.1 * Run.perk_stacks("velocidad")
+		if Run.has_curse("adrenalina"):
+			mult *= 1.25
 	return mult
 
 
