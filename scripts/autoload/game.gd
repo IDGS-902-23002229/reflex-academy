@@ -838,11 +838,18 @@ func return_to_hub() -> void:
 
 
 func go_to_menu() -> void:
-	if exhibition:
-		end_exhibition()
+	_leave_to_menu()
+	Transition.change_scene(MENU_SCENE)
+
+
+## Todo lo que pasa al volver al menú, sin el cambio de escena (las pruebas lo llaman directo).
+func _leave_to_menu() -> void:
+	var was_fair := exhibition
 	practice_mode = false
 	return_room = ""
-	go_to(MENU_SCENE)
+	_leave_scene_cleanup()   # aquí Omega cobra la partida (leaving_scene) aún en modo feria
+	if was_fair:
+		end_exhibition()      # después se recarga la partida real, sin lo del visitante
 
 
 # ------------------------------------------------------------------ INTERACCIÓN (tecla E)
@@ -1030,7 +1037,8 @@ func end_exhibition() -> void:
 ## En modo feria solo se guardan las opciones (volumen, sensibilidad, pantalla), nunca el progreso.
 func _save_options_only() -> void:
 	var cfg := ConfigFile.new()
-	cfg.load(SAVE_PATH)   # si no existe, se crea solo con las opciones
+	if FileAccess.file_exists(SAVE_PATH) and cfg.load(SAVE_PATH) != OK:
+		return   # no se pudo leer la partida real: mejor no tocarla
 	cfg.set_value("opciones", "prefer_first_person", prefer_first_person)
 	cfg.set_value("opciones", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("opciones", "music_volume", music_volume)

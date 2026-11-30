@@ -134,8 +134,6 @@ func start_run() -> void:
 		return
 	if Dialogue.is_blocking():
 		return
-	if Game.exhibition:
-		Game.apply_exhibition_preset()   # modo feria: cada visitante empieza limpio
 	state = State.PICK
 	var cards := []
 	for id in Game.owned_weapon_list():
@@ -476,6 +474,8 @@ func _finish() -> void:
 	var record := _global_wave() > Game.omega_best_wave
 	var r := _pay_rewards()
 	Run.end_run()
+	if Game.exhibition:
+		Game.apply_exhibition_preset()   # modo feria: el siguiente visitante empieza limpio
 	player.equip(Game.equipped_weapon, true)
 	player.refill_ammo()
 	Sfx.play("success" if won else "fail")

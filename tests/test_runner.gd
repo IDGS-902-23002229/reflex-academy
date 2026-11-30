@@ -63,7 +63,10 @@ func _ready() -> void:
 			counter.take()
 			await t.call(method)
 			await get_tree().process_frame
-			var problems: Array = t.failures + counter.take().map(func(e): return "ERROR " + e)
+			var engine_errors: Array = counter.take()
+			if t.allow_engine_errors:
+				engine_errors = []
+			var problems: Array = t.failures + engine_errors.map(func(e): return "ERROR " + e)
 			if problems.is_empty():
 				print("PASS %s::%s" % [f, method])
 				passed += 1

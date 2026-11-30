@@ -112,8 +112,8 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
 ### Modo feria
 En el menú, **MODO FERIA · OMEGA** empieza justo cuando ARIA anuncia el Portal Omega (graduado, las 7
 armas y los 6 colores, 60 Núcleos Ω). **No guarda progreso** (solo las opciones) y tu partida real
-queda intacta. Cada partida que se inicia en la consola de Omega **reinicia al visitante**, así que el
-siguiente solo presiona E ahí mismo. Se recuerda la mejor oleada del día mientras no salgas al menú.
+queda intacta. Al **terminar cada partida** se reinicia el visitante (60 núcleos, laboratorio vacío),
+así que el siguiente puede comprar en el Laboratorio y presionar E en la consola ahí mismo. Se recuerda la mejor oleada del día mientras no salgas al menú.
 - **Núcleos Ω:** al terminar ganas 1 por oleada superada, 5 por jefe y 10 por ganar, además de ◈ y XP.
   En el **Laboratorio Omega** (consola junto a la de inicio) compras: +1 vida inicial, cambiar cartas
   una vez por partida, más cartas raras y un Kit de inicio (una carta común antes de empezar).

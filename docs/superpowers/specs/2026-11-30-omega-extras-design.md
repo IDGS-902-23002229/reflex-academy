@@ -115,8 +115,8 @@ En Omega, el color equipado da un elemento a tus impactos (25 % de probabilidad 
   aprobadas, graduado, anuncio de Omega **pendiente** (ARIA lo dice al llegar al patio y el marcador
   lleva al portal), las 7 armas compradas en nivel 1, los 6 colores, nivel 10, 0 créditos,
   60 Núcleos Ω y laboratorio vacío. Va al patio.
-- **Siguiente visitante (decidido por Ángel):** en modo feria, cada vez que se inicia una partida en
-  la consola de Omega se restablece el estado del visitante (60 Núcleos Ω, laboratorio vacío,
+- **Siguiente visitante (decidido por Ángel):** en modo feria, al terminar cada partida (después de
+  mostrar los resultados) se restablece el estado del visitante (60 Núcleos Ω, laboratorio vacío,
   0 créditos, nivel 10, colores y armas del preset). El siguiente visitante solo presiona E en la
   consola; no hay que volver al menú ni pasar por el patio.
 - Lo que **sí** dura toda la sesión de feria (en memoria, nunca en disco): la **mejor oleada del día**

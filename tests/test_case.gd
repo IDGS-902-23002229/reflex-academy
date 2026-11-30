@@ -3,6 +3,7 @@ extends RefCounted
 ## eq() y ok() anotan fallos; el runner (test_runner.gd) los imprime.
 
 var failures: Array[String] = []
+var allow_engine_errors := false   ## true en pruebas que provocan a propósito un error del motor
 
 
 func eq(actual, expected, msg := "") -> void:
