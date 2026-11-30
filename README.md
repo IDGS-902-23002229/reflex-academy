@@ -94,9 +94,26 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
 | Agente | Blindaje extra (+1 vida), Servos rápidos (+10 % velocidad), Turbina (jetpack), Impulsor lateral (dash con Ctrl) |
 | Habilidad (C) | Reflejo (cámara lenta 3 s), Pulso EMP (borra disparos y aturde), Torreta aliada (12 s) |
 | Fusión | con dos armas en nivel 3: Trituradora, Rifle de riel, Espada de cohetes |
+| Sinergia | con dos módulos: Lanza (Rebote + Perforación), Tormenta de hielo (Carga volátil + Núcleo criogénico), Cosecha (Sifón + Carga volátil) |
+| Maldita (desde la oleada 4) | Gatillo sangriento (+40 % daño, −1 vida), Sobrecarga (+30 % cadencia, recarga lenta), Cristal (daño ×1.6, golpes ×2), Adrenalina (+25 % velocidad, enemigos +20 % vida), Pacto Omega (núcleos ×2, enemigos +25 % vida) |
 
+  Las armas nuevas salen hasta después de la oleada 2 (antes solo subes de nivel la inicial).
+- **Elemento según el color del arma** (se elige después del arma inicial entre los colores comprados
+  en la armería; 25 % por impacto): Cian = Hielo (ralentiza), Rojo = Fuego (quema), Magenta = Rayo
+  (salta a otro enemigo), Verde = Corrosión (+30 % de daño recibido), Blanco = Pulso (empuja y cancela
+  su disparo), Oro = Codicia (+50 % de puntos por baja).
 - **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo al
   frente: rodéalo o usa rebote/explosiones) y **Francotirador** (láser visible, quita 2 vidas).
+  Desde el sector 2 algunos salen **élite** con letrero: *Blindado* (doble vida), *Veloz* o
+  *Explosivo* (explota al morir: aléjate). Dan el doble de puntos.
+- **ARIA** comenta tu partida: fusiones, sinergias, malditas, el primer élite, tu última vida, récords
+  y cómo caíste.
+
+### Modo feria
+En el menú, **MODO FERIA · OMEGA** empieza justo cuando ARIA anuncia el Portal Omega (graduado, las 7
+armas y los 6 colores, 60 Núcleos Ω). **No guarda progreso** (solo las opciones) y tu partida real
+queda intacta. Cada partida que se inicia en la consola de Omega **reinicia al visitante**, así que el
+siguiente solo presiona E ahí mismo. Se recuerda la mejor oleada del día mientras no salgas al menú.
 - **Núcleos Ω:** al terminar ganas 1 por oleada superada, 5 por jefe y 10 por ganar, además de ◈ y XP.
   En el **Laboratorio Omega** (consola junto a la de inicio) compras: +1 vida inicial, cambiar cartas
   una vez por partida, más cartas raras y un Kit de inicio (una carta común antes de empezar).

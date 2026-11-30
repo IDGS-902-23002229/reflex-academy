@@ -62,6 +62,7 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
 | `scripts/omega/omega_run.gd` | Simulación Omega roguelite: sectores, oleadas, jefes, cartas, victoria, laboratorio |
 | `scripts/omega/waves.gd`, `cards.gd`, `lab.gd` | Datos: oleadas y recompensas, cartas y fusiones, laboratorio |
 | `scripts/omega/modules.gd`, `abilities.gd` | Módulos de disparo (escuchan `player.target_hit`), dash y habilidad (C) |
+| `scripts/omega/elements.gd`, `elites.gd`, `aria_lines.gd` | Elementos por color del arma, enemigos élite y líneas reactivas de ARIA |
 | `scripts/shot_tracer.gd` | Disparo con perforación y rebote (lo usa `player.gd`) |
 | `scripts/enemies/turret.gd`, `sentinel.gd`, `swarm.gd`, `bastion.gd`, `sniper_enemy.gd` | Enemigos (los de Omega heredan de `sentinel.gd`) |
 | `scripts/secret_arena.gd` | Omega de la v1.2 (ya no se usa; se conserva como referencia) |
@@ -105,4 +106,6 @@ Marcar con [x] al terminar. Ideas, no compromisos:
   dificultad, jefe Centinela Prime. Versión entregada antes de la colaboración.
 - **v1.3** (en curso): repo en GitHub, colaboración con Ángel. Simulación Omega convertida en roguelite
   (autoload `Run`, cartas, módulos, habilidades, 3 fusiones, 3 enemigos nuevos, Núcleos Ω y Laboratorio;
-  se abre al graduarse) y pruebas automáticas headless (`tools/run_tests.sh`).
+  se abre al graduarse) y pruebas automáticas headless (`tools/run_tests.sh`). Extras para la feria:
+  modo feria (menú; no guarda progreso), elementos por color, cartas malditas, sinergias de módulos,
+  enemigos élite y ARIA reactiva.
