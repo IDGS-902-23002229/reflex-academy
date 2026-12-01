@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 
 Game="*res://scripts/autoload/game.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+Run="*res://scripts/autoload/run.gd"
 Transition="*res://scenes/ui/transition.tscn"
 Dialogue="*res://scenes/ui/dialogue.tscn"
 PauseMenu="*res://scenes/ui/pause_menu.tscn"

@@ -13,11 +13,13 @@ signal economy_changed                                   ## créditos o experien
 signal rewarded(credits: int, xp: int)                   ## para el texto flotante del HUD
 signal leveled_up(level: int, rank_name: String, rank_changed: bool)
 signal inventory_changed                                 ## compra, mejora o equipo
+signal leaving_scene                                     ## v1.3: justo antes de cambiar de escena
 
 const SAVE_PATH := "user://reflex_academy.cfg"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const HUB_SCENE := "res://scenes/main.tscn"
-const SECRET_SCENE := "res://scenes/rooms/secret_arena.tscn"
+const SECRET_SCENE := "res://scenes/rooms/omega_run.tscn"
+const LAB_DATA := preload("res://scripts/omega/lab.gd")
 
 ## Las tres pruebas, en orden. "requires" = sala que hay que aprobar antes.
 const ROOMS := {
@@ -152,6 +154,11 @@ var secret_best_round := 0
 var secret_seen := false
 var omega_cleared := false    # v1.2: derrotaste a Centinela Prime (final de la historia)
 var rings_best := 0.0         # mejor tiempo del circuito de anillos (0 = sin completar)
+# v1.3: Omega roguelite (se guarda en la sección [omega])
+var omega_cores := 0          # Núcleos Ω: moneda permanente del Laboratorio Omega
+var omega_lab := {}           # id de mejora del laboratorio -> nivel
+var omega_runs_won := 0       # partidas ganadas (venciste a Centinela Prime)
+var omega_best_wave := 0      # mejor oleada alcanzada (contando las de jefe)
 
 # --- Economía e inventario (se guarda)
 var credits := 0
@@ -167,6 +174,7 @@ var dev_mode := false         # código ARIADEV: créditos infinitos
 var difficulty := 1           # 0 fácil, 1 normal, 2 difícil
 var patio_infinite_ammo := false   # opción: munición infinita en el patio
 var practice_mode := false    # "Práctica libre" desde el menú (no se guarda)
+var exhibition := false       # v1.3: "Modo feria" (no se guarda el progreso, solo las opciones)
 
 # --- Opciones (se guardan)
 var mouse_sensitivity := 1.0   ## multiplicador
@@ -203,6 +211,13 @@ func _ensure_input_actions() -> void:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_F
 		InputMap.action_add_event("inspect", ev)
+	# v1.3 (Omega roguelite): Ctrl = dash, C = habilidad activa
+	for pair in [["dash", KEY_CTRL], ["ability", KEY_C]]:
+		if not InputMap.has_action(pair[0]):
+			InputMap.add_action(pair[0])
+			var key := InputEventKey.new()
+			key.physical_keycode = pair[1]
+			InputMap.action_add_event(pair[0], key)
 
 
 ## Munición infinita: en la Práctica libre o si activaste la opción del patio (nunca en las pruebas).
@@ -329,7 +344,35 @@ func _spend(price: int) -> bool:
 
 
 # ------------------------------------------------------------------ ARMAS
+## Datos del arma (daño, cargador, cadencia...). El jugador y la armería los leen de aquí.
+func weapon_info(id: String) -> Dictionary:
+	# En Omega, un arma fusionada mezcla sus datos con los de la fusión (scripts/omega/cards.gd)
+	if Run.active and Run.fusions.has(id):
+		var fusion: Dictionary = Run.CARDS.FUSIONS[Run.fusions[id]]
+		var merged: Dictionary = WEAPONS[id].duplicate()
+		merged.merge(fusion["stats"], true)
+		merged["name"] = fusion["name"]
+		return merged
+	return WEAPONS[id]
+
+
+## Modificadores del disparo: cuántos enemigos atraviesa y cuántas veces rebota en paredes.
+func shot_mods(id: String) -> Dictionary:
+	var pierce := int(weapon_info(id).get("pierce", 0))
+	var bounce := 0
+	if Run.active:
+		pierce += Run.module_stacks("perforacion")
+		bounce += Run.module_stacks("rebote")
+		if Run.has_synergy("lanza"):
+			pierce += 1
+			bounce += 1
+	return {"pierce": pierce, "bounce": bounce}
+
+
+## Nivel del arma (0 = no la tienes). En Omega cuenta el de la partida, no el de la armería.
 func weapon_level(id: String) -> int:
+	if Run.active:
+		return Run.weapon_level(id)
 	return int(owned_weapons.get(id, 0))
 
 
@@ -363,13 +406,31 @@ func specials_unlocked() -> bool:
 	return true
 
 
-## El nivel oculto se abre con TODAS las armas y mejoras al máximo.
+## v1.3: la Simulación Omega (roguelite) se abre al graduarte (aprobar las tres salas).
 func secret_unlocked() -> bool:
-	if not specials_unlocked():
+	return graduated
+
+
+## Nivel de una mejora del Laboratorio Omega (0 = no comprada).
+func lab_level(id: String) -> int:
+	return int(omega_lab.get(id, 0))
+
+
+## Precio del siguiente nivel en Núcleos Ω (0 = ya está al máximo).
+func lab_price(id: String) -> int:
+	var prices: Array = LAB_DATA.LAB[id]["prices"]
+	var lvl := lab_level(id)
+	return int(prices[lvl]) if lvl < prices.size() else 0
+
+
+func buy_lab(id: String) -> bool:
+	var price := lab_price(id)
+	if price <= 0 or (not dev_mode and omega_cores < price):
 		return false
-	for id in WEAPON_ORDER:
-		if weapon_level(id) < MAX_WEAPON_LEVEL:
-			return false
+	if not dev_mode:
+		omega_cores -= price
+	omega_lab[id] = lab_level(id) + 1
+	_after_purchase()
 	return true
 
 
@@ -409,13 +470,18 @@ func upgrade_weapon(id: String) -> bool:
 
 
 func equip_weapon(id: String) -> void:
+	if Run.active:
+		return   # en Omega no se cambia el arma guardada de la armería
 	if owns_weapon(id):
 		equipped_weapon = id
 		_mark_dirty()
 
 
 # ------------------------------------------------------------------ MEJORAS
+## En Omega las mejoras de la armería no cuentan; solo el jetpack que ganes con cartas.
 func upgrade_level(id: String) -> int:
+	if Run.active:
+		return Run.perk_stacks("jetpack") if id == "jetpack" else 0
 	return int(upgrades.get(id, 0))
 
 
@@ -501,7 +567,7 @@ func energy_color() -> Color:
 
 # ------------------------------------------------------------------ ESTADÍSTICAS PARA EL JUGADOR
 func magazine(id: String) -> int:
-	var base := int(WEAPONS[id]["mag"])
+	var base := int(weapon_info(id)["mag"])
 	if base <= 0:
 		return 0
 	# +20 % por la mejora "Cargador ampliado" y +15 % por cada nivel del arma
@@ -510,15 +576,27 @@ func magazine(id: String) -> int:
 
 
 func fire_interval(id: String) -> float:
-	return float(WEAPONS[id]["rate"]) * (1.0 - 0.07 * upgrade_level("cadencia"))
+	var interval := float(weapon_info(id)["rate"]) * (1.0 - 0.07 * upgrade_level("cadencia"))
+	if Run.active and Run.has_curse("sobrecarga"):
+		interval /= 1.3
+	return interval
 
 
 func reload_time(id: String) -> float:
-	return float(WEAPONS[id]["reload"]) / (1.0 + 0.15 * upgrade_level("recarga"))
+	var time := float(weapon_info(id)["reload"]) / (1.0 + 0.15 * upgrade_level("recarga"))
+	if Run.active and Run.has_curse("sobrecarga"):
+		time *= 1.5
+	return time
 
 
 func weapon_damage(id: String) -> float:
-	return float(WEAPONS[id]["damage"]) * (1.0 + 0.25 * (maxi(weapon_level(id), 1) - 1))
+	var damage := float(weapon_info(id)["damage"]) * (1.0 + 0.25 * (maxi(weapon_level(id), 1) - 1))
+	if Run.active:
+		if Run.has_curse("gatillo"):
+			damage *= 1.4
+		if Run.has_curse("cristal"):
+			damage *= 1.6
+	return damage
 
 
 func air_jumps() -> int:
@@ -531,11 +609,18 @@ func jet_multiplier() -> float:
 
 
 func max_lives() -> int:
+	if Run.active:
+		return 3 + lab_level("vida_inicial") + Run.perk_stacks("vida") - (1 if Run.has_curse("gatillo") else 0)
 	return 3 + upgrade_level("escudo")
 
 
 func speed_multiplier() -> float:
-	return float(SKINS.get(equipped_skin, {}).get("speed", 1.0))
+	var mult := float(SKINS.get(equipped_skin, {}).get("speed", 1.0))
+	if Run.active:
+		mult *= 1.0 + 0.1 * Run.perk_stacks("velocidad")
+		if Run.has_curse("adrenalina"):
+			mult *= 1.25
+	return mult
 
 
 func jump_multiplier() -> float:
@@ -663,6 +748,13 @@ func room_rewards(room_id: String, score: int, success: bool, first_clear: bool)
 
 
 func new_game() -> void:
+	reset_to_defaults()
+	save_game()
+	go_to(HUB_SCENE)
+
+
+## Deja el progreso como partida nueva (no toca las opciones, no guarda ni cambia de escena).
+func reset_to_defaults() -> void:
 	intro_done = false
 	passed = {}
 	best = {}
@@ -675,6 +767,10 @@ func new_game() -> void:
 	secret_seen = false
 	omega_cleared = false
 	rings_best = 0.0
+	omega_cores = 0
+	omega_lab = {}
+	omega_runs_won = 0
+	omega_best_wave = 0
 	credits = 0
 	xp = 0
 	owned_weapons = {"blaster": 1}
@@ -689,8 +785,6 @@ func new_game() -> void:
 	return_room = ""
 	pending_event = ""
 	practice_mode = false
-	save_game()
-	go_to(HUB_SCENE)
 
 
 func continue_game() -> void:
@@ -710,13 +804,21 @@ func start_practice() -> void:
 
 # ------------------------------------------------------------------ ESCENAS
 func go_to(scene_path: String) -> void:
+	_leave_scene_cleanup()
+	Transition.change_scene(scene_path)
+
+
+## Lo que se limpia al salir de cualquier escena (también termina una partida de Omega a medias).
+func _leave_scene_cleanup() -> void:
+	leaving_scene.emit()
 	clear_interactable(current_interactable)
 	Dialogue.clear()
 	input_locked = false
 	ui_open = false
+	if Run.active:
+		Run.end_run()
 	if _dirty:
 		save_game()
-	Transition.change_scene(scene_path)
 
 
 func enter_room(room_id: String) -> void:
@@ -736,9 +838,18 @@ func return_to_hub() -> void:
 
 
 func go_to_menu() -> void:
+	_leave_to_menu()
+	Transition.change_scene(MENU_SCENE)
+
+
+## Todo lo que pasa al volver al menú, sin el cambio de escena (las pruebas lo llaman directo).
+func _leave_to_menu() -> void:
+	var was_fair := exhibition
 	practice_mode = false
 	return_room = ""
-	go_to(MENU_SCENE)
+	_leave_scene_cleanup()   # aquí Omega cobra la partida (leaving_scene) aún en modo feria
+	if was_fair:
+		end_exhibition()      # después se recarga la partida real, sin lo del visitante
 
 
 # ------------------------------------------------------------------ INTERACCIÓN (tecla E)
@@ -775,6 +886,9 @@ func _mark_dirty() -> void:
 
 func save_game() -> void:
 	_dirty = false
+	if exhibition:
+		_save_options_only()
+		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("historia", "intro_done", intro_done)
 	cfg.set_value("historia", "passed", passed)
@@ -788,6 +902,10 @@ func save_game() -> void:
 	cfg.set_value("records", "free_practice_best", free_practice_best)
 	cfg.set_value("records", "secret_best_round", secret_best_round)
 	cfg.set_value("records", "rings_best", rings_best)
+	cfg.set_value("omega", "cores", omega_cores)
+	cfg.set_value("omega", "lab", omega_lab)
+	cfg.set_value("omega", "runs_won", omega_runs_won)
+	cfg.set_value("omega", "best_wave", omega_best_wave)
 	cfg.set_value("economia", "credits", credits)
 	cfg.set_value("economia", "xp", xp)
 	cfg.set_value("economia", "dev_mode", dev_mode)
@@ -825,6 +943,10 @@ func load_game() -> void:
 	free_practice_best = cfg.get_value("records", "free_practice_best", 0)
 	secret_best_round = cfg.get_value("records", "secret_best_round", 0)
 	rings_best = cfg.get_value("records", "rings_best", 0.0)
+	omega_cores = int(cfg.get_value("omega", "cores", 0))
+	omega_lab = cfg.get_value("omega", "lab", {})
+	omega_runs_won = int(cfg.get_value("omega", "runs_won", 0))
+	omega_best_wave = int(cfg.get_value("omega", "best_wave", 0))
 	if cfg.has_section("economia"):
 		credits = cfg.get_value("economia", "credits", 0)
 		xp = cfg.get_value("economia", "xp", 0)
@@ -852,3 +974,77 @@ func load_game() -> void:
 	fullscreen = cfg.get_value("opciones", "fullscreen", false)
 	difficulty = clampi(int(cfg.get_value("opciones", "difficulty", 1)), 0, 2)
 	patio_infinite_ammo = cfg.get_value("opciones", "patio_infinite_ammo", false)
+
+
+# ------------------------------------------------------------------ MODO FERIA (v1.3)
+## Botón del menú: partida de exhibición en memoria que empieza justo cuando ARIA anuncia el
+## Portal Omega. No se guarda nada del progreso; al volver al menú se recarga la partida real.
+func start_exhibition() -> void:
+	exhibition = true
+	reset_to_defaults()
+	omega_best_wave = 0
+	secret_seen = false
+	apply_exhibition_preset()
+	go_to(HUB_SCENE)
+
+
+## Estado de cada visitante. Se aplica al entrar y cada vez que se inicia una partida en Omega
+## (así el siguiente visitante empieza limpio). La mejor oleada del día y si ARIA ya explicó
+## Omega se conservan durante toda la sesión de feria.
+func apply_exhibition_preset() -> void:
+	intro_done = true
+	passed = {"precision": true, "tracking": true, "reflejos": true}
+	rooms_seen = passed.duplicate()
+	graduated = true
+	graduation_seen = true
+	secret_announced = false
+	omega_cleared = false
+	omega_runs_won = 0
+	owned_weapons = {}
+	for id in WEAPON_ORDER:
+		owned_weapons[id] = 1
+	equipped_weapon = "blaster"
+	upgrades = {}
+	owned_skins = {"rango": true}
+	equipped_skin = "rango"
+	owned_colors = {}
+	for id in COLOR_ORDER:
+		owned_colors[id] = true
+	gun_color = "cian"
+	credits = 0
+	xp = xp_for_level(10)
+	omega_cores = 60
+	omega_lab = {}
+	dev_mode = false
+	return_room = ""
+	pending_event = ""
+	practice_mode = false
+	inventory_changed.emit()
+	economy_changed.emit()
+	progress_changed.emit()
+
+
+## Sale del modo feria: vuelve la partida real del disco (o una nueva si no hay archivo).
+func end_exhibition() -> void:
+	exhibition = false
+	reset_to_defaults()
+	load_game()
+	inventory_changed.emit()
+	economy_changed.emit()
+	progress_changed.emit()
+
+
+## En modo feria solo se guardan las opciones (volumen, sensibilidad, pantalla), nunca el progreso.
+func _save_options_only() -> void:
+	var cfg := ConfigFile.new()
+	if FileAccess.file_exists(SAVE_PATH) and cfg.load(SAVE_PATH) != OK:
+		return   # no se pudo leer la partida real: mejor no tocarla
+	cfg.set_value("opciones", "prefer_first_person", prefer_first_person)
+	cfg.set_value("opciones", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("opciones", "music_volume", music_volume)
+	cfg.set_value("opciones", "sfx_volume", sfx_volume)
+	cfg.set_value("opciones", "fov", fov)
+	cfg.set_value("opciones", "fullscreen", fullscreen)
+	cfg.set_value("opciones", "difficulty", difficulty)
+	cfg.set_value("opciones", "patio_infinite_ammo", patio_infinite_ammo)
+	cfg.save(SAVE_PATH)

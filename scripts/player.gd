@@ -17,6 +17,10 @@ signal reload_started
 signal reload_finished
 signal weapon_changed(weapon_id: String)
 signal hurt(power: int)              ## vidas que quita el golpe (99 = eliminación)
+# v1.3 (Omega roguelite): ganchos para módulos, dash y habilidades (la lógica vive en scripts/omega/)
+signal target_hit(collider: Object, point: Vector3, killed: bool)   ## tras dañar algo con un disparo o tajo
+signal dash_requested(direction: Vector3)                           ## tecla Ctrl
+signal ability_requested                                            ## tecla C
 
 const SHOT_MISS := 0
 const SHOT_TARGET := 1     ## le diste a una diana (cuenta para precisión y combo)
@@ -30,6 +34,7 @@ const ACCENT_MAT := preload("res://materials/paint_orange.tres")
 const SHOT_SOUNDS := {"blaster": "shoot", "rifle": "shoot_rifle", "sniper": "sniper", "shotgun": "shotgun",
 		"bazooka": "rocket", "minigun": "minigun"}
 const VM_RIG := preload("res://scripts/vm_rig.gd")
+const SHOT_TRACER := preload("res://scripts/shot_tracer.gd")
 ## Rayos de energía visibles (estilo blaster): [largo, grosor, velocidad m/s]
 const BOLT_STYLE := {"blaster": [1.5, 1.0, 150.0], "rifle": [1.1, 0.8, 170.0], "sniper": [3.2, 1.7, 280.0],
 		"shotgun": [0.7, 0.75, 130.0], "minigun": [0.9, 0.7, 180.0]}
@@ -361,7 +366,16 @@ func cycle_weapon(step: int) -> void:
 
 
 func weapon_info() -> Dictionary:
-	return Game.WEAPONS[weapon]
+	return Game.weapon_info(weapon)
+
+
+## Modelos del arma en 1ª y 3ª persona (para pintarlos, p. ej. las fusiones de Omega).
+func weapon_models(id: String) -> Array[Node3D]:
+	var list: Array[Node3D] = []
+	if _vm_models.has(id):
+		list.append(_vm_models[id])
+		list.append(_tp_models[id])
+	return list
 
 
 func is_melee() -> bool:
@@ -389,6 +403,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_first_person(not first_person)
 	elif Game.input_locked:
 		return
+	elif event.is_action_pressed("dash"):
+		dash_requested.emit(_dash_direction())
+	elif event.is_action_pressed("ability"):
+		ability_requested.emit()
 	elif event.is_action_pressed("interact") and not Dialogue.is_blocking():
 		Game.interact()
 	elif event.is_action_pressed("shoot") and _mouse_captured():
@@ -413,6 +431,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.is_action_pressed("weapon_%d" % (i + 1)):
 				equip(Game.WEAPON_ORDER[i])
 				break
+
+
+## Dirección del dash: hacia donde te mueves con WASD o, si estás quieto, hacia donde miras.
+func _dash_direction() -> Vector3:
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var dir := cam_yaw.global_transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
+	if input_dir == Vector2.ZERO:
+		dir = -cam_yaw.global_transform.basis.z
+	dir.y = 0.0
+	return dir.normalized()
 
 
 func _can_fire_input() -> bool:
@@ -639,7 +667,9 @@ func _fire_hitscan(w: Dictionary) -> void:
 		spread_deg *= 0.45
 	var reach: float = w.get("range", shot_range)
 	var damage := Game.weapon_damage(weapon)
+	var mods := Game.shot_mods(weapon)   # perforación y rebote (módulos de Omega)
 	var space := get_world_3d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
 	var hits := {}
 	var result := SHOT_MISS
 	for i in pellets:
@@ -648,27 +678,26 @@ func _fire_hitscan(w: Dictionary) -> void:
 			var a := randf() * TAU
 			var r := deg_to_rad(spread_deg) * sqrt(randf())
 			dir = (dir + cam_xf.basis.x * cos(a) * r + cam_xf.basis.y * sin(a) * r).normalized()
-		var to := from + dir * reach
-		var query := PhysicsRayQueryParameters3D.create(from, to)
-		query.exclude = [get_rid()]
-		var hit := space.intersect_ray(query)
-		var end_point := to
-		if not hit.is_empty():
-			end_point = hit.position
-			var col: Object = hit.collider
+		var shot: Dictionary = SHOT_TRACER.trace(space, from, dir, reach, exclude, int(mods["pierce"]),
+				int(mods["bounce"]))
+		for hit in shot["hits"]:
+			var col: Object = hit["collider"]
 			var is_target: bool = col.is_in_group("targets") or col.is_in_group("bonus")
 			var is_hazard: bool = col.is_in_group("hazards")
 			if col.has_method("hit"):
-				var entry: Array = hits.get(col, [0.0, hit.position])
+				var entry: Array = hits.get(col, [0.0, hit["position"]])
 				entry[0] += damage
 				hits[col] = entry
-			_spawn_impact(hit.position, hit.normal, not (is_target or is_hazard))
+			_spawn_impact(hit["position"], hit["normal"], not (is_target or is_hazard))
 			if is_target:
 				result = SHOT_TARGET
 			elif is_hazard and result == SHOT_MISS:
 				result = SHOT_HAZARD
 		if i < 4:
-			_spawn_bolt(_muzzle_position(), end_point)
+			# Un rayo por tramo (si rebota o perfora, el rayo sigue el camino)
+			var points: PackedVector3Array = shot["points"]
+			for k in range(1, points.size()):
+				_spawn_bolt(_muzzle_position() if k == 1 else points[k - 1], points[k])
 	_apply_hits(hits)
 	shot_fired.emit(result)
 
@@ -683,9 +712,11 @@ func _apply_hits(hits: Dictionary) -> void:
 		var entry: Array = hits[col]
 		col.hit(entry[1], entry[0])
 		var kind := 0
-		if col.has_method("is_alive") and not col.is_alive():
+		var killed: bool = col.has_method("is_alive") and not col.is_alive()
+		if killed:
 			kind = 2 if col.get("golden") else 1
 		marker = maxi(marker, kind)
+		target_hit.emit(col, entry[1], killed)
 	if marker >= 0:
 		get_tree().call_group("crosshair", "show_hit", marker)
 		Sfx.play("hitmarker", -6.0, 0.0)
@@ -758,6 +789,8 @@ func _swing() -> void:
 		Sfx.play("sword_hit", -2.0)
 	_apply_hits(hits)
 	shot_fired.emit(result)
+	if weapon_info().get("rocket_slash", false):
+		_fire_rocket()   # fusión "Espada de cohetes" (Omega)
 
 
 func start_reload() -> void:

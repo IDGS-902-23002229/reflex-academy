@@ -18,6 +18,7 @@ const GOLD_MAT := preload("res://materials/gold.tres")
 @export var golden: bool = false     ## más vida; su disparo quita 2 vidas
 @export var points: int = 100
 @export var boss: bool = false       ## Centinela Prime: enorme, dispara ráfagas de 3
+@export var turn_speed: float = 0.0  ## grados por segundo para girar hacia el jugador (0 = al instante)
 
 @onready var visual: Node3D = $Visual
 @onready var eye: MeshInstance3D = $Visual/Eye
@@ -35,6 +36,12 @@ var _retarget := 0.0
 var _state := "cool"
 var _t := 0.0
 var _eye_mat: StandardMaterial3D
+var _slow := 1.0           # 1 = normal; menos = congelado o aturdido (módulos de Omega)
+var _slow_t := 0.0
+var _burn_dps := 0.0        # elementos de Omega: quemadura, corrosión
+var _burn_t := 0.0
+var _expose_mult := 1.0
+var _expose_t := 0.0
 
 
 func _ready() -> void:
@@ -77,6 +84,26 @@ func _pick_orbit() -> void:
 		_angle = atan2(d.z, d.x)
 
 
+## delta afectado por la ralentización (y la cuenta hacia atrás del efecto).
+func _slow_delta(delta: float) -> float:
+	if _slow_t > 0.0:
+		_slow_t -= delta
+		if _slow_t <= 0.0:
+			_slow = 1.0
+	return delta * _slow
+
+
+## Vidas que quita su disparo.
+func shot_power() -> int:
+	return 2 if golden else 1
+
+
+## Lo frena "factor" (0.5 = mitad de velocidad) durante "duration" segundos (congelar, EMP).
+func slow(factor: float, duration: float) -> void:
+	_slow = minf(_slow, factor)
+	_slow_t = maxf(_slow_t, duration)
+
+
 func is_alive() -> bool:
 	return _alive
 
@@ -88,9 +115,16 @@ func health_ratio() -> float:
 func hit(_point: Vector3, damage := 1.0) -> void:
 	if not _alive:
 		return
-	_hp -= damage
 	Sfx.play("hit", -6.0)
 	visual.scale = Vector3.ONE * (0.8 if not boss else 0.93)
+	_take_damage(damage * _expose_mult)
+
+
+## Resta vida sin sonido ni animación (la usan hit() y la quemadura). Muere una sola vez.
+func _take_damage(amount: float) -> void:
+	if not _alive:
+		return
+	_hp -= amount
 	if _hp <= 0.0:
 		_die()
 
@@ -110,30 +144,34 @@ func _die() -> void:
 func _process(delta: float) -> void:
 	if not _alive:
 		return
+	_tick_status(delta)
+	if not _alive:
+		return
 	var player = get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
-	ring.rotate_y(delta * 3.0)
+	var d := _slow_delta(delta)
+	ring.rotate_y(d * 3.0)
 	visual.scale = visual.scale.lerp(Vector3.ONE, 1.0 - exp(-8.0 * delta))
 	_retarget -= delta
 	if _retarget <= 0.0:
 		_pick_orbit()
-	_angle += _orbit * delta
+	_angle += _orbit * d
 	var center: Vector3 = player.global_position
 	var desired := center + Vector3(cos(_angle) * _radius, _height, sin(_angle) * _radius)
 	desired.y = maxf(desired.y, 1.6)
-	global_position += (desired - global_position).limit_length(speed * delta)
+	global_position += (desired - global_position).limit_length(speed * d)
 	var aim: Vector3 = center + Vector3(0, 1.1, 0)
 	if global_position.distance_to(aim) > 0.5:
-		look_at(aim, Vector3.UP)
+		_face(aim, d)
 	match _state:
 		"cool":
-			_t -= delta
+			_t -= d
 			if _t <= 0.0:
 				_state = "charge"
 				_t = 0.0
 		"charge":
-			_t += delta
+			_t += d
 			var k := clampf(_t / charge_time, 0.0, 1.0)
 			_eye_mat.emission_energy_multiplier = lerpf(1.5, 9.0, k)
 			light.light_energy = k * 2.5
@@ -151,7 +189,7 @@ func _process(delta: float) -> void:
 func _fire(aim: Vector3, spread := Vector3.ZERO) -> void:
 	var shot: Node3D = SHOT.instantiate()
 	get_tree().current_scene.add_child(shot)
-	shot.setup(muzzle.global_position, aim + spread, shot_speed, 2 if golden else 1, self)
+	shot.setup(muzzle.global_position, aim + spread, shot_speed, shot_power(), self)
 	Sfx.play("enemy_shot", -4.0 if not boss else 0.0)
 
 
@@ -165,3 +203,71 @@ func _burst_fire(aim: Vector3) -> void:
 		var side := Vector3(randf_range(-1.2, 1.2), randf_range(-0.3, 0.6), randf_range(-1.2, 1.2)) * float(i)
 		_fire(target, side)
 		await get_tree().create_timer(0.22, false).timeout
+
+
+## Gira hacia "target". Con turn_speed > 0 gira poco a poco (el Bastión: así se le puede rodear).
+func _face(target: Vector3, delta: float) -> void:
+	if turn_speed <= 0.0:
+		look_at(target, Vector3.UP)
+		return
+	var dir := target - global_position
+	if dir.length() < 0.01:
+		return
+	var current := global_basis.get_rotation_quaternion()
+	var wanted := Basis.looking_at(dir, Vector3.UP).get_rotation_quaternion()
+	var angle := current.angle_to(wanted)
+	if angle < 0.001:
+		return
+	var step := minf(1.0, deg_to_rad(turn_speed) * delta / angle)
+	global_basis = Basis(current.slerp(wanted, step)).scaled(scale)
+
+
+# ------------------------------------------------------------------ ELEMENTOS (Omega)
+## Quemadura: "dps" de daño por segundo durante "duration" segundos (no se acumula, se renueva).
+func burn(dps: float, duration: float) -> void:
+	_burn_dps = maxf(_burn_dps, dps)
+	_burn_t = maxf(_burn_t, duration)
+
+
+## Corrosión: recibe "mult" veces el daño durante "duration" segundos.
+func expose(mult: float, duration: float) -> void:
+	_expose_mult = maxf(_expose_mult, mult)
+	_expose_t = maxf(_expose_t, duration)
+
+
+## Pulso: lo empuja "force" metros en horizontal.
+func knockback(direction: Vector3, force: float) -> void:
+	var dir := Vector3(direction.x, 0.0, direction.z)
+	if dir.length() < 0.01:
+		return
+	global_position += dir.normalized() * force
+
+
+## Cancela el disparo que estaba cargando.
+func interrupt() -> void:
+	_state = "cool"
+	_t = randf_range(fire_min, fire_max)
+	_eye_mat.emission_energy_multiplier = 1.5
+	light.light_energy = 0.0
+
+
+## Destello del ojo con el color del elemento.
+func flash(color: Color) -> void:
+	var base := _eye_mat.emission
+	_eye_mat.emission = color
+	var tween := create_tween()
+	tween.tween_interval(0.3)
+	tween.tween_callback(func(): _eye_mat.emission = base)
+
+
+## Avanza quemadura y corrosión (lo llama _process; el Enjambre también).
+func _tick_status(delta: float) -> void:
+	if _expose_t > 0.0:
+		_expose_t -= delta
+		if _expose_t <= 0.0:
+			_expose_mult = 1.0
+	if _burn_t > 0.0:
+		_burn_t -= delta
+		_take_damage(_burn_dps * delta)
+		if _burn_t <= 0.0:
+			_burn_dps = 0.0

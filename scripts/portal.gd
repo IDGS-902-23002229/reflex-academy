@@ -33,16 +33,15 @@ func refresh() -> void:
 	light.light_energy = 3.0 if open else 0.6
 	title.text = "SIMULACIÓN OMEGA" if open else "? ? ?"
 	if open:
-		status.text = "ACCESO CONCEDIDO" + ("   ·   RÉCORD: RONDA %d" % Game.secret_best_round if Game.secret_best_round > 0 else "")
+		status.text = "ACCESO CONCEDIDO" + ("   ·   MEJOR OLEADA %d" % Game.omega_best_wave if Game.omega_best_wave > 0 else "")
 	else:
-		var c := Game.completion()
-		status.text = "SEÑAL CIFRADA  ·  EQUIPO %d / %d" % [c.x, c.y]
+		status.text = "SEÑAL CIFRADA  ·  GRADÚATE PARA ENTRAR"
 
 
 func prompt_text() -> String:
 	if Game.secret_unlocked():
 		return "[E]  ENTRAR A LA SIMULACIÓN OMEGA"
-	return "ACCESO DENEGADO  ·  lleva todas las armas y mejoras al máximo"
+	return "ACCESO DENEGADO  ·  aprueba las tres salas"
 
 
 func interact() -> void:
@@ -50,7 +49,7 @@ func interact() -> void:
 		return
 	if not Game.secret_unlocked():
 		Sfx.play("deny")
-		Dialogue.say(["Este portal no responde. Su cifrado solo cede ante un equipo completo: todas las armas y mejoras al máximo."], false)
+		Dialogue.say(["Este portal no responde. Su cifrado solo cede ante un agente graduado: aprueba las tres salas."], false)
 		return
 	_opening = true
 	Sfx.play("pad_launch")

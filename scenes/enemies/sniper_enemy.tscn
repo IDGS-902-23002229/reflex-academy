@@ -1,0 +1,129 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/sniper_enemy.gd" id="1_sentinel"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_dark.tres" id="2_armordark"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/visor.tres" id="3_visor"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_magenta.tres" id="4_neonmagenta"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/armor_white.tres" id="5_armorwhite"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/neon_red.tres" id="6_neonred"]
+
+[ext_resource type="StandardMaterial3D" path="res://materials/metal_dark.tres" id="7_metaldark"]
+
+[sub_resource type="SphereShape3D" id="shape_1"]
+radius = 0.62
+
+[sub_resource type="SphereMesh" id="sphere_2"]
+radius = 0.42
+height = 0.84
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="sphere_3"]
+radius = 0.3
+height = 0.6
+radial_segments = 24
+rings = 12
+
+[sub_resource type="TorusMesh" id="torus_4"]
+inner_radius = 0.52
+outer_radius = 0.6
+rings = 40
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="box_5"]
+size = Vector3(0.5, 0.06, 0.28)
+
+[sub_resource type="SphereMesh" id="sphere_6"]
+radius = 0.13
+height = 0.26
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="cyl_7"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.3
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="cyl_8"]
+top_radius = 0.12
+bottom_radius = 0.08
+height = 0.12
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="cyl_9"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.02
+radial_segments = 24
+rings = 1
+
+[node name="Sniper" type="StaticBody3D" groups=["hazards"]]
+script = ExtResource("1_sentinel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape_1")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Shell" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("sphere_2")
+material_override = ExtResource("2_armordark")
+
+[node name="Visor" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 0.8, 0, 0.02, -0.18)
+mesh = SubResource("sphere_3")
+material_override = ExtResource("3_visor")
+
+[node name="Ring" type="Node3D" parent="Visual"]
+
+[node name="RingMesh" type="MeshInstance3D" parent="Visual/Ring"]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0, 0)
+mesh = SubResource("torus_4")
+material_override = ExtResource("4_neonmagenta")
+
+[node name="FinL" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.978148, 0.207912, 0, -0.207912, 0.978148, 0, 0, 0, 1, -0.55, 0, 0.05)
+mesh = SubResource("box_5")
+material_override = ExtResource("5_armorwhite")
+
+[node name="FinR" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 0, 0, 1, 0.55, 0, 0.05)
+mesh = SubResource("box_5")
+material_override = ExtResource("5_armorwhite")
+
+[node name="Eye" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.38)
+mesh = SubResource("sphere_6")
+material_override = ExtResource("6_neonred")
+
+[node name="Cannon" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.16, -0.36)
+mesh = SubResource("cyl_7")
+material_override = ExtResource("5_armorwhite")
+
+[node name="Thruster" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.43, 0)
+mesh = SubResource("cyl_8")
+material_override = ExtResource("7_metaldark")
+
+[node name="ThrusterGlow" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.495, 0)
+mesh = SubResource("cyl_9")
+material_override = ExtResource("4_neonmagenta")
+
+[node name="MuzzlePoint" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, -0.58)
+
+[node name="Light" type="OmniLight3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+light_color = Color(1, 0.25, 0.7, 1)
+light_energy = 0
+omni_range = 4
