@@ -20,6 +20,9 @@ const HEAT := preload("res://scripts/omega/heat.gd")
 const ZONE := preload("res://scripts/omega/zone.gd")
 const ZONE_MIN_ENEMIES := 4
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
+const ENEMY_SHOT := preload("res://scenes/fx/enemy_shot.tscn")
+const SHRAPNEL := 4             ## esquirlas del élite Explosivo
+const SHRAPNEL_SPEED := 14.0
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
 const LAB_CONSOLE_POS := Vector3(-2, 0, 7)   ## espejo de la consola de inicio, sin columnas enfrente
@@ -716,7 +719,7 @@ func _enemy_hp_mult() -> float:
 	return mult
 
 
-## Élite "Explosivo": al morir explota; si estás cerca te quita una vida.
+## Élite "Explosivo": al morir explota (te quita una vida si estás a ≤ 3 m) y suelta 4 esquirlas hacia ti.
 func _on_explosive_died(enemy: Node3D) -> void:
 	var at := enemy.global_position
 	var fx: Node3D = EXPLOSION_FX.instantiate()
@@ -724,8 +727,15 @@ func _on_explosive_died(enemy: Node3D) -> void:
 	add_child(fx)
 	fx.global_position = at
 	Sfx.play("explosion", -2.0)
-	if player.global_position.distance_to(at) <= ELITES.EXPLOSION_RADIUS:
+	var chest: Vector3 = player.global_position + Vector3(0, 1.6, 0)
+	if chest.distance_to(at) <= ELITES.EXPLOSION_RADIUS:
 		player.take_hit(1, at)
+	# Esquirlas: disparos que se pueden esquivar (o desviar con la espada), la primera directo al pecho
+	for i in SHRAPNEL:
+		var spread := Vector3.ZERO if i == 0 else Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(-0.4, 0.6), rng.randf_range(-1.2, 1.2))
+		var shot: Node3D = ENEMY_SHOT.instantiate()
+		add_child(shot)
+		shot.setup(at, chest + spread, SHRAPNEL_SPEED, 1, null)
 
 
 # ------------------------------------------------------------------ ARIA REACTIVA

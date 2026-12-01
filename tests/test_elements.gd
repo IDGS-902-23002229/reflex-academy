@@ -104,3 +104,31 @@ func test_element_pick_after_weapon() -> void:
 	eq(Game.gun_color, "rojo")
 	ok(Run.active, "y empieza la partida")
 	arena.queue_free()
+
+
+func test_pulse_interrupt_has_cooldown() -> void:
+	var e := _enemy(Vector3(0, 30, -5))
+	e._state = "charge"
+	e.interrupt()
+	eq(e._state, "cool", "la primera vez sí lo interrumpe")
+	e._state = "charge"
+	e.interrupt()
+	eq(e._state, "charge", "otra vez antes de 3 s no")
+	e._tick_status(3.1)
+	e.interrupt()
+	eq(e._state, "cool", "después de 3 s vuelve a poder")
+	e.queue_free()
+
+
+func test_boss_immune_to_pulse() -> void:
+	var e: Node3D = SENTINEL.instantiate()
+	e.boss = true
+	_root().add_child(e)
+	e.global_position = Vector3(0, 30, -5)
+	e._state = "charge"
+	var before := e.global_position
+	e.interrupt()
+	e.knockback(Vector3.FORWARD, 3.0)
+	eq(e._state, "charge", "el jefe no se interrumpe")
+	ok(e.global_position.is_equal_approx(before), "ni se empuja")
+	e.queue_free()

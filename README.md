@@ -101,11 +101,11 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
 - **Elemento según el color del arma** (se elige después del arma inicial entre los colores comprados
   en la armería; 25 % por impacto): Cian = Hielo (ralentiza), Rojo = Fuego (quema), Magenta = Rayo
   (salta a otro enemigo), Verde = Corrosión (+30 % de daño recibido), Blanco = Pulso (empuja y cancela
-  su disparo), Oro = Codicia (+50 % de puntos por baja).
+  su disparo; una vez cada 3 s por enemigo y no afecta a los jefes), Oro = Codicia (+50 % de puntos por baja).
 - **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo al
   frente: rodéalo o usa rebote/explosiones) y **Francotirador** (láser visible, quita 2 vidas).
   Desde el sector 2 algunos salen **élite** con letrero: *Blindado* (doble vida), *Veloz* o
-  *Explosivo* (explota al morir: aléjate). Dan el doble de puntos.
+  *Explosivo* (al morir explota y lanza 4 esquirlas: esquívalas o desvíalas con la espada). Dan el doble de puntos.
 - **ARIA** comenta tu partida: fusiones, sinergias, malditas, el primer élite, tu última vida, récords
   y cómo caíste.
 - **Trajes con ventaja** (si tienes más de uno, se elige después del arma y el elemento): Neón cian =
