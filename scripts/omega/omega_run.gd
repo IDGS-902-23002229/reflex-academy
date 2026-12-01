@@ -17,6 +17,8 @@ const ARIA := preload("res://scripts/omega/aria_lines.gd")
 const RADAR := preload("res://scripts/omega/radar.gd")
 const SUITS := preload("res://scripts/omega/suits.gd")
 const HEAT := preload("res://scripts/omega/heat.gd")
+const ZONE := preload("res://scripts/omega/zone.gd")
+const ZONE_MIN_ENEMIES := 4
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
@@ -66,6 +68,8 @@ var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _prestart: Array = []        ## elecciones antes de la cuenta regresiva (Kit de inicio, traje Leyenda)
 var _prestart_active := false
 var _heat := 0                ## Calor de la partida actual (para los resultados)
+var _zone: Node3D = null       ## zona a defender (oleada con objetivo)
+var _rare_next := false       ## premio de la zona: el siguiente sorteo trae solo cartas raras
 var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
@@ -241,6 +245,8 @@ func _start_wave() -> void:
 					"Si lo vences, ganas la simulación."], false)
 	else:
 		hud.big("SECTOR %d  ·  OLEADA %d" % [sector, wave], Color(1.0, 0.45, 0.85), 1.0)
+		if _plan.get("objective", "") == "zona":
+			_spawn_zone()
 	_update_hud()
 
 
@@ -248,12 +254,19 @@ func _process(delta: float) -> void:
 	if state != State.RUNNING:
 		return
 	_wave_time += delta
+	if _zone != null:
+		_zone.tick(delta, player.global_position)
+		if _zone.done():
+			_complete_zone()
+			return
+		if _queue.is_empty() and _alive < ZONE_MIN_ENEMIES:
+			_queue.append(_zone_enemy_type())   # en la zona los enemigos no dejan de llegar
 	if not _queue.is_empty():
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_enemy(_queue.pop_back())
 			_spawn_timer = maxf(0.35, 1.1 - _global_wave() * 0.04)
-	elif _alive <= 0:
+	elif _alive <= 0 and _zone == null:
 		_wave_cleared()
 	_update_hud()
 
@@ -366,6 +379,12 @@ func _after_wave_pick() -> void:
 
 
 func _show_draw() -> void:
+	if _rare_next:
+		_rare_next = false
+		var rare := Run.draw_cards(rng, 3, "rara", _allow_new_weapons())
+		if rare.size() >= 3:
+			card_pick.show_cards("¡ZONA ASEGURADA! — CARTAS RARAS", rare, Run.rerolls_left)
+			return
 	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng, 3, "", _allow_new_weapons(),
 			waves_cleared >= Run.CARDS.CURSES_AFTER_WAVES),
 			Run.rerolls_left)
@@ -542,6 +561,9 @@ func _finish() -> void:
 
 func _clear_enemies() -> void:
 	_boss = null
+	if _zone != null:
+		_zone.queue_free()
+		_zone = null
 	_alive = 0
 	_queue.clear()
 	for e in enemies_root.get_children():
@@ -563,6 +585,8 @@ func _update_hud() -> void:
 	goal += "  ·  ELEMENTO %s" % String(ELEMENTS.element_for(Game.gun_color)["name"]).to_upper()
 	if Run.heat > 0:
 		goal += "  ·  CALOR %d" % Run.heat
+	if _zone != null:
+		goal = "DEFIENDE LA ZONA %d/%d s  ·  %s" % [int(_zone.progress), int(ZONE.SECONDS), goal]
 	if _boss != null and is_instance_valid(_boss):
 		var hp: float = _boss.health_ratio()
 		goal = "%s  %s %d%%   ·   %s" % [_plan.get("boss_name", "JEFE"),
@@ -759,3 +783,36 @@ func _next_prestart() -> void:
 ## Desde qué sector salen élites (Calor 4: desde el 1).
 func _elites_from_sector() -> int:
 	return HEAT.elites_from_sector(Run.heat)
+
+
+# ------------------------------------------------------------------ OBJETIVO: DEFENDER LA ZONA
+func _spawn_zone() -> void:
+	_zone = ZONE.new()
+	add_child(_zone)
+	var angle := rng.randf() * TAU
+	_zone.global_position = Vector3(cos(angle) * 6.0, 0.0, sin(angle) * 6.0)
+	hud.toast("¡DEFIENDE LA ZONA!  Quédate dentro del círculo", ZONE.COLOR)
+	_aria("zone")
+
+
+## Tipo de enemigo de refuerzo: uno de los que trae la oleada.
+func _zone_enemy_type() -> String:
+	var types := []
+	for t in ENEMY_TYPES:
+		if int(_plan.get(t, 0)) > 0:
+			types.append(t)
+	return types[rng.randi() % types.size()] if not types.is_empty() else "sentinel"
+
+
+## Zona llena: los enemigos restantes se retiran y la oleada termina; el premio son cartas raras.
+func _complete_zone() -> void:
+	for e in enemies_root.get_children():
+		e.queue_free()
+	_alive = 0
+	_queue.clear()
+	_zone.queue_free()
+	_zone = null
+	_rare_next = true
+	Sfx.play("levelup")
+	hud.big("¡ZONA ASEGURADA!", ZONE.COLOR, 1.4)
+	_wave_cleared()
