@@ -141,7 +141,7 @@ offset_top = -48
 offset_right = 900
 offset_bottom = -20
 grow_vertical = 0
-text = "Oziel Alejandro Pavón Gabriel  ·  IDGS-1002  ·  Creación de Videojuegos  ·  UTL 2026"
+text = "Oziel Alejandro Pavón Gabriel  ·  Ángel Santoyo  ·  IDGS-1002  ·  UTL 2026"
 label_settings = SubResource("small_ls_4")
 
 [node name="Records" type="Label" parent="UI"]

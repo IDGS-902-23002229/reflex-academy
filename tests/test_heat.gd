@@ -141,3 +141,17 @@ func test_heat_pick_after_first_win() -> void:
 		eq(Game.omega_heat, 1)
 		eq(Run.heat, 1)
 	arena.queue_free()
+
+
+func test_heat_cards_not_labeled_cursed() -> void:
+	Game.omega_runs_won = 1
+	Game.omega_heat_won = 2
+	var arena = SCENE.instantiate()
+	Engine.get_main_loop().root.add_child(arena)
+	arena.start_run()
+	arena.card_pick.choose(0)   # arma
+	await Engine.get_main_loop().process_frame
+	var texts: Array = arena.card_pick.find_children("*", "Label", true, false).map(func(l): return l.text)
+	ok(not texts.any(func(t): return t.contains("MALDITA")), "las cartas de Calor no dicen MALDITA")
+	ok(texts.any(func(t): return t.contains("NÚCLEOS ×1.50")), "dicen el premio en núcleos")
+	arena.queue_free()

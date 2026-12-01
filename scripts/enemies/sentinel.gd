@@ -43,6 +43,8 @@ var _burn_dps := 0.0        # elementos de Omega: quemadura, corrosión
 var _burn_t := 0.0
 var _expose_mult := 1.0
 var _expose_t := 0.0
+var _interrupt_cd := 0.0     # Pulso: no se puede interrumpir otra vez hasta que llegue a 0
+const INTERRUPT_COOLDOWN := 3.0
 
 
 func _ready() -> void:
@@ -242,16 +244,21 @@ func expose(mult: float, duration: float) -> void:
 	_expose_t = maxf(_expose_t, duration)
 
 
-## Pulso: lo empuja "force" metros en horizontal.
+## Pulso: lo empuja "force" metros en horizontal (los jefes no se mueven).
 func knockback(direction: Vector3, force: float) -> void:
+	if boss:
+		return
 	var dir := Vector3(direction.x, 0.0, direction.z)
 	if dir.length() < 0.01:
 		return
 	global_position += dir.normalized() * force
 
 
-## Cancela el disparo que estaba cargando.
+## Cancela el disparo que estaba cargando. Una vez cada 3 s por enemigo; los jefes son inmunes.
 func interrupt() -> void:
+	if boss or _interrupt_cd > 0.0:
+		return
+	_interrupt_cd = INTERRUPT_COOLDOWN
 	_state = "cool"
 	_t = randf_range(fire_min, fire_max)
 	_eye_mat.emission_energy_multiplier = 1.5
@@ -269,6 +276,7 @@ func flash(color: Color) -> void:
 
 ## Avanza quemadura y corrosión (lo llama _process; el Enjambre también).
 func _tick_status(delta: float) -> void:
+	_interrupt_cd = maxf(_interrupt_cd - delta, 0.0)
 	if _expose_t > 0.0:
 		_expose_t -= delta
 		if _expose_t <= 0.0:

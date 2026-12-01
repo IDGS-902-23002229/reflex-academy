@@ -91,7 +91,10 @@ func test_leyenda_and_kit_chain() -> void:
 	for c in arena.card_pick.current:
 		eq(c["rarity"], "rara")
 	arena.card_pick.choose(0)
-	await Engine.get_main_loop().create_timer(0.2).timeout
+	for i in 60:
+		if arena.state == arena.State.RUNNING:
+			break
+		await Engine.get_main_loop().process_frame
 	eq(arena.state, arena.State.RUNNING, "y empieza")
 	arena.queue_free()
 
