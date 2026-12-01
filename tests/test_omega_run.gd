@@ -14,6 +14,8 @@ func _make() -> Node:
 
 ## Hace aparecer a todos los enemigos que faltan y los destruye.
 func _clear_wave(arena) -> void:
+	if arena._zone != null and is_instance_valid(arena._zone):
+		arena._zone.progress = arena._zone.SECONDS   # oleada de zona: se completa el objetivo
 	for t in arena._queue.duplicate():
 		arena._spawn_enemy(t)
 	arena._queue.clear()

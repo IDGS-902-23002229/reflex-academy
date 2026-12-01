@@ -12,16 +12,16 @@ const PREFIX_ORDER := ["blindado", "veloz", "explosivo"]
 const EXPLOSION_RADIUS := 3.0
 
 
-## Probabilidad de que un enemigo salga élite: 0 en el sector 1, 15 % en el 2, +5 % por sector extra.
-static func chance(sector: int) -> float:
-	if sector < 2:
+## Probabilidad de élite: 0 antes de "from_sector" (2, o 1 con Calor 4), 15 % ahí, +5 % por sector extra.
+static func chance(sector: int, from_sector := 2) -> float:
+	if sector < from_sector:
 		return 0.0
-	return 0.15 + 0.05 * (sector - 2)
+	return 0.15 + 0.05 * (sector - from_sector)
 
 
 ## Devuelve "" (normal) o el prefijo del élite.
-static func roll(rng: RandomNumberGenerator, sector: int) -> String:
-	if rng.randf() >= chance(sector):
+static func roll(rng: RandomNumberGenerator, sector: int, from_sector := 2) -> String:
+	if rng.randf() >= chance(sector, from_sector):
 		return ""
 	return PREFIX_ORDER[rng.randi() % PREFIX_ORDER.size()]
 

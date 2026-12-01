@@ -24,6 +24,7 @@ const GOLDEN := {1: 0.0, 2: 0.10, 3: 0.18}
 
 
 static func wave_plan(sector: int, wave: int) -> Dictionary:
+	## "objective": "zona" en la oleada 3 de cada sector (Defender la zona), "" en las demás.
 	var extra := maxi(sector - SECTORS, 0)          # sectores del modo infinito
 	var base_sector := mini(sector, SECTORS)
 	var hp_mult: float = HP_MULT[base_sector] + 0.35 * extra
@@ -35,6 +36,7 @@ static func wave_plan(sector: int, wave: int) -> Dictionary:
 		"boss": boss,
 		"boss_hp": 0.0,
 		"boss_name": "",
+		"objective": "zona" if wave == 3 else "",
 	}
 	if boss:
 		var info: Dictionary = BOSSES[base_sector]

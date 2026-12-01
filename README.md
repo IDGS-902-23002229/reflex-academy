@@ -1,8 +1,24 @@
-# Reflex Academy — v1.3
+# Reflex Academy — v1.4
 
 Shooter de entrenamiento de puntería en **primera persona** (3ª persona opcional) con progresión
 tipo **tycoon**, hecho en **Godot 4.7.2** para *Creación de Videojuegos* (UTL).
 Autores: Oziel Alejandro Pavón Gabriel y Ángel Santoyo · IDGS-1002.
+
+## Novedades de la v1.4: HUD, sonido 3D y modelos
+- **HUD estandarizado:** una sola tipografía (Rajdhani/Orbitron, licencia OFL) y colores con significado
+  (cian información, dorado recompensas, rojo peligro, verde logros), todos con contorno.
+- **Visor de casco** muy tenue en 1ª persona; se pone rojo con estática al recibir daño.
+- **Indicadores alrededor de la mira:** de dónde te dispararon, disparos que vienen hacia ti, enemigos
+  cargando un ataque ("!") y enemigos cercanos que no estás viendo.
+- **Minimapa** arriba a la derecha en todas las escenas: paredes tenues, armería, puertas, portal,
+  laboratorio y enemigos.
+- **Barra de escudo** abajo a la izquierda y **selector de armas** abajo a la derecha: imagen del arma
+  actual con flechas; al cambiar se desliza y por un momento se ven las armas de al lado.
+- **Sonido 3D espacial** (pensado para audífonos): enemigos, disparos y explosiones suenan desde donde
+  están, los disparos pasan zumbando (Doppler), ambiente de estación espacial por escena con reverb,
+  y un limitador para que nunca sature.
+- **Modelos con más detalle:** placas, ventilas, tornillos y bordes redondeados en el agente, las 7 armas
+  y los enemigos, con textura de paneles en la armadura (mismas colisiones y animaciones).
 
 ## Novedades de la v1.3: Simulación Omega roguelite
 - La **Simulación Omega** ahora es un **roguelite de disparos por oleadas**: empiezas desde cero con un
@@ -101,13 +117,24 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
 - **Elemento según el color del arma** (se elige después del arma inicial entre los colores comprados
   en la armería; 25 % por impacto): Cian = Hielo (ralentiza), Rojo = Fuego (quema), Magenta = Rayo
   (salta a otro enemigo), Verde = Corrosión (+30 % de daño recibido), Blanco = Pulso (empuja y cancela
-  su disparo), Oro = Codicia (+50 % de puntos por baja).
-- **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo al
-  frente: rodéalo o usa rebote/explosiones) y **Francotirador** (láser visible, quita 2 vidas).
+  su disparo; una vez cada 3 s por enemigo y no afecta a los jefes), Oro = Codicia (+50 % de puntos por baja).
+- **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo hexagonal
+  al frente que se rompe a balazos, o rodéalo: gira lento) y **Francotirador** (láser visible, quita 2 vidas).
   Desde el sector 2 algunos salen **élite** con letrero: *Blindado* (doble vida), *Veloz* o
-  *Explosivo* (explota al morir: aléjate). Dan el doble de puntos.
+  *Explosivo* (al morir explota y lanza 4 esquirlas: esquívalas o desvíalas con la espada). Dan el doble de puntos.
 - **ARIA** comenta tu partida: fusiones, sinergias, malditas, el primer élite, tu última vida, récords
   y cómo caíste.
+- **Trajes con ventaja** (si tienes más de uno, se elige después del arma y el elemento): Neón cian =
+  1 cambio de cartas, Carmesí = +10 % de daño, Sombra = enemigos cargan 15 % más lento, Ligero = dash
+  desde el inicio, Saltador = +1 jetpack, Vanguardia = +1 vida, Leyenda = empiezas eligiendo una carta rara.
+- **Defender la zona:** la oleada 3 de cada sector pone un círculo en el piso; quédate dentro 25 s
+  mientras llegan enemigos sin parar. Al llenarlo, la siguiente elección trae solo cartas raras.
+- **Niveles de Calor** (al ganar por primera vez): antes de cada partida eliges Calor 0–5. Cada nivel
+  suma un castigo (+15 % vida enemiga, disparan más seguido, el jefe no cura, élites desde el sector 1,
+  +1 enemigo de cada tipo) y da +25 % de Núcleos Ω. Ganar con tu Calor más alto desbloquea el siguiente.
+- **Radar** estilo Halo abajo a la izquierda: enemigos, élites, jefe y la zona; arriba es hacia donde miras.
+
+- **Portada del menú:** el agente posa a la derecha (apuntar, saludar, guardia) con tu traje y tu arma.
 
 ### Modo feria
 En el menú, **MODO FERIA · OMEGA** empieza justo cuando ARIA anuncia el Portal Omega (graduado, las 7

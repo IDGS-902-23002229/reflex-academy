@@ -1,28 +1,26 @@
 [gd_scene load_steps=8 format=3]
 
+[ext_resource type="FontVariation" path="res://ui/fonts/hud_font.tres" id="99_font"]
+
 [ext_resource type="Script" path="res://scripts/autoload/pause_menu.gd" id="1_pausemenu"]
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2_theme"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/options_panel.tscn" id="3_optionspanel"]
 
-[sub_resource type="SystemFont" id="font_1"]
-font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
-font_weight = 800
-
 [sub_resource type="LabelSettings" id="t_ls_2"]
-font = SubResource("font_1")
-font_size = 34
+font = ExtResource("99_font")
+font_size = 38
 font_color = Color(0.65, 1, 1, 1)
 outline_size = 6
 outline_color = Color(0, 0.08, 0.12, 1)
 
 [sub_resource type="LabelSettings" id="r_ls_3"]
-font_size = 15
+font_size = 17
 font_color = Color(1, 0.65, 0.3, 1)
 
 [sub_resource type="LabelSettings" id="c_ls_4"]
-font_size = 13
+font_size = 15
 font_color = Color(0.8, 0.88, 0.95, 0.85)
 
 [node name="PauseMenu" type="CanvasLayer"]

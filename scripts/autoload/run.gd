@@ -8,6 +8,7 @@ signal changed
 signal card_applied(card: Dictionary)
 
 const CARDS := preload("res://scripts/omega/cards.gd")
+const SUITS := preload("res://scripts/omega/suits.gd")
 const MAX_WEAPONS := 2
 const MAX_WEAPON_LEVEL := 5
 
@@ -21,6 +22,8 @@ var ability := ""               ## habilidad activa (tecla C)
 var rerolls_left := 0           ## cambios de cartas que quedan
 var curses := {}                ## cartas malditas elegidas (id -> true)
 var synergies := {}             ## sinergias de módulos elegidas (id -> true)
+var suit := ""                 ## traje con el que empezó la partida (su ventaja, ver suits.gd)
+var heat := 0                  ## nivel de Calor de esta partida (ver heat.gd)
 
 
 func start(start_weapon: String) -> void:
@@ -50,6 +53,8 @@ func _clear() -> void:
 	rerolls_left = 0
 	curses = {}
 	synergies = {}
+	suit = ""
+	heat = 0
 
 
 func _notify() -> void:
@@ -299,3 +304,17 @@ func available_synergies() -> Array[String]:
 		if ready:
 			list.append(sid)
 	return list
+
+
+## Ventaja del traje al empezar la partida (cambios de cartas, dash, jetpack, vida...).
+func apply_suit(id: String) -> void:
+	suit = id
+	var p := SUITS.passive(id)
+	rerolls_left += int(p.get("rerolls", 0))
+	if p.has("perk"):
+		apply_card({"id": "perk:" + String(p["perk"]), "type": "perk", "target": p["perk"]})
+	_notify()
+
+
+func suit_value(key: String, default_value: float = 1.0) -> float:
+	return float(SUITS.passive(suit).get(key, default_value)) if active else default_value

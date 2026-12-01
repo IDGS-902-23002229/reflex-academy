@@ -78,7 +78,7 @@ func interact() -> void:
 
 func _open_and(callback: Callable) -> void:
 	_opening = true
-	Sfx.play("door")
+	Sfx.play_at("door", global_position, 2.0, 0.04, 6.0)
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(panel_l, "position:x", panel_l.position.x - 1.5, 0.55).set_ease(Tween.EASE_OUT)
 	tween.tween_property(panel_r, "position:x", panel_r.position.x + 1.5, 0.55).set_ease(Tween.EASE_OUT)

@@ -15,7 +15,15 @@ const ELEMENTS := preload("res://scripts/omega/elements.gd")
 const ELITES := preload("res://scripts/omega/elites.gd")
 const ARIA := preload("res://scripts/omega/aria_lines.gd")
 const RADAR := preload("res://scripts/omega/radar.gd")
+const SUITS := preload("res://scripts/omega/suits.gd")
+const HEAT := preload("res://scripts/omega/heat.gd")
+const ZONE := preload("res://scripts/omega/zone.gd")
+const ZONE_MIN_ENEMIES := 4
+const ZONE_ANGLES := [30.0, 150.0, 270.0]   ## grados donde puede salir la zona
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
+const ENEMY_SHOT := preload("res://scenes/fx/enemy_shot.tscn")
+const SHRAPNEL := 4             ## esquirlas del élite Explosivo
+const SHRAPNEL_SPEED := 14.0
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
 const LAB_CONSOLE_POS := Vector3(-2, 0, 7)   ## espejo de la consola de inicio, sin columnas enfrente
@@ -61,7 +69,13 @@ var _said := {}               ## eventos que ARIA ya comentó en esta partida
 var _best_at_start := 0       ## mejor oleada guardada al empezar (para el récord)
 var _record_this_run := false
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
-var _kit_pending := false     ## falta elegir la carta del Kit de inicio
+var _prestart: Array = []        ## elecciones antes de la cuenta regresiva (Kit de inicio, traje Leyenda)
+var _prestart_active := false
+var _heat := 0                ## Calor de la partida actual (para los resultados)
+var _zone: Node3D = null       ## zona a defender (oleada con objetivo)
+var _rare_next := false       ## premio de la zona: el siguiente sorteo trae solo cartas raras
+var _rare_draw_active := false   ## la elección actual es la del premio (también al cambiar las cartas)
+var _wave_banner := ""           ## letrero especial para la próxima oleada superada
 var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
@@ -106,6 +120,7 @@ func _ready() -> void:
 		(label as Label3D).billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
+	Sfx.set_ambience("omega")
 	var spawn: Node3D = $PlayerSpawn
 	player.set_spawn(spawn.global_position, spawn.global_rotation.y)
 	player.hurt.connect(_on_player_hurt)
@@ -157,7 +172,12 @@ func start_run() -> void:
 func begin_run(start_weapon: String) -> void:
 	hud.hide_results()
 	_clear_enemies()
+	_rare_next = false   # el premio de la zona no pasa a otra partida (ni a otro visitante)
+	_rare_draw_active = false
 	Run.start(start_weapon)
+	Run.apply_suit(Game.equipped_skin)   # ventaja del traje (antes de contar las vidas)
+	Run.heat = clampi(Game.omega_heat, 0, Game.max_heat())
+	_heat = Run.heat
 	modules.reset()
 	abilities.reset()
 	sector = 1
@@ -181,11 +201,14 @@ func begin_run(start_weapon: String) -> void:
 	hud.marker_target = null
 	hud.show_room_panel(true)
 	hud.set_lives(lives, Game.max_lives())
+	# Elecciones antes de empezar: Kit de inicio (laboratorio) y carta rara del traje Leyenda
+	_prestart = []
 	if Game.lab_level("carta_inicial") > 0:
-		# Laboratorio: "Kit de inicio" (una carta común antes de la primera oleada)
-		state = State.PICK
-		_kit_pending = true
-		card_pick.show_cards("KIT DE INICIO — ELIGE UNA", Run.draw_cards(rng, 3, "comun", false))
+		_prestart.append({"title": "KIT DE INICIO — ELIGE UNA", "rarity": "comun"})
+	if SUITS.passive(Game.equipped_skin).get("rare_pick", false):
+		_prestart.append({"title": "TRAJE LEYENDA — ELIGE UNA CARTA RARA", "rarity": "rara"})
+	if not _prestart.is_empty():
+		_next_prestart()
 		return
 	await _countdown_and_start()
 
@@ -209,10 +232,14 @@ func _global_wave() -> int:
 
 
 func _start_wave() -> void:
+	_rare_draw_active = false
 	_plan = WAVES.wave_plan(sector, wave)
 	_queue.clear()
 	for type in ENEMY_TYPES:
-		for i in int(_plan[type]):
+		var count := int(_plan[type])
+		if count > 0:
+			count += HEAT.extra_enemies(Run.heat)   # Calor 5: +1 de cada tipo
+		for i in count:
 			_queue.append(type)
 	_queue.shuffle()
 	_spawn_timer = 0.5
@@ -228,6 +255,8 @@ func _start_wave() -> void:
 					"Si lo vences, ganas la simulación."], false)
 	else:
 		hud.big("SECTOR %d  ·  OLEADA %d" % [sector, wave], Color(1.0, 0.45, 0.85), 1.0)
+		if _plan.get("objective", "") == "zona":
+			_spawn_zone()
 	_update_hud()
 
 
@@ -235,18 +264,25 @@ func _process(delta: float) -> void:
 	if state != State.RUNNING:
 		return
 	_wave_time += delta
+	if _zone != null:
+		_zone.tick(delta, player.global_position)
+		if _zone.done():
+			_complete_zone()
+			return
+		if _queue.is_empty() and _alive < ZONE_MIN_ENEMIES:
+			_queue.append(_zone_enemy_type())   # en la zona los enemigos no dejan de llegar
 	if not _queue.is_empty():
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_enemy(_queue.pop_back())
 			_spawn_timer = maxf(0.35, 1.1 - _global_wave() * 0.04)
-	elif _alive <= 0:
+	elif _alive <= 0 and _zone == null:
 		_wave_cleared()
 	_update_hud()
 
 
 func _spawn_enemy(type: String) -> void:
-	_spawn_enemy_with_prefix(type, ELITES.roll(rng, sector))
+	_spawn_enemy_with_prefix(type, ELITES.roll(rng, sector, _elites_from_sector()))
 
 
 ## Crea un enemigo; con "prefix" sale élite (Blindado, Veloz o Explosivo).
@@ -267,6 +303,9 @@ func _spawn_enemy_with_prefix(type: String, prefix: String) -> Node3D:
 	e.global_position = portal.global_position
 	e.died.connect(_on_enemy_died)
 	_alive += 1
+	e.charge_time *= Run.suit_value("enemy_charge")   # traje Sombra
+	e.fire_min *= HEAT.fire_mult(Run.heat)   # Calor 2: disparan más seguido
+	e.fire_max *= HEAT.fire_mult(Run.heat)
 	if prefix != "":
 		if not _elite_seen:
 			_aria("elite")
@@ -289,6 +328,9 @@ func _spawn_boss() -> void:
 	e.set("shot_speed", 16.0 + _global_wave() * 0.4)
 	enemies_root.add_child(e)
 	e.global_position = portal.global_position + Vector3(0, 4, 0)
+	e.charge_time *= Run.suit_value("enemy_charge")   # traje Sombra
+	e.fire_min *= HEAT.fire_mult(Run.heat)
+	e.fire_max *= HEAT.fire_mult(Run.heat)
 	e.died.connect(_on_enemy_died)
 	_boss = e
 	_alive += 1
@@ -321,12 +363,17 @@ func _wave_cleared() -> void:
 	var was_boss: bool = _plan["boss"]
 	if was_boss:
 		bosses_killed += 1
-		lives = mini(lives + 1, Game.max_lives())   # superar un sector devuelve una vida
+		if HEAT.boss_heals(Run.heat):   # desde Calor 3 el jefe ya no cura
+			lives = mini(lives + 1, Game.max_lives())   # superar un sector devuelve una vida
 	hud.set_lives(lives, Game.max_lives())
 	_clear_projectiles()
 	player.refill_ammo()
 	Sfx.play("success")
-	hud.big("OLEADA SUPERADA  ·  +%d" % bonus, Color(0.5, 1.0, 0.65), 1.4)
+	if _wave_banner != "":
+		hud.big("%s  ·  +%d" % [_wave_banner, bonus], ZONE.COLOR, 1.6)   # p. ej. "¡ZONA ASEGURADA!"
+		_wave_banner = ""
+	else:
+		hud.big("OLEADA SUPERADA  ·  +%d" % bonus, Color(0.5, 1.0, 0.65), 1.4)
 	if was_boss and sector == WAVES.SECTORS and not won:
 		_victory()
 	if was_boss:
@@ -346,6 +393,15 @@ func _after_wave_pick() -> void:
 
 
 func _show_draw() -> void:
+	if _rare_next:
+		_rare_next = false
+		_rare_draw_active = true
+	if _rare_draw_active:
+		var rare := Run.draw_cards(rng, 3, "rara", _allow_new_weapons())
+		if rare.size() >= 3:
+			card_pick.show_cards("¡ZONA ASEGURADA! — CARTAS RARAS", rare, Run.rerolls_left)
+			return
+		_rare_draw_active = false
 	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng, 3, "", _allow_new_weapons(),
 			waves_cleared >= Run.CARDS.CURSES_AFTER_WAVES),
 			Run.rerolls_left)
@@ -361,20 +417,28 @@ func _on_reroll() -> void:
 func _on_card_picked(card: Dictionary) -> void:
 	match card.get("type", ""):
 		"start":
+			_pending_start = card["target"]
 			if Game.owned_colors.size() > 1:
-				_pending_start = card["target"]
 				_show_element_pick()
 			else:
-				begin_run(card["target"])
+				_after_element()
 			return
 		"element":
 			Game.equip_color(card["target"])
+			_after_element()
+			return
+		"suit":
+			Game.equip_skin(card["target"])
+			_after_suit()
+			return
+		"heat":
+			Game.omega_heat = int(card["target"])
+			Game.save_game()
 			begin_run(_pending_start)
 			return
-		_ when _kit_pending:
-			_kit_pending = false
+		_ when _prestart_active:
 			_apply_card(card)
-			_countdown_and_start()
+			_next_prestart()
 			return
 		"replace":
 			var pending := _pending_card.duplicate()
@@ -429,6 +493,7 @@ func _victory() -> void:
 	won = true
 	exit_door.locked_reason = ""   # ya se puede salir cobrando la partida
 	Game.omega_runs_won += 1
+	Game.omega_heat_won = maxi(Game.omega_heat_won, Run.heat)   # desbloquea el siguiente Calor
 	Sfx.play("rank_up")
 	hud.big("¡SIMULACIÓN SUPERADA!", Color(1.0, 0.85, 0.3), 2.2)
 	if Game.omega_runs_won == 1:
@@ -493,7 +558,8 @@ func _finish() -> void:
 	hud.big("SIMULACIÓN TERMINADA", Color(1.0, 0.45, 0.85), 1.4)
 	hud.show_room_panel(false)
 	hud.set_lives(0, 0)
-	var where := "Sector %d  ·  %s" % [sector, "jefe" if _plan.get("boss", false) else "oleada %d" % wave]
+	var where := "Sector %d  ·  %s%s" % [sector, "jefe" if _plan.get("boss", false) else "oleada %d" % wave,
+			"  ·  Calor %d" % _heat if _heat > 0 else ""]
 	var body := "%s\nEnemigos destruidos: %d\nPuntos: %d%s%s\nNúcleos Ω: +%d   ·   +%d ◈   ·   +%d XP" % [
 		where, kills, score, "\n¡VENCISTE A CENTINELA PRIME!" if won else "", "\n¡NUEVA MEJOR OLEADA!" if record else "",
 		int(r["cores"]), int(r["credits"]), int(r["xp"])]
@@ -512,6 +578,9 @@ func _finish() -> void:
 
 func _clear_enemies() -> void:
 	_boss = null
+	if _zone != null:
+		_zone.queue_free()
+		_zone = null
 	_alive = 0
 	_queue.clear()
 	for e in enemies_root.get_children():
@@ -531,6 +600,10 @@ func _update_hud() -> void:
 	if abilities.status_text() != "":
 		goal += "  ·  " + abilities.status_text()
 	goal += "  ·  ELEMENTO %s" % String(ELEMENTS.element_for(Game.gun_color)["name"]).to_upper()
+	if Run.heat > 0:
+		goal += "  ·  CALOR %d" % Run.heat
+	if _zone != null:
+		goal = "DEFIENDE LA ZONA %d/%d s  ·  %s" % [int(_zone.progress), int(ZONE.SECONDS), goal]
 	if _boss != null and is_instance_valid(_boss):
 		var hp: float = _boss.health_ratio()
 		goal = "%s  %s %d%%   ·   %s" % [_plan.get("boss_name", "JEFE"),
@@ -572,6 +645,10 @@ func _setup_lab() -> void:
 	lab_console.rotation.y = console.rotation.y
 	lab_console.prompt = "[E]  LABORATORIO OMEGA"
 	lab_console.activated.connect(_open_lab)
+	var ui := preload("res://scripts/ui/ui_style.gd")   # v1.4: minimapa (consolas y salida)
+	ui.poi(lab_console, "⚗", ui.REWARD)
+	ui.poi(console, "▶", ui.INFO)
+	ui.poi(exit_door, "↩", ui.TEXT)
 	_lab_ui.closed.connect(func(): lab_console.set_screen("LAB\nΩ %d" % Game.omega_cores))
 	lab_console.set_screen.call_deferred("LAB\nΩ %d" % Game.omega_cores)
 
@@ -600,6 +677,7 @@ func _pay_rewards() -> Dictionary:
 	var r: Dictionary = WAVES.rewards(waves_cleared, bosses_killed, won, score)
 	if Run.has_curse("pacto"):
 		r["cores"] = int(r["cores"]) * 2   # maldita "Pacto Omega"
+	r["cores"] = int(round(int(r["cores"]) * HEAT.cores_mult(Run.heat)))   # premio del Calor
 	if _paid:
 		return r
 	_paid = true
@@ -644,6 +722,7 @@ func _show_element_pick() -> void:
 ## Vida extra de los enemigos por cartas malditas.
 func _enemy_hp_mult() -> float:
 	var mult := 1.0
+	mult *= HEAT.enemy_hp_mult(Run.heat)
 	if Run.has_curse("adrenalina"):
 		mult *= 1.2
 	if Run.has_curse("pacto"):
@@ -651,7 +730,7 @@ func _enemy_hp_mult() -> float:
 	return mult
 
 
-## Élite "Explosivo": al morir explota; si estás cerca te quita una vida.
+## Élite "Explosivo": al morir explota (te quita una vida si estás a ≤ 3 m) y suelta 4 esquirlas hacia ti.
 func _on_explosive_died(enemy: Node3D) -> void:
 	var at := enemy.global_position
 	var fx: Node3D = EXPLOSION_FX.instantiate()
@@ -659,8 +738,15 @@ func _on_explosive_died(enemy: Node3D) -> void:
 	add_child(fx)
 	fx.global_position = at
 	Sfx.play("explosion", -2.0)
-	if player.global_position.distance_to(at) <= ELITES.EXPLOSION_RADIUS:
+	var chest: Vector3 = player.global_position + Vector3(0, 1.6, 0)
+	if chest.distance_to(at) <= ELITES.EXPLOSION_RADIUS:
 		player.take_hit(1, at)
+	# Esquirlas: disparos que se pueden esquivar (o desviar con la espada), la primera directo al pecho
+	for i in SHRAPNEL:
+		var spread := Vector3.ZERO if i == 0 else Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(-0.4, 0.6), rng.randf_range(-1.2, 1.2))
+		var shot: Node3D = ENEMY_SHOT.instantiate()
+		add_child(shot)
+		shot.setup(at, chest + spread, SHRAPNEL_SPEED, 1, null)
 
 
 # ------------------------------------------------------------------ ARIA REACTIVA
@@ -683,3 +769,80 @@ func _death_line() -> String:
 		return ARIA.LINES["death_fast"]
 	var where := "sector %d, oleada %d" % [sector, wave]
 	return "Simulación terminada en el %s. Tus Núcleos Ω se quedan; la próxima vez llegarás más lejos." % where
+
+
+# ------------------------------------------------------------------ INICIO: TRAJE Y ELECCIONES PREVIAS
+## Después del arma y del elemento: elige traje (si tienes más de uno).
+func _after_element() -> void:
+	if Game.owned_skins.size() > 1:
+		var cards := []
+		for id in Game.SKIN_ORDER:
+			if Game.owned_skins.has(id):
+				cards.append({"id": "suit:" + id, "type": "suit", "rarity": "comun",
+						"name": Game.SKINS[id]["name"], "desc": SUITS.passive(id)["desc"], "target": id})
+		card_pick.show_cards("ELIGE TU TRAJE", cards)
+	else:
+		_after_suit()
+
+
+func _after_suit() -> void:
+	if Game.max_heat() > 0:
+		var cards := []
+		for h in Game.max_heat() + 1:
+			cards.append({"id": "heat:%d" % h, "type": "heat", "rarity": "calor" if h > 0 else "comun",
+					"name": "Calor %d" % h, "desc": HEAT.describe(h), "target": str(h),
+					"kind": "SIN CASTIGOS" if h == 0 else "CALOR %d  ·  NÚCLEOS ×%.2f" % [h, HEAT.cores_mult(h)]})
+		card_pick.show_cards("ELIGE EL CALOR", cards)
+	else:
+		begin_run(_pending_start)
+
+
+## Muestra la siguiente elección previa; sin pendientes, empieza la cuenta regresiva.
+func _next_prestart() -> void:
+	if _prestart.is_empty():
+		_prestart_active = false
+		_countdown_and_start()
+		return
+	var step: Dictionary = _prestart.pop_front()
+	_prestart_active = true
+	state = State.PICK
+	card_pick.show_cards(step["title"], Run.draw_cards(rng, 3, step["rarity"], false))
+
+
+## Desde qué sector salen élites (Calor 4: desde el 1).
+func _elites_from_sector() -> int:
+	return HEAT.elites_from_sector(Run.heat)
+
+
+# ------------------------------------------------------------------ OBJETIVO: DEFENDER LA ZONA
+func _spawn_zone() -> void:
+	_zone = ZONE.new()
+	add_child(_zone)
+	# Entre las plataformas elevadas (están a 90°, 210° y 330°): nunca debajo de una
+	var angle := deg_to_rad(ZONE_ANGLES[rng.randi() % ZONE_ANGLES.size()] + rng.randf_range(-15.0, 15.0))
+	_zone.global_position = Vector3(cos(angle) * 6.0, 0.0, sin(angle) * 6.0)
+	hud.toast("¡DEFIENDE LA ZONA!  Quédate dentro del círculo", ZONE.COLOR)
+	_aria("zone")
+
+
+## Tipo de enemigo de refuerzo: uno de los que trae la oleada.
+func _zone_enemy_type() -> String:
+	var types := []
+	for t in ENEMY_TYPES:
+		if int(_plan.get(t, 0)) > 0:
+			types.append(t)
+	return types[rng.randi() % types.size()] if not types.is_empty() else "sentinel"
+
+
+## Zona llena: los enemigos restantes se retiran y la oleada termina; el premio son cartas raras.
+func _complete_zone() -> void:
+	for e in enemies_root.get_children():
+		e.queue_free()
+	_alive = 0
+	_queue.clear()
+	_zone.queue_free()
+	_zone = null
+	_rare_next = true
+	Sfx.play("levelup")
+	_wave_banner = "¡ZONA ASEGURADA!"   # lo muestra _wave_cleared (si no, lo tapaba "OLEADA SUPERADA")
+	_wave_cleared()

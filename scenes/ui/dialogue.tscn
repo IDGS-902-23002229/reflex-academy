@@ -1,30 +1,28 @@
 [gd_scene load_steps=8 format=3]
 
+[ext_resource type="FontVariation" path="res://ui/fonts/hud_font.tres" id="99_font"]
+
 [ext_resource type="Script" path="res://scripts/autoload/dialogue.gd" id="1_dialogue"]
 
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2_theme"]
 
 [ext_resource type="Script" path="res://scripts/ui/portrait.gd" id="3_portrait"]
 
-[sub_resource type="SystemFont" id="font_1"]
-font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
-font_weight = 800
-
 [sub_resource type="LabelSettings" id="name_ls_2"]
-font = SubResource("font_1")
-font_size = 20
+font = ExtResource("99_font")
+font_size = 22
 font_color = Color(0.45, 0.95, 1, 1)
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="LabelSettings" id="text_ls_3"]
-font_size = 19
+font_size = 21
 font_color = Color(0.95, 0.97, 1, 1)
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="LabelSettings" id="hint_ls_4"]
-font_size = 13
+font_size = 15
 font_color = Color(1, 0.85, 0.45, 0.9)
 
 [node name="Dialogue" type="CanvasLayer"]

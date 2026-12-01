@@ -17,6 +17,8 @@ signal reload_started
 signal reload_finished
 signal weapon_changed(weapon_id: String)
 signal hurt(power: int)              ## vidas que quita el golpe (99 = eliminación)
+signal damaged_from(from_position: Vector3, power: int)   ## v1.4: para el indicador de daño del HUD
+signal hit_blocked                                        ## v1.4: bloqueaste un disparo con la espada
 # v1.3 (Omega roguelite): ganchos para módulos, dash y habilidades (la lógica vive en scripts/omega/)
 signal target_hit(collider: Object, point: Vector3, killed: bool)   ## tras dañar algo con un disparo o tajo
 signal dash_requested(direction: Vector3)                           ## tecla Ctrl
@@ -34,6 +36,7 @@ const ACCENT_MAT := preload("res://materials/paint_orange.tres")
 const SHOT_SOUNDS := {"blaster": "shoot", "rifle": "shoot_rifle", "sniper": "sniper", "shotgun": "shotgun",
 		"bazooka": "rocket", "minigun": "minigun"}
 const VM_RIG := preload("res://scripts/vm_rig.gd")
+const DETAILER := preload("res://scripts/fx/detailer.gd")
 const SHOT_TRACER := preload("res://scripts/shot_tracer.gd")
 ## Rayos de energía visibles (estilo blaster): [largo, grosor, velocidad m/s]
 const BOLT_STYLE := {"blaster": [1.5, 1.0, 150.0], "rifle": [1.1, 0.8, 170.0], "sniper": [3.2, 1.7, 280.0],
@@ -176,11 +179,13 @@ func _ready() -> void:
 	spring_arm.add_excluded_object(get_rid())
 	base_fov = Game.fov
 	camera.fov = base_fov
+	camera.doppler_tracking = Camera3D.DOPPLER_TRACKING_IDLE_STEP   # v1.4: Doppler en los sonidos 3D
 	_base_walk = walk_speed
 	_base_sprint = sprint_speed
 	_base_jump = jump_velocity
 	_base_air_jump = air_jump_velocity
 	anim.animation_finished.connect(_on_animation_finished)
+	_add_detail()
 	_rig = VM_RIG.new()
 	_rig.setup(self)
 	Game.settings_changed.connect(_on_settings_changed)
@@ -205,6 +210,28 @@ func _ready() -> void:
 	refresh_loadout()
 	equip(Game.equipped_weapon if Game.owns_weapon(Game.equipped_weapon) else "blaster", true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## v1.4: más detalle en el agente y en las armas (antes de que el rig y los materiales las recorran).
+func _add_detail() -> void:
+	DETAILER.detail_agent(visual)
+	for id in Game.WEAPON_ORDER:
+		var vm_w := vm_gun.get_node_or_null("W_" + id) as Node3D
+		if vm_w:
+			DETAILER.detail_weapon(vm_w, id)
+		var tp_w := tp_weapons.get_node_or_null("W_" + id) as Node3D
+		if tp_w:
+			DETAILER.detail_weapon(tp_w, id)
+	DETAILER.bevel_tree(blaster, 0.22, 0.02)
+	# Las luces de detalle de las armas toman el color de energía (las nombra "Glow…")
+	for root_node in [vm_gun, tp_weapons]:
+		for m in (root_node as Node).find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi.has_meta("detail") and (mi.material_override == DETAILER.GLOW \
+					or mi.material_override == DETAILER.GLOW_DIM):
+				mi.name = "GlowDetail"
+	for m in view_model.find_children("*", "GeometryInstance3D", true, false):
+		(m as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Las franjas de energía de cada arma brillan según la carga y con el color elegido en la armería.
@@ -581,8 +608,10 @@ func take_hit(power: int, from_position: Vector3) -> bool:
 		var to_source := (from_position - camera.global_position).normalized()
 		if (-camera.global_transform.basis.z).dot(to_source) > 0.3:
 			_rig.deflect_kick()   # el disparo se desvía (enemy_shot.gd) y suena ahí
+			hit_blocked.emit()
 			return false
 	_hurt_cooldown = 0.9
+	damaged_from.emit(from_position, power)
 	_shake = 1.0 if power > 1 else 0.6
 	Sfx.play("hurt")
 	hurt.emit(power)

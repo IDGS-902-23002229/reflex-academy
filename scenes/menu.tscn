@@ -1,5 +1,7 @@
 [gd_scene load_steps=11 format=3]
 
+[ext_resource type="FontVariation" path="res://ui/fonts/hud_font.tres" id="99_font"]
+
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/courtyard.tscn" id="2_courtyard"]
@@ -10,13 +12,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/options_panel.tscn" id="5_optionspanel"]
 
-[sub_resource type="SystemFont" id="font_1"]
-font_names = PackedStringArray("Bahnschrift", "Orbitron", "Segoe UI", "Arial", "DejaVu Sans")
-font_weight = 800
-
 [sub_resource type="LabelSettings" id="title_ls_2"]
-font = SubResource("font_1")
-font_size = 68
+font = ExtResource("99_font")
+font_size = 70
+line_spacing = -32.0
 font_color = Color(0.65, 1, 1, 1)
 outline_size = 10
 outline_color = Color(0, 0.08, 0.12, 1)
@@ -24,21 +23,21 @@ shadow_size = 18
 shadow_color = Color(0, 0.6, 0.85, 0.45)
 
 [sub_resource type="LabelSettings" id="sub_ls_3"]
-font = SubResource("font_1")
+font = ExtResource("99_font")
 font_size = 18
 font_color = Color(1, 0.62, 0.3, 1)
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="LabelSettings" id="small_ls_4"]
-font_size = 14
+font_size = 16
 font_color = Color(0.8, 0.88, 0.95, 0.85)
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="LabelSettings" id="rec_ls_5"]
-font = SubResource("font_1")
-font_size = 16
+font = ExtResource("99_font")
+font_size = 18
 font_color = Color(0.85, 0.95, 1, 1)
 outline_size = 5
 outline_color = Color(0, 0, 0, 0.85)
@@ -100,31 +99,31 @@ theme_override_constants/separation = 10
 
 [node name="Continue" type="Button" parent="UI/Center/VBox/Buttons"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 48)
 text = "CONTINUAR"
 alignment = 0
 
 [node name="NewGame" type="Button" parent="UI/Center/VBox/Buttons"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 48)
 text = "NUEVA PARTIDA"
 alignment = 0
 
 [node name="Options" type="Button" parent="UI/Center/VBox/Buttons"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 48)
 text = "OPCIONES"
 alignment = 0
 
 [node name="Controls" type="Button" parent="UI/Center/VBox/Buttons"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 48)
 text = "CONTROLES"
 alignment = 0
 
 [node name="Quit" type="Button" parent="UI/Center/VBox/Buttons"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 50)
+custom_minimum_size = Vector2(360, 48)
 text = "SALIR"
 alignment = 0
 
@@ -143,7 +142,7 @@ offset_top = -48
 offset_right = 900
 offset_bottom = -20
 grow_vertical = 0
-text = "Oziel Alejandro Pavón Gabriel  ·  IDGS-1002  ·  Creación de Videojuegos  ·  UTL 2026"
+text = "Oziel Alejandro Pavón Gabriel  ·  Ángel Santoyo  ·  IDGS-1002  ·  UTL 2026"
 label_settings = SubResource("small_ls_4")
 
 [node name="Records" type="Label" parent="UI"]

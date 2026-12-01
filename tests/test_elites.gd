@@ -72,3 +72,34 @@ func test_explosive_elite_hurts_only_near() -> void:
 	eq(hurts[0], 1, "cerca quita una vida")
 	ok(arena._elite_seen, "se registra el primer élite")
 	arena.queue_free()
+
+
+func test_explosive_elite_throws_shrapnel() -> void:
+	var arena = SCENE.instantiate()
+	arena.countdown_step = 0.01
+	Engine.get_main_loop().root.add_child(arena)
+	await arena.begin_run("blaster")
+	var before := (Engine.get_main_loop() as SceneTree).get_nodes_in_group("projectiles").size()
+	var e = arena._spawn_enemy_with_prefix("sentinel", "explosivo")
+	e.global_position = arena.player.global_position + Vector3(0, 6, -10)
+	e.hit(e.global_position, 99999.0)
+	var shots: Array = (Engine.get_main_loop() as SceneTree).get_nodes_in_group("projectiles")
+	eq(shots.size() - before, 4, "suelta 4 esquirlas")
+	var to_player: Vector3 = (arena.player.global_position - e.global_position).normalized()
+	for s in shots:
+		ok(s.velocity.normalized().dot(to_player) > 0.7, "las esquirlas van hacia el jugador")
+	arena.queue_free()
+
+
+func test_explosive_uses_chest_height() -> void:
+	var arena = SCENE.instantiate()
+	arena.countdown_step = 0.01
+	Engine.get_main_loop().root.add_child(arena)
+	await arena.begin_run("blaster")
+	var hurts := [0]
+	arena.player.hurt.connect(func(_p): hurts[0] += 1)
+	var e = arena._spawn_enemy_with_prefix("sentinel", "explosivo")
+	e.global_position = arena.player.global_position + Vector3(0, 4.2, 0)   # 4.2 m sobre los pies, 2.6 m sobre el pecho
+	e.hit(e.global_position, 99999.0)
+	eq(hurts[0], 1, "a 2.6 m del pecho sí daña")
+	arena.queue_free()

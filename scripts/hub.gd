@@ -39,6 +39,7 @@ var _check_secret := false
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music()
+	Sfx.set_ambience("hub")
 	_place_player()
 	for door in doors.get_children():
 		door.refresh()
@@ -55,6 +56,7 @@ func _ready() -> void:
 	ring_console.activated.connect(_start_rings)
 	_update_ring_screen()
 	_setup_rings()
+	_mark_map()
 	if Game.graduated:
 		_show_graduate_sign()
 	hud.refresh_story()
@@ -79,6 +81,20 @@ func _ready() -> void:
 				Game.ROOMS[Game.return_room]["short"]], false)
 	else:
 		Dialogue.say(["Bienvenido de vuelta. Objetivo: %s." % Game.objective_text()], false)
+
+
+## v1.4: puntos importantes en el minimapa.
+func _mark_map() -> void:
+	var ui := preload("res://scripts/ui/ui_style.gd")
+	ui.poi(shop_console, "◈", ui.REWARD)
+	ui.poi(ring_console, "◎", ui.INFO)
+	ui.poi(portal, "Ω", Color(1.0, 0.35, 0.85))
+	ui.poi(find_child("ARIA", true, false), "A", ui.INFO)
+	for door in doors.get_children():
+		var rid: String = door.get("room_id") if door.get("room_id") != null else ""
+		if rid != "" and Game.ROOMS.has(rid):
+			var color: Color = ui.SUCCESS if Game.passed.has(rid) else ui.TEXT
+			ui.poi(door, str(Game.ROOM_ORDER.find(rid) + 1), color)
 
 
 func _process(delta: float) -> void:

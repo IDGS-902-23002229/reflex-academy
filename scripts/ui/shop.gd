@@ -309,7 +309,8 @@ func _fill_skins(list: VBoxContainer) -> void:
 	for id in Game.SKIN_ORDER:
 		var sk: Dictionary = Game.SKINS[id]
 		var col: Color = sk.get("color", Game.RANK_COLORS.get(Game.rank(), Color.WHITE))
-		var row := _row(list, sk["name"], sk["desc"], "", col)
+		var omega_desc: String = preload("res://scripts/omega/suits.gd").passive(id)["desc"]
+		var row := _row(list, sk["name"], "%s  En Omega: %s" % [sk["desc"], omega_desc], "", col)
 		if Game.owned_skins.has(id):
 			var on: bool = Game.equipped_skin == id
 			_button(row, "EQUIPADO" if on else "EQUIPAR", not on, func(): Game.equip_skin(id))

@@ -46,7 +46,7 @@ func _explode(at: Vector3) -> void:
 	var fx: Node3D = EXPLOSION.instantiate()
 	get_parent().add_child(fx)
 	fx.global_position = at
-	Sfx.play("explosion")
+	Sfx.play_at("explosion", global_position, 3.0, 0.06, 14.0)
 	var result := 0
 	var marker := -1
 	var done := {}

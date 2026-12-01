@@ -1,7 +1,17 @@
-[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://textures/armor_normal.png" id="1_n"]
+[ext_resource type="Texture2D" path="res://textures/armor_rough.png" id="2_r"]
 
 [resource]
 resource_name = "armor_dark"
 albedo_color = Color(0.06, 0.065, 0.08, 1)
 metallic = 0.75
 roughness = 0.35
+normal_enabled = true
+normal_scale = 0.60
+normal_texture = ExtResource("1_n")
+roughness_texture = ExtResource("2_r")
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+uv1_scale = Vector3(3.0, 3.0, 3.0)

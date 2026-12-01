@@ -34,7 +34,7 @@ func hit(_point: Vector3, damage := 1.0) -> void:
 	if not _alive:
 		return
 	_hp -= damage
-	Sfx.play("hit", -5.0)
+	Sfx.play_at("hit", global_position, -3.0)
 	if _hp <= 0.0:
 		_destroy()
 
@@ -51,7 +51,7 @@ func _destroy() -> void:
 	get_parent().add_child(popup)
 	popup.global_position = global_position + Vector3(0, 1.0, 0)
 	popup.call("setup", "+%d ◈" % credit_value, true)
-	Sfx.play("explosion_small")
+	Sfx.play_at("explosion_small", global_position, 0.0, 0.06, 10.0)
 	Game.add_rewards(credit_value, xp_value, false)
 	await get_tree().create_timer(respawn_time, false).timeout
 	if not is_inside_tree():
