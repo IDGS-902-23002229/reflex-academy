@@ -102,8 +102,8 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
   en la armería; 25 % por impacto): Cian = Hielo (ralentiza), Rojo = Fuego (quema), Magenta = Rayo
   (salta a otro enemigo), Verde = Corrosión (+30 % de daño recibido), Blanco = Pulso (empuja y cancela
   su disparo; una vez cada 3 s por enemigo y no afecta a los jefes), Oro = Codicia (+50 % de puntos por baja).
-- **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo al
-  frente: rodéalo o usa rebote/explosiones) y **Francotirador** (láser visible, quita 2 vidas).
+- **Enemigos:** centinelas (y dorados), **Enjambre** (se lanza contra ti), **Bastión** (escudo hexagonal
+  al frente que se rompe a balazos, o rodéalo: gira lento) y **Francotirador** (láser visible, quita 2 vidas).
   Desde el sector 2 algunos salen **élite** con letrero: *Blindado* (doble vida), *Veloz* o
   *Explosivo* (al morir explota y lanza 4 esquirlas: esquívalas o desvíalas con la espada). Dan el doble de puntos.
 - **ARIA** comenta tu partida: fusiones, sinergias, malditas, el primer élite, tu última vida, récords

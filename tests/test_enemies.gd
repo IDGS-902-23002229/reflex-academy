@@ -81,3 +81,31 @@ func test_bastion_can_be_flanked() -> void:
 	ok(e.health_ratio() < 1.0, "por la espalda el disparo real le hace daño")
 	e.queue_free()
 	player.queue_free()
+
+
+func test_bastion_shield_takes_damage_instead_of_body() -> void:
+	var e := _spawn(BASTION, Vector3.ZERO)
+	e.global_basis = Basis()
+	var before: float = e.shield_hp
+	e.hit(e.global_position + Vector3(0, 0, -1), 1.0)
+	eq(e.health_ratio(), 1.0, "de frente pega al escudo, no al cuerpo")
+	ok(e.shield_hp < before, "el escudo se desgasta")
+	e.queue_free()
+
+
+func test_bastion_shield_breaks() -> void:
+	var e := _spawn(BASTION, Vector3.ZERO)
+	e.global_basis = Basis()
+	e.hit(e.global_position + Vector3(0, 0, -1), 999.0)
+	ok(not e.shield_up(), "el escudo se rompe")
+	e.hit(e.global_position + Vector3(0, 0, -1), 1.0)
+	ok(e.health_ratio() < 1.0, "ya roto, de frente sí le pega al cuerpo")
+	e.queue_free()
+
+
+func test_bastion_shield_is_small_and_round() -> void:
+	var e := _spawn(BASTION, Vector3(0, 50, 0))
+	var shield: MeshInstance3D = e.get_node("Visual/Shield")
+	ok(shield.mesh is CylinderMesh, "escudo redondo")
+	ok((shield.mesh as CylinderMesh).top_radius <= 0.55, "más chico que el recuadro anterior")
+	e.queue_free()
