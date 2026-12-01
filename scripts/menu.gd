@@ -5,6 +5,7 @@ extends Node3D
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const ACCENT_MAT := preload("res://materials/paint_orange.tres")
 const GLOW_MAT := preload("res://materials/neon_cyan.tres")
+const DETAILER := preload("res://scripts/fx/detailer.gd")
 const AGENT_OFFSET := Vector3(1.7, -1.05, -3.6)   ## respecto a la cámara: a la derecha, frente a ella
 const AGENT_TURN := 205.0                          ## grados: de frente a la cámara, en tres cuartos
 const POSE_SECONDS := 4.5
@@ -128,10 +129,31 @@ func _add_cover_agent() -> void:
 	_agent.add_child(_agent_anim)   # sus pistas apuntan a "Visual/..." desde este nodo
 	$OrbitCamera.add_child(_agent)
 	_agent.position = AGENT_OFFSET
+	_add_detail(visual)
 	_dress_agent(visual)
 	_agent_anim.animation_finished.connect(_on_agent_anim_finished)
 	_next_pose()
 	_update_cover_agent(0.0)
+
+
+## Las mismas piezas de detalle que pone player.gd (cuerpo y armas en 3ª persona); sus luces se
+## llaman "Glow…" para que _dress_agent les dé el color de energía.
+func _add_detail(visual: Node3D) -> void:
+	DETAILER.detail_agent(visual)
+	var tp := visual.find_child("WeaponsTP", true, false) as Node3D
+	if tp:
+		for id in Game.WEAPON_ORDER:
+			var w := tp.get_node_or_null("W_" + id) as Node3D
+			if w:
+				DETAILER.detail_weapon(w, id)
+	var blaster := visual.find_child("Blaster", true, false) as Node3D
+	if blaster:
+		DETAILER.bevel_tree(blaster, 0.22, 0.02)
+	for m in visual.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.has_meta("detail") and (mi.material_override == DETAILER.GLOW \
+				or mi.material_override == DETAILER.GLOW_DIM):
+			mi.name = "GlowDetail"
 
 
 ## Color del traje, color de energía y el arma equipada (como en el juego).
