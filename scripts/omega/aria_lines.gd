@@ -12,4 +12,5 @@ const LINES := {
 	"death_fast": "Caíste muy pronto. Prueba otra arma inicial o muévete más entre disparos.",
 	"death_boss": "Ese jefe te leyó los movimientos. La próxima vez cúbrete detrás de las columnas.",
 	"death_record": "Caíste, pero llegaste más lejos que nunca. Eso es progreso.",
+	"zone": "¡Zona de defensa! Quédate dentro del círculo hasta llenarlo; los enemigos no dejarán de llegar.",
 }

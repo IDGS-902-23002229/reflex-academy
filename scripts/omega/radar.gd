@@ -16,6 +16,7 @@ const COLOR_LINE := Color(0.35, 0.9, 1.0, 0.55)
 const COLOR_ENEMY := Color(1.0, 0.25, 0.25)
 const COLOR_GOLDEN := Color(1.0, 0.75, 0.2)
 const COLOR_BOSS := Color(1.0, 0.25, 0.75)
+const COLOR_OBJECTIVE := Color(0.2, 0.9, 0.8)
 
 var player: Node3D = null
 var yaw_node: Node3D = null     ## nodo cuyo giro en Y es hacia donde mira el jugador (player.cam_yaw)
@@ -76,6 +77,15 @@ func blips() -> Array[Dictionary]:
 		b["size"] = size
 		b["node"] = n
 		list.append(b)
+	# Objetivos (zona a defender): anillo turquesa
+	for n in get_tree().get_nodes_in_group("objective"):
+		if n is Node3D:
+			var o := project(eye, yaw, (n as Node3D).global_position, SIZE * 0.5 - 6.0)
+			o["color"] = COLOR_OBJECTIVE
+			o["size"] = 7.0
+			o["node"] = n
+			o["ring"] = true
+			list.append(o)
 	return list
 
 
@@ -100,7 +110,7 @@ func _draw() -> void:
 		var s: float = b["size"]
 		if b.get("size", 4.0) >= 8.0:
 			col.a = 0.6 + 0.4 * sin(_time * 8.0)   # el jefe parpadea
-		if b["edge"]:
+		if b["edge"] or b.get("ring", false):
 			draw_arc(p, s, 0.0, TAU, 16, col, 2.0, true)
 		else:
 			draw_circle(p, s, col)

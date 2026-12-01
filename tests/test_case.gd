@@ -26,6 +26,8 @@ func reset_game() -> void:
 	Game.equipped_weapon = "blaster"
 	Game.owned_colors = {"cian": true}
 	Game.gun_color = "cian"
+	Game.owned_skins = {"rango": true}
+	Game.equipped_skin = "rango"
 	Game.graduated = false
 	Game.credits = 0
 	Game.xp = 0
@@ -41,6 +43,9 @@ func reset_game() -> void:
 		Game.set("omega_lab", {})
 		Game.set("omega_runs_won", 0)
 		Game.set("omega_best_wave", 0)
+	if "omega_heat" in Game:
+		Game.set("omega_heat", 0)
+		Game.set("omega_heat_won", 0)
 
 
 func _same(a, b) -> bool:

@@ -108,6 +108,17 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
   *Explosivo* (explota al morir: aléjate). Dan el doble de puntos.
 - **ARIA** comenta tu partida: fusiones, sinergias, malditas, el primer élite, tu última vida, récords
   y cómo caíste.
+- **Trajes con ventaja** (si tienes más de uno, se elige después del arma y el elemento): Neón cian =
+  1 cambio de cartas, Carmesí = +10 % de daño, Sombra = enemigos cargan 15 % más lento, Ligero = dash
+  desde el inicio, Saltador = +1 jetpack, Vanguardia = +1 vida, Leyenda = empiezas eligiendo una carta rara.
+- **Defender la zona:** la oleada 3 de cada sector pone un círculo en el piso; quédate dentro 25 s
+  mientras llegan enemigos sin parar. Al llenarlo, la siguiente elección trae solo cartas raras.
+- **Niveles de Calor** (al ganar por primera vez): antes de cada partida eliges Calor 0–5. Cada nivel
+  suma un castigo (+15 % vida enemiga, disparan más seguido, el jefe no cura, élites desde el sector 1,
+  +1 enemigo de cada tipo) y da +25 % de Núcleos Ω. Ganar con tu Calor más alto desbloquea el siguiente.
+- **Radar** estilo Halo abajo a la izquierda: enemigos, élites, jefe y la zona; arriba es hacia donde miras.
+
+- **Portada del menú:** el agente posa a la derecha (apuntar, saludar, guardia) con tu traje y tu arma.
 
 ### Modo feria
 En el menú, **MODO FERIA · OMEGA** empieza justo cuando ARIA anuncia el Portal Omega (graduado, las 7
