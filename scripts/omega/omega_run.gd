@@ -16,6 +16,7 @@ const ELITES := preload("res://scripts/omega/elites.gd")
 const ARIA := preload("res://scripts/omega/aria_lines.gd")
 const RADAR := preload("res://scripts/omega/radar.gd")
 const SUITS := preload("res://scripts/omega/suits.gd")
+const HEAT := preload("res://scripts/omega/heat.gd")
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
@@ -64,6 +65,7 @@ var _record_this_run := false
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
 var _prestart: Array = []        ## elecciones antes de la cuenta regresiva (Kit de inicio, traje Leyenda)
 var _prestart_active := false
+var _heat := 0                ## Calor de la partida actual (para los resultados)
 var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
@@ -161,6 +163,8 @@ func begin_run(start_weapon: String) -> void:
 	_clear_enemies()
 	Run.start(start_weapon)
 	Run.apply_suit(Game.equipped_skin)   # ventaja del traje (antes de contar las vidas)
+	Run.heat = clampi(Game.omega_heat, 0, Game.max_heat())
+	_heat = Run.heat
 	modules.reset()
 	abilities.reset()
 	sector = 1
@@ -218,7 +222,10 @@ func _start_wave() -> void:
 	_plan = WAVES.wave_plan(sector, wave)
 	_queue.clear()
 	for type in ENEMY_TYPES:
-		for i in int(_plan[type]):
+		var count := int(_plan[type])
+		if count > 0:
+			count += HEAT.extra_enemies(Run.heat)   # Calor 5: +1 de cada tipo
+		for i in count:
 			_queue.append(type)
 	_queue.shuffle()
 	_spawn_timer = 0.5
@@ -252,7 +259,7 @@ func _process(delta: float) -> void:
 
 
 func _spawn_enemy(type: String) -> void:
-	_spawn_enemy_with_prefix(type, ELITES.roll(rng, sector))
+	_spawn_enemy_with_prefix(type, ELITES.roll(rng, sector, _elites_from_sector()))
 
 
 ## Crea un enemigo; con "prefix" sale élite (Blindado, Veloz o Explosivo).
@@ -274,6 +281,8 @@ func _spawn_enemy_with_prefix(type: String, prefix: String) -> Node3D:
 	e.died.connect(_on_enemy_died)
 	_alive += 1
 	e.charge_time *= Run.suit_value("enemy_charge")   # traje Sombra
+	e.fire_min *= HEAT.fire_mult(Run.heat)   # Calor 2: disparan más seguido
+	e.fire_max *= HEAT.fire_mult(Run.heat)
 	if prefix != "":
 		if not _elite_seen:
 			_aria("elite")
@@ -297,6 +306,8 @@ func _spawn_boss() -> void:
 	enemies_root.add_child(e)
 	e.global_position = portal.global_position + Vector3(0, 4, 0)
 	e.charge_time *= Run.suit_value("enemy_charge")   # traje Sombra
+	e.fire_min *= HEAT.fire_mult(Run.heat)
+	e.fire_max *= HEAT.fire_mult(Run.heat)
 	e.died.connect(_on_enemy_died)
 	_boss = e
 	_alive += 1
@@ -329,7 +340,8 @@ func _wave_cleared() -> void:
 	var was_boss: bool = _plan["boss"]
 	if was_boss:
 		bosses_killed += 1
-		lives = mini(lives + 1, Game.max_lives())   # superar un sector devuelve una vida
+		if HEAT.boss_heals(Run.heat):   # desde Calor 3 el jefe ya no cura
+			lives = mini(lives + 1, Game.max_lives())   # superar un sector devuelve una vida
 	hud.set_lives(lives, Game.max_lives())
 	_clear_projectiles()
 	player.refill_ammo()
@@ -382,6 +394,11 @@ func _on_card_picked(card: Dictionary) -> void:
 		"suit":
 			Game.equip_skin(card["target"])
 			_after_suit()
+			return
+		"heat":
+			Game.omega_heat = int(card["target"])
+			Game.save_game()
+			begin_run(_pending_start)
 			return
 		_ when _prestart_active:
 			_apply_card(card)
@@ -440,6 +457,7 @@ func _victory() -> void:
 	won = true
 	exit_door.locked_reason = ""   # ya se puede salir cobrando la partida
 	Game.omega_runs_won += 1
+	Game.omega_heat_won = maxi(Game.omega_heat_won, Run.heat)   # desbloquea el siguiente Calor
 	Sfx.play("rank_up")
 	hud.big("¡SIMULACIÓN SUPERADA!", Color(1.0, 0.85, 0.3), 2.2)
 	if Game.omega_runs_won == 1:
@@ -504,7 +522,8 @@ func _finish() -> void:
 	hud.big("SIMULACIÓN TERMINADA", Color(1.0, 0.45, 0.85), 1.4)
 	hud.show_room_panel(false)
 	hud.set_lives(0, 0)
-	var where := "Sector %d  ·  %s" % [sector, "jefe" if _plan.get("boss", false) else "oleada %d" % wave]
+	var where := "Sector %d  ·  %s%s" % [sector, "jefe" if _plan.get("boss", false) else "oleada %d" % wave,
+			"  ·  Calor %d" % _heat if _heat > 0 else ""]
 	var body := "%s\nEnemigos destruidos: %d\nPuntos: %d%s%s\nNúcleos Ω: +%d   ·   +%d ◈   ·   +%d XP" % [
 		where, kills, score, "\n¡VENCISTE A CENTINELA PRIME!" if won else "", "\n¡NUEVA MEJOR OLEADA!" if record else "",
 		int(r["cores"]), int(r["credits"]), int(r["xp"])]
@@ -542,6 +561,8 @@ func _update_hud() -> void:
 	if abilities.status_text() != "":
 		goal += "  ·  " + abilities.status_text()
 	goal += "  ·  ELEMENTO %s" % String(ELEMENTS.element_for(Game.gun_color)["name"]).to_upper()
+	if Run.heat > 0:
+		goal += "  ·  CALOR %d" % Run.heat
 	if _boss != null and is_instance_valid(_boss):
 		var hp: float = _boss.health_ratio()
 		goal = "%s  %s %d%%   ·   %s" % [_plan.get("boss_name", "JEFE"),
@@ -611,6 +632,7 @@ func _pay_rewards() -> Dictionary:
 	var r: Dictionary = WAVES.rewards(waves_cleared, bosses_killed, won, score)
 	if Run.has_curse("pacto"):
 		r["cores"] = int(r["cores"]) * 2   # maldita "Pacto Omega"
+	r["cores"] = int(round(int(r["cores"]) * HEAT.cores_mult(Run.heat)))   # premio del Calor
 	if _paid:
 		return r
 	_paid = true
@@ -655,6 +677,7 @@ func _show_element_pick() -> void:
 ## Vida extra de los enemigos por cartas malditas.
 func _enemy_hp_mult() -> float:
 	var mult := 1.0
+	mult *= HEAT.enemy_hp_mult(Run.heat)
 	if Run.has_curse("adrenalina"):
 		mult *= 1.2
 	if Run.has_curse("pacto"):
@@ -711,7 +734,14 @@ func _after_element() -> void:
 
 
 func _after_suit() -> void:
-	begin_run(_pending_start)
+	if Game.max_heat() > 0:
+		var cards := []
+		for h in Game.max_heat() + 1:
+			cards.append({"id": "heat:%d" % h, "type": "heat", "rarity": "maldita" if h > 0 else "comun",
+					"name": "Calor %d" % h, "desc": HEAT.describe(h), "target": str(h)})
+		card_pick.show_cards("ELIGE EL CALOR", cards)
+	else:
+		begin_run(_pending_start)
 
 
 ## Muestra la siguiente elección previa; sin pendientes, empieza la cuenta regresiva.
@@ -724,3 +754,8 @@ func _next_prestart() -> void:
 	_prestart_active = true
 	state = State.PICK
 	card_pick.show_cards(step["title"], Run.draw_cards(rng, 3, step["rarity"], false))
+
+
+## Desde qué sector salen élites (Calor 4: desde el 1).
+func _elites_from_sector() -> int:
+	return HEAT.elites_from_sector(Run.heat)

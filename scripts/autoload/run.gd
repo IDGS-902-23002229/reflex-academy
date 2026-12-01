@@ -23,6 +23,7 @@ var rerolls_left := 0           ## cambios de cartas que quedan
 var curses := {}                ## cartas malditas elegidas (id -> true)
 var synergies := {}             ## sinergias de módulos elegidas (id -> true)
 var suit := ""                 ## traje con el que empezó la partida (su ventaja, ver suits.gd)
+var heat := 0                  ## nivel de Calor de esta partida (ver heat.gd)
 
 
 func start(start_weapon: String) -> void:
@@ -53,6 +54,7 @@ func _clear() -> void:
 	curses = {}
 	synergies = {}
 	suit = ""
+	heat = 0
 
 
 func _notify() -> void:

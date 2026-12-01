@@ -159,6 +159,8 @@ var omega_cores := 0          # Núcleos Ω: moneda permanente del Laboratorio O
 var omega_lab := {}           # id de mejora del laboratorio -> nivel
 var omega_runs_won := 0       # partidas ganadas (venciste a Centinela Prime)
 var omega_best_wave := 0      # mejor oleada alcanzada (contando las de jefe)
+var omega_heat := 0           # Calor elegido para la próxima partida (0 a 5)
+var omega_heat_won := 0       # Calor más alto con el que ganaste
 
 # --- Economía e inventario (se guarda)
 var credits := 0
@@ -409,6 +411,13 @@ func specials_unlocked() -> bool:
 ## v1.3: la Simulación Omega (roguelite) se abre al graduarte (aprobar las tres salas).
 func secret_unlocked() -> bool:
 	return graduated
+
+
+## Calor más alto que puedes elegir: 0 si nunca ganaste; si no, el más alto ganado + 1 (tope 5).
+func max_heat() -> int:
+	if omega_runs_won <= 0:
+		return 0
+	return mini(omega_heat_won + 1, 5)
 
 
 ## Nivel de una mejora del Laboratorio Omega (0 = no comprada).
@@ -772,6 +781,8 @@ func reset_to_defaults() -> void:
 	omega_lab = {}
 	omega_runs_won = 0
 	omega_best_wave = 0
+	omega_heat = 0
+	omega_heat_won = 0
 	credits = 0
 	xp = 0
 	owned_weapons = {"blaster": 1}
@@ -907,6 +918,8 @@ func save_game() -> void:
 	cfg.set_value("omega", "lab", omega_lab)
 	cfg.set_value("omega", "runs_won", omega_runs_won)
 	cfg.set_value("omega", "best_wave", omega_best_wave)
+	cfg.set_value("omega", "heat", omega_heat)
+	cfg.set_value("omega", "heat_won", omega_heat_won)
 	cfg.set_value("economia", "credits", credits)
 	cfg.set_value("economia", "xp", xp)
 	cfg.set_value("economia", "dev_mode", dev_mode)
@@ -948,6 +961,8 @@ func load_game() -> void:
 	omega_lab = cfg.get_value("omega", "lab", {})
 	omega_runs_won = int(cfg.get_value("omega", "runs_won", 0))
 	omega_best_wave = int(cfg.get_value("omega", "best_wave", 0))
+	omega_heat = int(cfg.get_value("omega", "heat", 0))
+	omega_heat_won = int(cfg.get_value("omega", "heat_won", 0))
 	if cfg.has_section("economia"):
 		credits = cfg.get_value("economia", "credits", 0)
 		xp = cfg.get_value("economia", "xp", 0)
@@ -1018,6 +1033,8 @@ func apply_exhibition_preset() -> void:
 	xp = xp_for_level(10)
 	omega_cores = 60
 	omega_lab = {}
+	omega_heat = 0
+	omega_heat_won = 0
 	dev_mode = false
 	return_room = ""
 	pending_event = ""
