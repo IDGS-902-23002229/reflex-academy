@@ -100,7 +100,7 @@ Marcar con [x] al terminar. Ideas, no compromisos:
 - [x] Nuevo tipo de enemigo o jefe (Enjambre, Bastión, Francotirador, Prime Alfa y Beta)
 - [ ] Tabla de récords / estadísticas por sala
 - [ ] Más misiones de historia con ARIA
-- [ ] Pulir menú, créditos con los nombres de los dos autores
+- [x] Pulir menú, créditos con los nombres de los dos autores (portada con el agente, créditos de los dos)
 
 ## Bitácora de cambios
 - **v1.2** (Oziel): sonidos blaster/sable, animaciones 1ª persona, inspección, práctica libre,

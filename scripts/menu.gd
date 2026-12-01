@@ -81,6 +81,9 @@ func _ready() -> void:
 	btn_fair.pressed.connect(Game.start_exhibition)
 	btn_fair.mouse_entered.connect(Sfx.play.bind("ui_hover", -8.0, 0.0))
 	btn_fair.pressed.connect(Sfx.play.bind("ui_select", -4.0, 0.0))
+	# Con 7 botones la línea de progreso (Info) quedaba encima de los créditos: columna más compacta
+	btn_new.get_parent().add_theme_constant_override("separation", 4)
+	$UI/Center/VBox.add_theme_constant_override("separation", 8)
 	btn_options.pressed.connect(options.open)
 	btn_new.pressed.connect(_on_new)
 	btn_continue.pressed.connect(Game.continue_game)
