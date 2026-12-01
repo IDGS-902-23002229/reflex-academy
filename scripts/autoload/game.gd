@@ -596,6 +596,7 @@ func weapon_damage(id: String) -> float:
 			damage *= 1.4
 		if Run.has_curse("cristal"):
 			damage *= 1.6
+		damage *= Run.suit_value("damage")   # traje Carmesí
 	return damage
 
 
@@ -1005,7 +1006,9 @@ func apply_exhibition_preset() -> void:
 		owned_weapons[id] = 1
 	equipped_weapon = "blaster"
 	upgrades = {}
-	owned_skins = {"rango": true}
+	owned_skins = {}
+	for id in SKIN_ORDER:
+		owned_skins[id] = true
 	equipped_skin = "rango"
 	owned_colors = {}
 	for id in COLOR_ORDER:

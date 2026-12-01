@@ -17,7 +17,7 @@ const FUSION_COLOR := Color(1.0, 0.75, 0.2)
 const SYNERGY_COLOR := Color(0.2, 0.9, 0.8)
 const TYPE_NAMES := {"weapon_new": "ARMA NUEVA", "weapon_level": "MEJORA DE ARMA", "module": "MÓDULO",
 	"perk": "AGENTE", "ability": "HABILIDAD", "fusion": "FUSIÓN", "start": "ARMA INICIAL",
-	"replace": "REEMPLAZAR", "element": "ELEMENTO", "cursed": "PACTO", "synergy": "SINERGIA"}
+	"replace": "REEMPLAZAR", "element": "ELEMENTO", "cursed": "PACTO", "synergy": "SINERGIA", "suit": "TRAJE"}
 
 var current: Array = []          ## cartas que se están mostrando
 var _title: Label

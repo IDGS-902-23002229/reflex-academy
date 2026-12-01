@@ -15,6 +15,7 @@ const ELEMENTS := preload("res://scripts/omega/elements.gd")
 const ELITES := preload("res://scripts/omega/elites.gd")
 const ARIA := preload("res://scripts/omega/aria_lines.gd")
 const RADAR := preload("res://scripts/omega/radar.gd")
+const SUITS := preload("res://scripts/omega/suits.gd")
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const LAB_UI := preload("res://scripts/omega/lab_ui.gd")
 const CONSOLE := preload("res://scenes/props/console.tscn")
@@ -61,7 +62,8 @@ var _said := {}               ## eventos que ARIA ya comentó en esta partida
 var _best_at_start := 0       ## mejor oleada guardada al empezar (para el récord)
 var _record_this_run := false
 var _pending_card := {}       ## arma nueva que espera saber cuál reemplaza
-var _kit_pending := false     ## falta elegir la carta del Kit de inicio
+var _prestart: Array = []        ## elecciones antes de la cuenta regresiva (Kit de inicio, traje Leyenda)
+var _prestart_active := false
 var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
@@ -158,6 +160,7 @@ func begin_run(start_weapon: String) -> void:
 	hud.hide_results()
 	_clear_enemies()
 	Run.start(start_weapon)
+	Run.apply_suit(Game.equipped_skin)   # ventaja del traje (antes de contar las vidas)
 	modules.reset()
 	abilities.reset()
 	sector = 1
@@ -181,11 +184,14 @@ func begin_run(start_weapon: String) -> void:
 	hud.marker_target = null
 	hud.show_room_panel(true)
 	hud.set_lives(lives, Game.max_lives())
+	# Elecciones antes de empezar: Kit de inicio (laboratorio) y carta rara del traje Leyenda
+	_prestart = []
 	if Game.lab_level("carta_inicial") > 0:
-		# Laboratorio: "Kit de inicio" (una carta común antes de la primera oleada)
-		state = State.PICK
-		_kit_pending = true
-		card_pick.show_cards("KIT DE INICIO — ELIGE UNA", Run.draw_cards(rng, 3, "comun", false))
+		_prestart.append({"title": "KIT DE INICIO — ELIGE UNA", "rarity": "comun"})
+	if SUITS.passive(Game.equipped_skin).get("rare_pick", false):
+		_prestart.append({"title": "TRAJE LEYENDA — ELIGE UNA CARTA RARA", "rarity": "rara"})
+	if not _prestart.is_empty():
+		_next_prestart()
 		return
 	await _countdown_and_start()
 
@@ -267,6 +273,7 @@ func _spawn_enemy_with_prefix(type: String, prefix: String) -> Node3D:
 	e.global_position = portal.global_position
 	e.died.connect(_on_enemy_died)
 	_alive += 1
+	e.charge_time *= Run.suit_value("enemy_charge")   # traje Sombra
 	if prefix != "":
 		if not _elite_seen:
 			_aria("elite")
@@ -289,6 +296,7 @@ func _spawn_boss() -> void:
 	e.set("shot_speed", 16.0 + _global_wave() * 0.4)
 	enemies_root.add_child(e)
 	e.global_position = portal.global_position + Vector3(0, 4, 0)
+	e.charge_time *= Run.suit_value("enemy_charge")   # traje Sombra
 	e.died.connect(_on_enemy_died)
 	_boss = e
 	_alive += 1
@@ -361,20 +369,23 @@ func _on_reroll() -> void:
 func _on_card_picked(card: Dictionary) -> void:
 	match card.get("type", ""):
 		"start":
+			_pending_start = card["target"]
 			if Game.owned_colors.size() > 1:
-				_pending_start = card["target"]
 				_show_element_pick()
 			else:
-				begin_run(card["target"])
+				_after_element()
 			return
 		"element":
 			Game.equip_color(card["target"])
-			begin_run(_pending_start)
+			_after_element()
 			return
-		_ when _kit_pending:
-			_kit_pending = false
+		"suit":
+			Game.equip_skin(card["target"])
+			_after_suit()
+			return
+		_ when _prestart_active:
 			_apply_card(card)
-			_countdown_and_start()
+			_next_prestart()
 			return
 		"replace":
 			var pending := _pending_card.duplicate()
@@ -683,3 +694,33 @@ func _death_line() -> String:
 		return ARIA.LINES["death_fast"]
 	var where := "sector %d, oleada %d" % [sector, wave]
 	return "Simulación terminada en el %s. Tus Núcleos Ω se quedan; la próxima vez llegarás más lejos." % where
+
+
+# ------------------------------------------------------------------ INICIO: TRAJE Y ELECCIONES PREVIAS
+## Después del arma y del elemento: elige traje (si tienes más de uno).
+func _after_element() -> void:
+	if Game.owned_skins.size() > 1:
+		var cards := []
+		for id in Game.SKIN_ORDER:
+			if Game.owned_skins.has(id):
+				cards.append({"id": "suit:" + id, "type": "suit", "rarity": "comun",
+						"name": Game.SKINS[id]["name"], "desc": SUITS.passive(id)["desc"], "target": id})
+		card_pick.show_cards("ELIGE TU TRAJE", cards)
+	else:
+		_after_suit()
+
+
+func _after_suit() -> void:
+	begin_run(_pending_start)
+
+
+## Muestra la siguiente elección previa; sin pendientes, empieza la cuenta regresiva.
+func _next_prestart() -> void:
+	if _prestart.is_empty():
+		_prestart_active = false
+		_countdown_and_start()
+		return
+	var step: Dictionary = _prestart.pop_front()
+	_prestart_active = true
+	state = State.PICK
+	card_pick.show_cards(step["title"], Run.draw_cards(rng, 3, step["rarity"], false))

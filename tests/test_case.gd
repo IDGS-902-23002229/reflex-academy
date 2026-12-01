@@ -26,6 +26,8 @@ func reset_game() -> void:
 	Game.equipped_weapon = "blaster"
 	Game.owned_colors = {"cian": true}
 	Game.gun_color = "cian"
+	Game.owned_skins = {"rango": true}
+	Game.equipped_skin = "rango"
 	Game.graduated = false
 	Game.credits = 0
 	Game.xp = 0
