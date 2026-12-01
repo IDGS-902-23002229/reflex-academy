@@ -1,8 +1,24 @@
-# Reflex Academy — v1.3
+# Reflex Academy — v1.4
 
 Shooter de entrenamiento de puntería en **primera persona** (3ª persona opcional) con progresión
 tipo **tycoon**, hecho en **Godot 4.7.2** para *Creación de Videojuegos* (UTL).
 Autores: Oziel Alejandro Pavón Gabriel y Ángel Santoyo · IDGS-1002.
+
+## Novedades de la v1.4: HUD, sonido 3D y modelos
+- **HUD estandarizado:** una sola tipografía (Rajdhani/Orbitron, licencia OFL) y colores con significado
+  (cian información, dorado recompensas, rojo peligro, verde logros), todos con contorno.
+- **Visor de casco** muy tenue en 1ª persona; se pone rojo con estática al recibir daño.
+- **Indicadores alrededor de la mira:** de dónde te dispararon, disparos que vienen hacia ti, enemigos
+  cargando un ataque ("!") y enemigos cercanos que no estás viendo.
+- **Minimapa** arriba a la derecha en todas las escenas: paredes tenues, armería, puertas, portal,
+  laboratorio y enemigos.
+- **Barra de escudo** abajo a la izquierda y **selector de armas** abajo a la derecha: imagen del arma
+  actual con flechas; al cambiar se desliza y por un momento se ven las armas de al lado.
+- **Sonido 3D espacial** (pensado para audífonos): enemigos, disparos y explosiones suenan desde donde
+  están, los disparos pasan zumbando (Doppler), ambiente de estación espacial por escena con reverb,
+  y un limitador para que nunca sature.
+- **Modelos con más detalle:** placas, ventilas, tornillos y bordes redondeados en el agente, las 7 armas
+  y los enemigos, con textura de paneles en la armadura (mismas colisiones y animaciones).
 
 ## Novedades de la v1.3: Simulación Omega roguelite
 - La **Simulación Omega** ahora es un **roguelite de disparos por oleadas**: empiezas desde cero con un

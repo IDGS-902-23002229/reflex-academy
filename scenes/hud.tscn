@@ -495,7 +495,7 @@ offset_top = -44
 offset_right = 600
 offset_bottom = -20
 grow_vertical = 0
-text = "ESC  pausa   ·   1-7 / rueda  armas   ·   F  inspeccionar   ·   V  cámara   ·   E  interactuar"
+text = "ESC  pausa   ·   F  inspeccionar   ·   V  cámara   ·   E  interactuar"
 label_settings = SubResource("body_ls_5")
 
 [node name="RoomPanel" type="Control" parent="."]

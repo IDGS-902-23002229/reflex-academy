@@ -43,7 +43,9 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
   rangos, inventario (armas, mejoras, trajes, colores), dificultad, códigos y **guardado** en
   `user://reflex_academy.cfg`. Señales: `progress_changed`, `economy_changed`, `rewarded`,
   `leveled_up`, `inventory_changed`, `settings_changed`, `prompt_changed`.
-- `Sfx` → `scripts/autoload/sfx.gd`: reproducción de efectos.
+- `Sfx` → `scripts/autoload/sfx.gd`: efectos, música y ambientes. Sonido con posición (3D):
+  `Sfx.play_at("sonido", posicion)`; sonido en bucle pegado a un nodo: `Sfx.attach_loop(nodo, "sonido")`;
+  ambiente de cada escena: `Sfx.set_ambience("hub" | "room" | "omega" | "menu")`.
 - `Run` → `scripts/autoload/run.gd`: estado de una partida de la Simulación Omega (armas, cartas,
   módulos, habilidad). **No se guarda.** Mientras `Run.active`, las funciones de estadísticas de `Game`
   (`weapon_level`, `weapon_info`, `upgrade_level`, `max_lives`, `speed_multiplier`, `shot_mods`) responden
@@ -57,13 +59,16 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
 | `scripts/vm_rig.gd` (~860) | Brazos/manos 1ª persona: recargas, inspección (F), sable |
 | `scripts/room.gd` (~500) | Lógica de las salas: tiempo, combos, vidas, torretas, estrellas, recompensas |
 | `scripts/hub.gd` (~410) | Patio: tutorial, armería, circuito, portal, historia |
-| `scripts/hud.gd` (~350) | HUD |
+| `scripts/hud.gd` (~450) | HUD: visor de casco (1ª persona), indicadores, minimapa, escudo y selector de armas |
+| `scripts/ui/ui_style.gd` | Fuente, tamaños y colores del HUD; `UI.poi(nodo, icono, color)` marca algo en el minimapa |
+| `scripts/ui/threat_ring.gd`, `vitals.gd`, `weapon_card.gd` | Indicadores de daño/disparos, barra de escudo y selector de armas con imagen |
+| `scripts/fx/detailer.gd` | Piezas de detalle y bordes redondeados del agente, armas y enemigos (por código) |
 | `scripts/ui/shop.gd` (~360) | Interfaz de la armería |
 | `scripts/omega/omega_run.gd` | Simulación Omega roguelite: sectores, oleadas, jefes, cartas, victoria, laboratorio |
 | `scripts/omega/waves.gd`, `cards.gd`, `lab.gd` | Datos: oleadas y recompensas, cartas y fusiones, laboratorio |
 | `scripts/omega/modules.gd`, `abilities.gd` | Módulos de disparo (escuchan `player.target_hit`), dash y habilidad (C) |
 | `scripts/omega/elements.gd`, `elites.gd`, `aria_lines.gd` | Elementos por color del arma, enemigos élite y líneas reactivas de ARIA |
-| `scripts/omega/suits.gd`, `heat.gd`, `zone.gd`, `radar.gd` | Ventaja de cada traje, niveles de Calor, objetivo "Defender la zona" y radar de Omega |
+| `scripts/omega/suits.gd`, `heat.gd`, `zone.gd`, `radar.gd` | Ventaja de cada traje, niveles de Calor, objetivo "Defender la zona" y radar/minimapa (en todas las escenas) |
 | `scripts/shot_tracer.gd` | Disparo con perforación y rebote (lo usa `player.gd`) |
 | `scripts/enemies/turret.gd`, `sentinel.gd`, `swarm.gd`, `bastion.gd`, `sniper_enemy.gd` | Enemigos (los de Omega heredan de `sentinel.gd`) |
 | `scripts/secret_arena.gd` | Omega de la v1.2 (ya no se usa; se conserva como referencia) |

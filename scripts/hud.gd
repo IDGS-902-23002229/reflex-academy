@@ -8,6 +8,7 @@ signal certificate_closed
 const UI := preload("res://scripts/ui/ui_style.gd")
 const THREAT_RING := preload("res://scripts/ui/threat_ring.gd")
 const VITALS := preload("res://scripts/ui/vitals.gd")
+const WEAPON_CARD := preload("res://scripts/ui/weapon_card.gd")
 const MINIMAP := preload("res://scripts/omega/radar.gd")
 const VISOR_SHADER := preload("res://shaders/helmet_visor.gdshader")
 
@@ -65,6 +66,7 @@ var visor: ColorRect
 var _visor_mat: ShaderMaterial
 var threat: Control
 var vitals: Control
+var weapon_card: Control   ## selector de armas con imagen y flechas (abajo a la derecha)
 var _hurt := 0.0
 var _shield := 0.0
 var _lives := Vector2i.ZERO
@@ -112,6 +114,18 @@ func _build_v14() -> void:
 	vitals = VITALS.new()
 	vitals.name = "Vitals"
 	add_child(vitals)
+	# Selector de armas: imagen del arma actual con flechas; reemplaza los números 1-7
+	weapon_card = WEAPON_CARD.new()
+	weapon_card.name = "WeaponCard"
+	weapon_card.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	weapon_card.offset_left = -328
+	weapon_card.offset_right = -28
+	weapon_card.offset_top = -264
+	weapon_card.offset_bottom = -150
+	weapon_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	weapon_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(weapon_card)
+	slots_label.visible = false
 	# Paneles de fondo para que el objetivo y los avisos se lean sobre cualquier fondo
 	objective_label.add_theme_stylebox_override("normal", UI.panel(6, 0.9))
 	objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -363,13 +377,11 @@ func _process(delta: float) -> void:
 
 	var info: Dictionary = player.weapon_info()
 	weapon_label.text = "%s  ·  NV %d" % [String(info["name"]).to_upper(), Game.weapon_level(player.weapon)]
-	var slot_text := PackedStringArray()
-	for i in Game.WEAPON_ORDER.size():
-		var id: String = Game.WEAPON_ORDER[i]
+	var owned: Array = []
+	for id in Game.WEAPON_ORDER:
 		if Game.owns_weapon(id):
-			slot_text.append("[%d]" % (i + 1) if id == player.weapon else str(i + 1))
-	slots_label.text = "   ".join(slot_text)
-	slots_label.visible = slot_text.size() > 1
+			owned.append(id)
+	weapon_card.set_weapon(player.weapon, owned, Game.energy_color())
 
 	var melee: bool = info.get("melee", false)
 	var ammo: int = player.ammo
