@@ -8,6 +8,7 @@ signal died(sentinel: Node3D)
 const SHOT := preload("res://scenes/fx/enemy_shot.tscn")
 const EXPLOSION := preload("res://scenes/fx/explosion.tscn")
 const GOLD_MAT := preload("res://materials/gold.tres")
+const DETAILER := preload("res://scripts/fx/detailer.gd")
 
 @export var max_hp: float = 4.0
 @export var speed: float = 5.0
@@ -72,6 +73,12 @@ func _ready() -> void:
 	_pick_orbit()
 	visual.scale = Vector3.ONE * 0.1
 	create_tween().tween_property(visual, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK)
+	# v1.4: más detalle visual (placas, ventilas, antena); no cambia la colisión
+	# v1.4: motor que zumba en 3D (con audífonos se oye dónde está cada enemigo)
+	var hum := Sfx.attach_loop(self, "enemy_hum", -13.0 if not boss else -6.0, 3.0 if not boss else 8.0)
+	if hum:
+		hum.pitch_scale = (1.6 if scale.x < 0.8 else 1.0) * randf_range(0.9, 1.1) * (0.6 if boss else 1.0)
+	DETAILER.detail_sentinel(visual, get_script().resource_path.get_file(), GOLD_MAT if (golden or boss) else null)
 
 
 func _pick_orbit() -> void:
@@ -115,7 +122,7 @@ func health_ratio() -> float:
 func hit(_point: Vector3, damage := 1.0) -> void:
 	if not _alive:
 		return
-	Sfx.play("hit", -6.0)
+	Sfx.play_at("hit", global_position, -4.0)
 	visual.scale = Vector3.ONE * (0.8 if not boss else 0.93)
 	_take_damage(damage * _expose_mult)
 
@@ -136,7 +143,7 @@ func _die() -> void:
 	fx.set("size", 2.4 if boss else (0.6 if not golden else 1.0))
 	get_tree().current_scene.add_child(fx)
 	fx.global_position = global_position
-	Sfx.play("explosion" if boss else "explosion_small")
+	Sfx.play_at("explosion" if boss else "explosion_small", global_position, 2.0, 0.08, 18.0 if boss else 10.0)
 	died.emit(self)
 	queue_free()
 
@@ -190,7 +197,7 @@ func _fire(aim: Vector3, spread := Vector3.ZERO) -> void:
 	var shot: Node3D = SHOT.instantiate()
 	get_tree().current_scene.add_child(shot)
 	shot.setup(muzzle.global_position, aim + spread, shot_speed, shot_power(), self)
-	Sfx.play("enemy_shot", -4.0 if not boss else 0.0)
+	Sfx.play_at("enemy_shot", muzzle.global_position, 0.0 if not boss else 4.0, 0.06, 9.0)
 
 
 ## El jefe dispara tres rayos seguidos, el 2º y 3º un poco desviados (hay que moverse de lado).

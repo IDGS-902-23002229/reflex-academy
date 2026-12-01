@@ -42,6 +42,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sfx.play_music()
+	Sfx.set_ambience("menu")
 	controls_panel.visible = false
 	btn_continue.disabled = not Game.has_save()
 	if Game.has_save():

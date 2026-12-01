@@ -1,0 +1,3 @@
+Fuentes del HUD (v1.4) — todas son libres para usar, modificar y distribuir:
+- Rajdhani (Indian Type Foundry) y Orbitron (Matt McInerney): SIL Open Font License 1.1 (ver OFL-Rajdhani-Orbitron.txt).
+- DejaVu Sans Bold: licencia libre de Bitstream Vera / DejaVu (símbolos ◈ ★ ♥ ∞ Ω que no traen las otras).

@@ -79,7 +79,7 @@ func _break() -> void:
 		Game.add_rewards(credit_value, xp_value, false)
 	else:
 		popup.call("setup", "+%d" % points, golden)
-	Sfx.play("golden" if golden else "break", -2.0)
+	Sfx.play_at("golden" if golden else "break", global_position, 1.0, 0.06, 10.0)
 	if free_practice:
 		Game.free_practice_hits += 1
 	destroyed.emit(self, points)

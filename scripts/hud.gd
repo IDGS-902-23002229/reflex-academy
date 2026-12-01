@@ -5,6 +5,12 @@ extends CanvasLayer
 
 signal certificate_closed
 
+const UI := preload("res://scripts/ui/ui_style.gd")
+const THREAT_RING := preload("res://scripts/ui/threat_ring.gd")
+const VITALS := preload("res://scripts/ui/vitals.gd")
+const MINIMAP := preload("res://scripts/omega/radar.gd")
+const VISOR_SHADER := preload("res://shaders/helmet_visor.gdshader")
+
 @onready var rank_label: Label = $TopLeft/Rank
 @onready var objective_label: Label = $Objective
 @onready var stats: Label = $Stats
@@ -54,6 +60,15 @@ var _gain_credits := 0
 var _gain_xp := 0
 var _flash_tween: Tween
 var _shown_credits := 0.0
+# v1.4: visor del casco, indicadores de daño/amenazas, barra de vidas y minimapa
+var visor: ColorRect
+var _visor_mat: ShaderMaterial
+var threat: Control
+var vitals: Control
+var _hurt := 0.0
+var _shield := 0.0
+var _lives := Vector2i.ZERO
+var _connected_player = null
 
 
 func _ready() -> void:
@@ -75,7 +90,69 @@ func _ready() -> void:
 	lives_label.visible = false
 	scope.visible = false
 	_shown_credits = Game.credits
+	_build_v14()
 	refresh_story()
+
+
+## v1.4: piezas nuevas del HUD (se crean por código para no tocar la escena).
+func _build_v14() -> void:
+	visor = ColorRect.new()
+	visor.name = "HelmetVisor"
+	visor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visor.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_visor_mat = ShaderMaterial.new()
+	_visor_mat.shader = VISOR_SHADER
+	visor.material = _visor_mat
+	add_child(visor)
+	move_child(visor, 0)
+	threat = THREAT_RING.new()
+	threat.name = "ThreatRing"
+	add_child(threat)
+	move_child(threat, crosshair_node().get_index() + 1)
+	vitals = VITALS.new()
+	vitals.name = "Vitals"
+	add_child(vitals)
+	# Paneles de fondo para que el objetivo y los avisos se lean sobre cualquier fondo
+	objective_label.add_theme_stylebox_override("normal", UI.panel(6, 0.9))
+	objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	objective_label.offset_left = -330
+	objective_label.offset_right = 330
+	objective_label.offset_top = 16
+	objective_label.offset_bottom = 46
+	objective_label.clip_text = true
+	objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	prompt.add_theme_stylebox_override("normal", UI.panel(6, 1.0))
+	toast_label.add_theme_stylebox_override("normal", UI.panel(6, 0.0, false))
+	marker_label.label_settings = UI.label(UI.XS, UI.TEXT)
+	_ensure_minimap.call_deferred()
+
+
+## Minimapa arriba a la derecha (en Omega ya lo crea la escena: se usa ese).
+func _ensure_minimap() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree() or not get_tree().get_nodes_in_group("minimap").is_empty():
+		return
+	var mm = MINIMAP.new()
+	mm.name = "Minimap"
+	mm.range_m = 38.0
+	mm.show_sweep = false
+	add_child(mm)
+
+
+func _connect_player() -> void:
+	if _connected_player == player:
+		return
+	_connected_player = player
+	threat.player = player
+	if player.has_signal("damaged_from"):
+		player.damaged_from.connect(func(from: Vector3, power: int):
+			threat.add_hit(from, power >= 99)
+			_hurt = 1.0)
+		player.hit_blocked.connect(func(): _shield = 1.0)
+	for mm in get_tree().get_nodes_in_group("minimap"):
+		if mm.player == null:
+			mm.player = player
+			mm.yaw_node = player.cam_yaw
 
 
 func refresh_story() -> void:
@@ -134,7 +211,10 @@ static func _fmt(value: int) -> String:
 
 # ------------------------------------------------------------------ VIDAS Y DAÑO
 func set_lives(value: int, max_value: int) -> void:
-	lives_label.visible = max_value > 0
+	_lives = Vector2i(value, max_value)
+	if vitals:
+		vitals.set_lives(value, max_value)
+	lives_label.visible = false   # v1.4: la barra de vidas (abajo a la izquierda) reemplaza los corazones
 	if max_value <= 0:
 		return
 	lives_label.text = "♥ ".repeat(value).strip_edges() + ("  " if value > 0 and value < max_value else "") \
@@ -266,6 +346,8 @@ func _process(delta: float) -> void:
 		player = get_tree().get_first_node_in_group("player")
 		if player == null:
 			return
+	_connect_player()
+	_update_visor(delta)
 	# Créditos: el número sube o baja poco a poco
 	_shown_credits = lerpf(_shown_credits, float(Game.credits), 1.0 - exp(-10.0 * delta))
 	if absf(_shown_credits - Game.credits) < 1.0:
@@ -274,7 +356,7 @@ func _process(delta: float) -> void:
 
 	var cam := "1ª PERSONA" if player.first_person else "3ª PERSONA"
 	var jet := "%d / %d" % [player.air_jumps_left, player.max_air_jumps]
-	var text := "CÁMARA  %s   [V]\nJETPACK  %s" % [cam, jet]
+	var text := "CÁMARA %s  [V]   ·   JETPACK %s" % [cam, jet]
 	if Game.god_mode:
 		text += "\nMODO INMORTAL"
 	stats.text = text
@@ -319,6 +401,22 @@ func _process(delta: float) -> void:
 	_update_marker()
 
 
+## Visor del casco: solo en 1ª persona y sin la mira telescópica.
+func _update_visor(delta: float) -> void:
+	_hurt = move_toward(_hurt, 0.0, delta * 1.6)
+	_shield = move_toward(_shield, 0.0, delta * 3.0)
+	var fp: bool = player.first_person and player._hidden_mode == 1 and not player.scoped
+	visor.visible = fp
+	if fp:
+		var vs := get_viewport().get_visible_rect().size
+		_visor_mat.set_shader_parameter("aspect", vs.x / maxf(vs.y, 1.0))
+		_visor_mat.set_shader_parameter("hurt", _hurt)
+		_visor_mat.set_shader_parameter("shield", _shield)
+		_visor_mat.set_shader_parameter("low_life", 1.0 if (_lives.y > 1 and _lives.x == 1) else 0.0)
+		_visor_mat.set_shader_parameter("tint", Vector3(Game.energy_color().r, Game.energy_color().g,
+				Game.energy_color().b))
+
+
 func crosshair_node() -> Control:
 	return $Crosshair
 
@@ -346,7 +444,7 @@ func _update_marker() -> void:
 		pos = Vector2(view.x - pos.x, view.y - 40.0)
 	else:
 		pos = cam.unproject_position(world)
-	var margin := Vector2(60, 70)
+	var margin := Vector2(120, 70)
 	pos.x = clampf(pos.x, margin.x, view.x - margin.x)
 	pos.y = clampf(pos.y, margin.y + 40.0, view.y - 210.0)  # no se encima con el arma y la energía
 	marker.position = pos - marker.size * 0.5

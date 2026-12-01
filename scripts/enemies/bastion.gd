@@ -37,7 +37,7 @@ func hit(point: Vector3, damage := 1.0) -> void:
 
 
 func _block(point: Vector3) -> void:
-	Sfx.play("deflect", -6.0)
+	Sfx.play_at("deflect", point, -2.0)
 	_shield.scale = Vector3.ONE * 1.15
 	create_tween().tween_property(_shield, "scale", Vector3.ONE, 0.15)
 	var fx: Node3D = IMPACT.instantiate()

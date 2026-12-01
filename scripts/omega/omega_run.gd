@@ -115,6 +115,7 @@ func _ready() -> void:
 		(label as Label3D).billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music("omega")
+	Sfx.set_ambience("omega")
 	var spawn: Node3D = $PlayerSpawn
 	player.set_spawn(spawn.global_position, spawn.global_rotation.y)
 	player.hurt.connect(_on_player_hurt)
@@ -635,6 +636,10 @@ func _setup_lab() -> void:
 	lab_console.rotation.y = console.rotation.y
 	lab_console.prompt = "[E]  LABORATORIO OMEGA"
 	lab_console.activated.connect(_open_lab)
+	var ui := preload("res://scripts/ui/ui_style.gd")   # v1.4: minimapa (consolas y salida)
+	ui.poi(lab_console, "⚗", ui.REWARD)
+	ui.poi(console, "▶", ui.INFO)
+	ui.poi(exit_door, "↩", ui.TEXT)
 	_lab_ui.closed.connect(func(): lab_console.set_screen("LAB\nΩ %d" % Game.omega_cores))
 	lab_console.set_screen.call_deferred("LAB\nΩ %d" % Game.omega_cores)
 

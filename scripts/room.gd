@@ -79,11 +79,15 @@ func _ready() -> void:
 	_apply_difficulty()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Sfx.play_music()
+	Sfx.set_ambience("room")
 	var spawn: Node3D = $PlayerSpawn
 	player.set_spawn(spawn.global_position, spawn.global_rotation.y)
 	player.shot_fired.connect(_on_shot)
 	player.hurt.connect(_on_player_hurt)
 	console.activated.connect(start_test)
+	var ui := preload("res://scripts/ui/ui_style.gd")   # v1.4: minimapa
+	ui.poi(console, "▶", ui.REWARD)
+	ui.poi(exit_door, "↩", ui.TEXT)
 	console.set_screen("PRUEBA\nLISTA")
 	hud.set_objective("Activa la consola para iniciar la prueba")
 	hud.marker_target = console

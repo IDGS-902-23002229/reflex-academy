@@ -22,6 +22,7 @@ var _dead := false
 func _ready() -> void:
 	add_to_group("projectiles")
 	halo.visible = false
+	Sfx.attach_loop(self, "bolt_loop", -6.0, 2.5)   # v1.4: zumbido 3D: lo oyes pasar junto a ti
 
 
 func setup(from: Vector3, target: Vector3, speed: float, shot_power := 1, owner_body: CollisionObject3D = null) -> void:
@@ -94,7 +95,7 @@ func _physics_process(delta: float) -> void:
 func deflect(direction := Vector3.ZERO) -> void:
 	if _dead or deflected:
 		return
-	Sfx.play("deflect", -2.0)
+	Sfx.play_at("deflect", global_position, 2.0)
 	if direction == Vector3.ZERO:
 		_burst(global_position)
 		return
