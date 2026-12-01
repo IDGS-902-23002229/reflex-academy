@@ -12,6 +12,7 @@ const RARITY_COLORS := {
 	"rara": Color(0.25, 0.6, 1.0),
 	"epica": Color(0.75, 0.3, 1.0),
 	"maldita": Color(0.75, 0.1, 0.15),
+	"calor": Color(1.0, 0.55, 0.15),
 }
 const FUSION_COLOR := Color(1.0, 0.75, 0.2)
 const SYNERGY_COLOR := Color(0.2, 0.9, 0.8)
@@ -146,7 +147,8 @@ func _make_card(card: Dictionary, index: int, width: float, height := 340.0) -> 
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
 	var kind := Label.new()
-	kind.text = "%s  ·  %s" % [TYPE_NAMES.get(card.get("type"), ""), CARDS.RARITY_NAMES.get(card.get("rarity"), "")]
+	kind.text = card["kind"] if card.has("kind") else "%s  ·  %s" % [TYPE_NAMES.get(card.get("type"), ""),
+			CARDS.RARITY_NAMES.get(card.get("rarity"), "")]
 	kind.add_theme_font_size_override("font_size", 13)
 	kind.add_theme_color_override("font_color", color)
 	v.add_child(kind)

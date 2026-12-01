@@ -104,3 +104,30 @@ func test_rare_reward_does_not_carry_to_next_run() -> void:
 	await arena.begin_run("blaster")
 	ok(not arena._rare_next, "la siguiente partida (o visitante) no hereda el premio")
 	arena.queue_free()
+
+
+func test_zone_banner_is_visible() -> void:
+	var arena = await _zone_wave()
+	arena._zone.progress = ZONE.SECONDS
+	for i in 5:
+		await Engine.get_main_loop().process_frame
+	ok(arena.hud.big_label.text.contains("ZONA ASEGURADA"), "se ve el letrero: '%s'" % arena.hud.big_label.text)
+	arena.queue_free()
+
+
+func test_zone_never_under_raised_decks() -> void:
+	var arena = await _zone_wave()
+	var decks: Array = []
+	for i in 3:
+		decks.append(arena.get_node("Geometry/Deck%d" % i).global_position)
+	for s in 60:
+		arena.rng.seed = s
+		arena._clear_enemies()
+		arena._spawn_zone()
+		var z: Vector3 = arena._zone.global_position
+		for d in decks:
+			var flat := Vector2(z.x - d.x, z.z - d.z).length()
+			ok(flat >= 3.5, "zona a %f m de una plataforma (semilla %d)" % [flat, s])
+		if not failures.is_empty():
+			break
+	arena.queue_free()

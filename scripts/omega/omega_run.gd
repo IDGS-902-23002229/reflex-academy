@@ -19,6 +19,7 @@ const SUITS := preload("res://scripts/omega/suits.gd")
 const HEAT := preload("res://scripts/omega/heat.gd")
 const ZONE := preload("res://scripts/omega/zone.gd")
 const ZONE_MIN_ENEMIES := 4
+const ZONE_ANGLES := [30.0, 150.0, 270.0]   ## grados donde puede salir la zona
 const EXPLOSION_FX := preload("res://scenes/fx/explosion.tscn")
 const ENEMY_SHOT := preload("res://scenes/fx/enemy_shot.tscn")
 const SHRAPNEL := 4             ## esquirlas del élite Explosivo
@@ -74,6 +75,7 @@ var _heat := 0                ## Calor de la partida actual (para los resultados
 var _zone: Node3D = null       ## zona a defender (oleada con objetivo)
 var _rare_next := false       ## premio de la zona: el siguiente sorteo trae solo cartas raras
 var _rare_draw_active := false   ## la elección actual es la del premio (también al cambiar las cartas)
+var _wave_banner := ""           ## letrero especial para la próxima oleada superada
 var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
@@ -366,7 +368,11 @@ func _wave_cleared() -> void:
 	_clear_projectiles()
 	player.refill_ammo()
 	Sfx.play("success")
-	hud.big("OLEADA SUPERADA  ·  +%d" % bonus, Color(0.5, 1.0, 0.65), 1.4)
+	if _wave_banner != "":
+		hud.big("%s  ·  +%d" % [_wave_banner, bonus], ZONE.COLOR, 1.6)   # p. ej. "¡ZONA ASEGURADA!"
+		_wave_banner = ""
+	else:
+		hud.big("OLEADA SUPERADA  ·  +%d" % bonus, Color(0.5, 1.0, 0.65), 1.4)
 	if was_boss and sector == WAVES.SECTORS and not won:
 		_victory()
 	if was_boss:
@@ -778,8 +784,9 @@ func _after_suit() -> void:
 	if Game.max_heat() > 0:
 		var cards := []
 		for h in Game.max_heat() + 1:
-			cards.append({"id": "heat:%d" % h, "type": "heat", "rarity": "maldita" if h > 0 else "comun",
-					"name": "Calor %d" % h, "desc": HEAT.describe(h), "target": str(h)})
+			cards.append({"id": "heat:%d" % h, "type": "heat", "rarity": "calor" if h > 0 else "comun",
+					"name": "Calor %d" % h, "desc": HEAT.describe(h), "target": str(h),
+					"kind": "SIN CASTIGOS" if h == 0 else "CALOR %d  ·  NÚCLEOS ×%.2f" % [h, HEAT.cores_mult(h)]})
 		card_pick.show_cards("ELIGE EL CALOR", cards)
 	else:
 		begin_run(_pending_start)
@@ -806,7 +813,8 @@ func _elites_from_sector() -> int:
 func _spawn_zone() -> void:
 	_zone = ZONE.new()
 	add_child(_zone)
-	var angle := rng.randf() * TAU
+	# Entre las plataformas elevadas (están a 90°, 210° y 330°): nunca debajo de una
+	var angle := deg_to_rad(ZONE_ANGLES[rng.randi() % ZONE_ANGLES.size()] + rng.randf_range(-15.0, 15.0))
 	_zone.global_position = Vector3(cos(angle) * 6.0, 0.0, sin(angle) * 6.0)
 	hud.toast("¡DEFIENDE LA ZONA!  Quédate dentro del círculo", ZONE.COLOR)
 	_aria("zone")
@@ -831,5 +839,5 @@ func _complete_zone() -> void:
 	_zone = null
 	_rare_next = true
 	Sfx.play("levelup")
-	hud.big("¡ZONA ASEGURADA!", ZONE.COLOR, 1.4)
+	_wave_banner = "¡ZONA ASEGURADA!"   # lo muestra _wave_cleared (si no, lo tapaba "OLEADA SUPERADA")
 	_wave_cleared()
