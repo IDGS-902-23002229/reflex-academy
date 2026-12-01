@@ -82,3 +82,25 @@ func test_radar_shows_zone() -> void:
 	var found: Array = radar.blips().filter(func(b): return b["node"] == arena._zone)
 	eq(found.size(), 1, "la zona aparece en el radar")
 	arena.queue_free()
+
+
+func test_reroll_keeps_rare_reward() -> void:
+	var arena = await _zone_wave()
+	Run.rerolls_left = 1
+	arena._zone.progress = ZONE.SECONDS
+	for i in 30:
+		await Engine.get_main_loop().process_frame
+		if arena.card_pick.visible:
+			break
+	arena._on_reroll()
+	for c in arena.card_pick.current:
+		eq(c["rarity"], "rara", "al cambiar las cartas siguen siendo raras")
+	arena.queue_free()
+
+
+func test_rare_reward_does_not_carry_to_next_run() -> void:
+	var arena = await _zone_wave()
+	arena._rare_next = true   # zona completada pero el jugador cayó antes de elegir
+	await arena.begin_run("blaster")
+	ok(not arena._rare_next, "la siguiente partida (o visitante) no hereda el premio")
+	arena.queue_free()

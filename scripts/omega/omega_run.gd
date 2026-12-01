@@ -70,6 +70,7 @@ var _prestart_active := false
 var _heat := 0                ## Calor de la partida actual (para los resultados)
 var _zone: Node3D = null       ## zona a defender (oleada con objetivo)
 var _rare_next := false       ## premio de la zona: el siguiente sorteo trae solo cartas raras
+var _rare_draw_active := false   ## la elección actual es la del premio (también al cambiar las cartas)
 var _paid := false            ## ya se entregaron las recompensas de esta partida
 var _lab_ui: CanvasLayer
 var _plan := {}
@@ -165,6 +166,8 @@ func start_run() -> void:
 func begin_run(start_weapon: String) -> void:
 	hud.hide_results()
 	_clear_enemies()
+	_rare_next = false   # el premio de la zona no pasa a otra partida (ni a otro visitante)
+	_rare_draw_active = false
 	Run.start(start_weapon)
 	Run.apply_suit(Game.equipped_skin)   # ventaja del traje (antes de contar las vidas)
 	Run.heat = clampi(Game.omega_heat, 0, Game.max_heat())
@@ -223,6 +226,7 @@ func _global_wave() -> int:
 
 
 func _start_wave() -> void:
+	_rare_draw_active = false
 	_plan = WAVES.wave_plan(sector, wave)
 	_queue.clear()
 	for type in ENEMY_TYPES:
@@ -381,10 +385,13 @@ func _after_wave_pick() -> void:
 func _show_draw() -> void:
 	if _rare_next:
 		_rare_next = false
+		_rare_draw_active = true
+	if _rare_draw_active:
 		var rare := Run.draw_cards(rng, 3, "rara", _allow_new_weapons())
 		if rare.size() >= 3:
 			card_pick.show_cards("¡ZONA ASEGURADA! — CARTAS RARAS", rare, Run.rerolls_left)
 			return
+		_rare_draw_active = false
 	card_pick.show_cards("OLEADA SUPERADA — ELIGE UNA", Run.draw_cards(rng, 3, "", _allow_new_weapons(),
 			waves_cleared >= Run.CARDS.CURSES_AFTER_WAVES),
 			Run.rerolls_left)

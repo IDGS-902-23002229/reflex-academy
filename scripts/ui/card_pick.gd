@@ -21,7 +21,7 @@ const TYPE_NAMES := {"weapon_new": "ARMA NUEVA", "weapon_level": "MEJORA DE ARMA
 
 var current: Array = []          ## cartas que se están mostrando
 var _title: Label
-var _row: HBoxContainer
+var _row: GridContainer
 var _reroll: Button
 
 
@@ -39,9 +39,14 @@ func show_cards(title: String, cards: Array, rerolls_left := 0) -> void:
 		child.queue_free()
 		_row.remove_child(child)
 	# Con muchas cartas (arma inicial con 7 armas) se hacen más angostas para caber en 1280 px
-	var width := minf(300.0, (1180.0 - 22.0 * maxf(current.size() - 1, 0)) / maxf(current.size(), 1))
+	# Hasta 4 cartas en una fila; más (7 armas, 8 trajes en el modo feria) en dos filas más bajas
+	var count := maxi(current.size(), 1)
+	var cols := count if count <= 4 else ceili(count / 2.0)
+	_row.columns = cols
+	var width := minf(300.0, (1180.0 - 22.0 * (cols - 1)) / cols)
+	var height := 340.0 if count <= 4 else 220.0
 	for i in current.size():
-		_row.add_child(_make_card(current[i], i, width))
+		_row.add_child(_make_card(current[i], i, width, height))
 	_reroll.visible = rerolls_left > 0
 	_reroll.text = "CAMBIAR CARTAS (%d)" % rerolls_left
 	visible = true
@@ -104,9 +109,10 @@ func _build() -> void:
 	_title.add_theme_font_size_override("font_size", 30)
 	_title.add_theme_color_override("font_color", Color(1.0, 0.55, 0.9))
 	v.add_child(_title)
-	_row = HBoxContainer.new()
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 22)
+	_row = GridContainer.new()
+	_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_row.add_theme_constant_override("h_separation", 22)
+	_row.add_theme_constant_override("v_separation", 16)
 	v.add_child(_row)
 	_reroll = Button.new()
 	_reroll.custom_minimum_size = Vector2(280, 42)
@@ -121,14 +127,14 @@ func _build() -> void:
 	v.add_child(hint)
 
 
-func _make_card(card: Dictionary, index: int, width: float) -> Control:
+func _make_card(card: Dictionary, index: int, width: float, height := 340.0) -> Control:
 	var color: Color = RARITY_COLORS.get(card.get("rarity"), Color.WHITE)
 	if card.get("type") == "fusion":
 		color = FUSION_COLOR
 	elif card.get("type") == "synergy":
 		color = SYNERGY_COLOR
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(width, 340)
+	panel.custom_minimum_size = Vector2(width, height)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.05, 0.06, 0.1, 0.95)
 	style.border_color = color

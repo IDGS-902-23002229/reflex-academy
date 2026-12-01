@@ -41,3 +41,22 @@ func test_hide_cards_releases_input() -> void:
 	ui.hide_cards()
 	ok(not Game.ui_open, "cerrada libera al jugador")
 	ui.queue_free()
+
+
+func test_many_cards_fit_on_screen() -> void:
+	var ui = CARD_PICK.new()
+	Engine.get_main_loop().root.add_child(ui)
+	var many := []
+	for i in 8:
+		many.append({"id": "suit:%d" % i, "type": "suit", "rarity": "comun", "name": "Traje Vanguardia %d" % i,
+				"desc": "Empiezas con +1 vida.", "target": str(i)})
+	ui.show_cards("ELIGE TU TRAJE", many)
+	for f in 3:
+		await Engine.get_main_loop().process_frame
+	# (headless usa una ventana de 1280×1280: se revisa el ancho contra 1280 y el alto de las filas aparte)
+	for i in 8:
+		var b: Control = ui.find_child("Pick%d" % i, true, false)
+		ok(b != null and b.get_global_rect().end.x <= 1280.0 and b.get_global_rect().position.x >= 0.0,
+				"el botón %d cabe a lo ancho: %s" % [i, str(b.get_global_rect()) if b else "?"])
+	ok(ui._row.size.y <= 600.0, "las dos filas caben a lo alto en 720 px: %f" % ui._row.size.y)
+	ui.queue_free()
