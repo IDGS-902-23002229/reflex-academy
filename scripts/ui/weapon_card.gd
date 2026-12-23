@@ -1,5 +1,5 @@
 extends Control
-## Selector de armas del HUD (abajo a la derecha): imagen del arma actual con flechas a los lados.
+## Selector de armas del HUD (abajo a la izquierda, escalado por el HUD): imagen del arma actual con flechas a los lados.
 ## Al cambiar de arma la imagen se desliza hacia ese lado, la flecha brilla y por un momento se ven
 ## el arma anterior y la siguiente. Los puntos de abajo dicen cuántas armas tienes y cuál llevas.
 ## Las imágenes salen de los modelos del juego (tools/weapon_icons_render.gd + tools/weapon_icons.py).
@@ -17,6 +17,7 @@ const HINT := "RUEDA · Q"
 const ARROW_X := 130.0                   ## distancia de las flechas al centro
 
 var energy := Color(0.38, 0.9, 1.0)     ## color de energía del arma (lo pone el HUD)
+var hint := HINT                         ## v1.5: con control dice "LB · RB" / "L1 · R1"
 var _icons := {}
 var _owned: Array = []
 var _current := ""
@@ -119,10 +120,10 @@ func _draw() -> void:
 				draw_circle(p, 2.0, Color(UI.DIM, 0.6))
 		# Pista pequeña de cómo cambiar
 		var font: Font = UI.FONT
-		var w := font.get_string_size(HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		var hp := Vector2(cx + ARROW_X + 6 - w, ICON_Y + 61)
-		draw_string_outline(font, hp, HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, UI.OUTLINE)
-		draw_string(font, hp, HINT, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UI.DIM, 0.8))
+		draw_string_outline(font, hp, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, UI.OUTLINE)
+		draw_string(font, hp, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(UI.DIM, 0.8))
 
 
 func _draw_icon(id: String, center: Vector2, scale_f: float, color: Color) -> void:

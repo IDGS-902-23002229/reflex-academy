@@ -59,7 +59,7 @@ transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 
 mesh = SubResource("box_4")
 material_override = ExtResource("4_metaldark")
 
-[node name="Screen" type="MeshInstance3D" parent="."]
+[node name="ScreenPanel" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 1.1, 0.06)
 mesh = SubResource("box_5")
 material_override = ExtResource("5_holofloorcyan")

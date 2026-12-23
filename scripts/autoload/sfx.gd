@@ -65,6 +65,14 @@ const MUSIC := {
 	"main": "res://sounds/music.wav",
 	"omega": "res://sounds/music_omega.wav",
 }
+## v1.5: capa de ACCIÓN de cada pista (mismo tempo y duración; tools/gen_music_v15.py). Suena siempre
+## sincronizada con la pista base y solo sube de volumen cuando hay combate.
+const MUSIC_ACTION := {
+	"main": "res://sounds/music_action.wav",
+	"omega": "res://sounds/music_omega_action.wav",
+}
+const ACTION_DB := -3.0          ## volumen de la capa de acción a tope, relativo a la música
+const ACTION_BASE_DUCK_DB := -2.0   ## la pista base baja un poco cuando entra la acción
 
 ## v1.4: ambiente por escena. bed = fondo estéreo en loop; shots = sonidos sueltos en 3D alrededor;
 ## every = segundos entre sonidos sueltos (mín, máx); reverb = [tamaño del cuarto, mezcla, retardo ms].
@@ -99,6 +107,17 @@ var _ambience := ""
 var _amb_timer := 0.0
 var _reverb: AudioEffectReverb
 var _loops := {}
+# v1.5: música dinámica
+var _music_action: AudioStreamPlayer
+var _action_streams := {}
+var _action := 0.0              ## intensidad actual (0 = calma, 1 = combate)
+var _action_target := 0.0
+var _action_hold := 0.0         ## segundos que se mantiene la intensidad después del último evento
+var _action_floor := 0.0        ## mínimo (p. ej. durante una oleada de Omega)
+# v1.5: modo audífonos
+var headphones := true
+var _stereo_music: AudioEffectStereoEnhance
+var _master_comp: AudioEffectCompressor
 
 
 func _ready() -> void:
@@ -129,12 +148,19 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.bus = "Music"
 	for track in MUSIC:
-		_music_streams[track] = load(MUSIC[track])
+		_music_streams[track] = _looped(load(MUSIC[track]))
+	for track in MUSIC_ACTION:
+		if ResourceLoader.exists(MUSIC_ACTION[track]):
+			_action_streams[track] = _looped(load(MUSIC_ACTION[track]))
 	for key in SOUNDS:
 		_streams[key] = load(SOUNDS[key])
 	_music.volume_db = music_volume_db
-	_music.finished.connect(_music.play)  # se repite en loop
 	add_child(_music)
+	_music_action = AudioStreamPlayer.new()
+	_music_action.name = "MusicAction"
+	_music_action.bus = "Music"
+	_music_action.volume_db = -80.0
+	add_child(_music_action)
 
 
 ## Buses: Music, SFX, World (sonidos 3D, con eco) y Ambience. En Master: compresor suave + limitador,
@@ -144,6 +170,7 @@ func _setup_buses() -> void:
 		return
 	var master := AudioServer.get_bus_index("Master")
 	var comp := AudioEffectCompressor.new()
+	_master_comp = comp
 	comp.threshold = -12.0
 	comp.ratio = 3.0
 	comp.attack_us = 8000.0
@@ -164,6 +191,8 @@ func _setup_buses() -> void:
 	_reverb.damping = 0.55
 	_reverb.spread = 1.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("World"), _reverb)
+	_stereo_music = AudioEffectStereoEnhance.new()
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), _stereo_music)
 	var amb_rev := AudioEffectReverb.new()
 	amb_rev.room_size = 0.9
 	amb_rev.wet = 0.18
@@ -262,6 +291,7 @@ func set_ambience(profile: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_action_music(delta)
 	if _ambience == "" or get_tree().paused:
 		return
 	_amb_timer -= delta
@@ -282,18 +312,91 @@ func _process(delta: float) -> void:
 
 ## Pista "main" (academia) u "omega" (simulación secreta). Si ya suena, no se reinicia.
 func play_music(track := "main") -> void:
+	_action_floor = 0.0   # escena nueva: se quita cualquier "oleada" que se haya quedado
 	if _track == track and _music.playing:
 		return
 	_track = track
 	_music.stream = _music_streams.get(track, _music_streams["main"])
+	_music_action.stream = _action_streams.get(track)
+	_action = 0.0
+	_action_target = 0.0
+	_action_hold = 0.0
+	_action_floor = 0.0
+	_music_action.volume_db = -80.0
+	# las dos capas arrancan en el mismo cuadro y duran lo mismo: quedan sincronizadas
 	_music.play()
+	if _music_action.stream:
+		_music_action.play()
+
+
+## v1.5: algo de acción pasó (disparar, recibir daño, oleada). strength 0-1; hold = segundos que se
+## mantiene antes de calmarse. La música sube de golpe y baja despacio.
+func notify_action(strength := 0.6, hold := 4.0) -> void:
+	_action_target = maxf(_action_target, clampf(strength, 0.0, 1.0))
+	_action_hold = maxf(_action_hold, hold)
+
+
+## v1.5: intensidad mínima mientras dure algo (p. ej. una oleada). 0 para quitarla.
+func set_action_floor(value: float) -> void:
+	_action_floor = clampf(value, 0.0, 1.0)
+
+
+func action_level() -> float:
+	return _action
+
+
+func _update_action_music(delta: float) -> void:
+	if _music_action == null:
+		return
+	_action_hold = maxf(_action_hold - delta, 0.0)
+	if _action_hold <= 0.0:
+		_action_target = move_toward(_action_target, 0.0, delta * 0.25)
+	var target := maxf(_action_target, _action_floor)
+	# entra rápido (0.4 s) y sale lento (unos 3 s)
+	var speed := 2.5 if target > _action else 0.35
+	_action = move_toward(_action, target, delta * speed)
+	var curve := sqrt(_action)
+	_music_action.volume_db = -80.0 if _action < 0.01 else \
+			music_volume_db + ACTION_DB + linear_to_db(maxf(curve, 0.001))
+	_music.volume_db = music_volume_db + ACTION_BASE_DUCK_DB * _action
+	# si por algo se desfasaron (p. ej. la ventana se congeló), se vuelven a alinear
+	if _music_action.playing and _music.playing and _music_action.stream and _music.stream:
+		var diff := absf(_music_action.get_playback_position() - _music.get_playback_position())
+		if diff > 0.08 and diff < _music.stream.get_length() - 0.08:
+			_music_action.seek(_music.get_playback_position())
+
+
+## Copia de una pista con loop sin cortes (antes se repetía al terminar, con un pequeño hueco).
+func _looped(s: AudioStream) -> AudioStream:
+	if s is AudioStreamWAV:
+		var w := (s as AudioStreamWAV).duplicate() as AudioStreamWAV
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = int(round(w.get_length() * w.mix_rate))
+		return w
+	return s
+
+
+## v1.5: modo audífonos (opción). Con audífonos: música más ancha, sonidos 3D bien separados a los
+## lados y compresión más suave (más dinámica). Con bocinas: estéreo más cerrado para que no se pierda
+## nada si están juntas, y compresión un poco más fuerte para oírlo todo en un salón.
+func set_headphones(on: bool) -> void:
+	headphones = on
+	if _stereo_music:
+		_stereo_music.pan_pullout = 1.35 if on else 0.8
+	if _master_comp:
+		_master_comp.ratio = 2.5 if on else 4.0
+		_master_comp.threshold = -10.0 if on else -14.0
+	for p3 in _pool3d:
+		p3.panning_strength = 1.0 if on else 0.6
+		p3.attenuation_filter_db = -14.0 if on else -8.0
 
 
 ## Volúmenes de 0 a 1 (los usa el menú de opciones).
 func set_volumes(music: float, sfx: float) -> void:
 	music_volume_db = linear_to_db(maxf(music, 0.001)) - 8.0
 	sfx_volume_db = linear_to_db(maxf(sfx, 0.001)) - 2.5
-	_music.volume_db = music_volume_db
+	_music.volume_db = music_volume_db + ACTION_BASE_DUCK_DB * _action
 	for i in _beds.size():
 		if _beds[i].playing:
 			_beds[i].volume_db = _bed_base_db[i] + sfx_volume_db

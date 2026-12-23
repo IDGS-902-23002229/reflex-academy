@@ -85,7 +85,7 @@ func _show_line() -> void:
 	text_label.text = text
 	text_label.visible_ratio = 0.0
 	_typing = true
-	hint_label.text = "[E] continuar" if _blocking else ""
+	hint_label.text = Pad.fix_text("[E] continuar") if _blocking else ""
 	_auto_timer = clampf(text.length() * 0.06, 2.6, 6.0)
 	Sfx.play("blip", -6.0, 0.15)
 	line_started.emit(text)
@@ -101,6 +101,8 @@ func _end() -> void:
 
 
 func _process(delta: float) -> void:
+	if _active and _blocking:
+		hint_label.text = Pad.fix_text("[E] continuar")   # v1.5: cambia si tomas el control
 	if not _active:
 		return
 	if _typing:

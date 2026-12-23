@@ -24,6 +24,9 @@ signal closed
 var _syncing := false
 var difficulty_btn: OptionButton
 var infinite_ammo: CheckButton
+var _pad_sens := false        ## v1.5: el slider de sensibilidad está ajustando el control
+var headphones: CheckButton   ## v1.5
+var vibration: CheckButton    ## v1.5
 
 
 func _ready() -> void:
@@ -68,6 +71,34 @@ func _build_v12_options() -> void:
 		if not _syncing:
 			Game.patio_infinite_ammo = on
 			Game.save_game())
+	# v1.5: audífonos / bocinas y vibración del control
+	# los dos en una sola fila para que el panel quepa en 720p
+	var audio_row := HBoxContainer.new()
+	audio_row.name = "AudioPad"
+	audio_row.add_theme_constant_override("separation", 10)
+	vbox.add_child(audio_row)
+	vbox.move_child(audio_row, infinite_ammo.get_index() + 1)
+	headphones = CheckButton.new()
+	headphones.text = "Modo audífonos"
+	headphones.tooltip_text = "Apágalo si juegas con bocinas: el sonido se mezcla para un salón."
+	headphones.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	audio_row.add_child(headphones)
+	headphones.toggled.connect(func(on: bool):
+		if not _syncing:
+			Game.headphones = on
+			Game.apply_settings()
+			Game.save_game())
+	vibration = CheckButton.new()
+	vibration.text = "Vibración"
+	vibration.tooltip_text = "Vibración del control al disparar, recibir daño y con explosiones."
+	vibration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	audio_row.add_child(vibration)
+	vibration.toggled.connect(func(on: bool):
+		if not _syncing:
+			Game.vibration = on
+			Game.save_game()
+			if on:
+				Pad.rumble(0.4, 0.6, 0.25))
 
 
 func _apply_code() -> void:
@@ -86,12 +117,19 @@ func open() -> void:
 	code_result.text = ""
 	save_path.text = "Tu progreso se guarda en:\n%s" % Game.save_path_on_disk()
 	visible = true
-	done.grab_focus()
+	if Pad.using_pad:
+		sens.grab_focus()   # con control se empieza arriba y se baja con la cruceta
+	else:
+		done.grab_focus()
 
 
 func _sync() -> void:
 	_syncing = true
-	sens.value = Game.mouse_sensitivity
+	_pad_sens = Pad.using_pad
+	var sens_label: Label = sens.get_parent().get_node_or_null("Label")
+	if sens_label:
+		sens_label.text = "Sensibilidad del control" if _pad_sens else "Sensibilidad del mouse"
+	sens.value = Game.pad_sensitivity if _pad_sens else Game.mouse_sensitivity
 	music.value = Game.music_volume
 	sfx.value = Game.sfx_volume
 	fov.value = Game.fov
@@ -99,6 +137,8 @@ func _sync() -> void:
 	first_person.button_pressed = Game.prefer_first_person
 	difficulty_btn.select(Game.difficulty)
 	infinite_ammo.button_pressed = Game.patio_infinite_ammo
+	headphones.button_pressed = Game.headphones
+	vibration.button_pressed = Game.vibration
 	_syncing = false
 	_update_labels()
 
@@ -113,7 +153,10 @@ func _update_labels() -> void:
 func _on_changed(_value = null) -> void:
 	if _syncing:
 		return
-	Game.mouse_sensitivity = sens.value
+	if _pad_sens:
+		Game.pad_sensitivity = sens.value
+	else:
+		Game.mouse_sensitivity = sens.value
 	Game.music_volume = music.value
 	Game.sfx_volume = sfx.value
 	Game.fov = fov.value

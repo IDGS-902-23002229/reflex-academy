@@ -184,6 +184,9 @@ var music_volume := 0.7        ## 0 a 1
 var sfx_volume := 0.85         ## 0 a 1
 var fov := 75.0
 var fullscreen := false
+var headphones := true         ## v1.5: modo audífonos (false = bocinas)
+var vibration := true          ## v1.5: vibración del control
+var pad_sensitivity := 1.0     ## v1.5: sensibilidad del stick derecho (aparte de la del mouse)
 
 # --- Estado de la sesión (no se guarda)
 var return_room := ""         # al volver al patio, apareces frente a esta puerta
@@ -259,6 +262,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func apply_settings() -> void:
 	Sfx.set_volumes(music_volume, sfx_volume)
+	Sfx.set_headphones(headphones)
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
@@ -936,6 +940,9 @@ func save_game() -> void:
 	cfg.set_value("opciones", "sfx_volume", sfx_volume)
 	cfg.set_value("opciones", "fov", fov)
 	cfg.set_value("opciones", "fullscreen", fullscreen)
+	cfg.set_value("opciones", "headphones", headphones)
+	cfg.set_value("opciones", "vibration", vibration)
+	cfg.set_value("opciones", "pad_sensitivity", pad_sensitivity)
 	cfg.set_value("opciones", "difficulty", difficulty)
 	cfg.set_value("opciones", "patio_infinite_ammo", patio_infinite_ammo)
 	cfg.save(SAVE_PATH)
@@ -988,6 +995,9 @@ func load_game() -> void:
 	sfx_volume = cfg.get_value("opciones", "sfx_volume", 0.85)
 	fov = cfg.get_value("opciones", "fov", 75.0)
 	fullscreen = cfg.get_value("opciones", "fullscreen", false)
+	headphones = cfg.get_value("opciones", "headphones", true)
+	vibration = cfg.get_value("opciones", "vibration", true)
+	pad_sensitivity = cfg.get_value("opciones", "pad_sensitivity", 1.0)
 	difficulty = clampi(int(cfg.get_value("opciones", "difficulty", 1)), 0, 2)
 	patio_infinite_ammo = cfg.get_value("opciones", "patio_infinite_ammo", false)
 
@@ -1065,6 +1075,9 @@ func _save_options_only() -> void:
 	cfg.set_value("opciones", "sfx_volume", sfx_volume)
 	cfg.set_value("opciones", "fov", fov)
 	cfg.set_value("opciones", "fullscreen", fullscreen)
+	cfg.set_value("opciones", "headphones", headphones)
+	cfg.set_value("opciones", "vibration", vibration)
+	cfg.set_value("opciones", "pad_sensitivity", pad_sensitivity)
 	cfg.set_value("opciones", "difficulty", difficulty)
 	cfg.set_value("opciones", "patio_infinite_ammo", patio_infinite_ammo)
 	cfg.save(SAVE_PATH)

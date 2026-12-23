@@ -30,7 +30,7 @@ func open() -> void:
 	Game.ui_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh()
-	_note.text = "Clic en un botón para comprar o equipar   ·   ESC para salir"
+	_note.text = Pad.fix_text("Clic en un botón para comprar o equipar   ·   ESC para salir")
 	_panel.pivot_offset = _panel.size * 0.5
 	_panel.scale = Vector2.ONE * 0.92
 	create_tween().tween_property(_panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)

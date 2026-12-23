@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="ShaderMaterial" path="res://materials/space_sky.tres" id="1_spacesky"]
 
@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/courtyard_ambience.tscn" id="18_courtyardambie"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/capsule_dome.tscn" id="19_capsuledome"]
+[ext_resource type="Script" path="res://scripts/fx/sky_life.gd" id="99_skylife"]
 
 [sub_resource type="Sky" id="sky_1"]
 sky_material = ExtResource("1_spacesky")
@@ -1382,3 +1383,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.75, 22)
 [node name="Ambience" parent="." instance=ExtResource("18_courtyardambie")]
 
 [node name="Capsule" parent="." instance=ExtResource("19_capsuledome")]
+
+[node name="SkyLife" type="Node3D" parent="."]
+script = ExtResource("99_skylife")

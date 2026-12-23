@@ -28,6 +28,11 @@ const SHOT_MISS := 0
 const SHOT_TARGET := 1     ## le diste a una diana (cuenta para precisión y combo)
 const SHOT_HAZARD := 2     ## le diste a una torreta o enemigo (no cuenta para precisión)
 
+## v1.5: vibración del control al disparar cada arma: [motor chico, motor grande, segundos]
+const RUMBLE := {
+	"blaster": [0.25, 0.0, 0.06], "rifle": [0.3, 0.08, 0.05], "sniper": [0.55, 0.85, 0.2],
+	"shotgun": [0.7, 0.9, 0.16], "bazooka": [0.6, 1.0, 0.32], "minigun": [0.32, 0.18, 0.06],
+}
 const TRACER_MAT := preload("res://materials/tracer.tres")
 const CELL_MAT := preload("res://materials/neon_cyan.tres")
 const IMPACT_SCENE := preload("res://scenes/fx/impact.tscn")
@@ -363,6 +368,14 @@ func equip(id: String, instant := false) -> void:
 		Sfx.play("saber_off", -3.0)
 	if id != weapon:
 		_last_weapon = weapon
+	# v1.5: apagar el destello y la luz del arma que se guarda (si no, se quedaban prendidos
+	# en el modelo oculto y reaparecían al volver a sacarla)
+	_flash_timer = 0.0
+	_shot_light.visible = false
+	if vm_flash:
+		vm_flash.visible = false
+	if _tp_flash:
+		_tp_flash.visible = false
 	weapon = id
 	Game.equip_weapon(id)
 	magazine_size = Game.magazine(id)
@@ -436,7 +449,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		ability_requested.emit()
 	elif event.is_action_pressed("interact") and not Dialogue.is_blocking():
 		Game.interact()
-	elif event.is_action_pressed("shoot") and _mouse_captured():
+	elif event.is_action_pressed("shoot") and _mouse_captured() and not event is InputEventJoypadMotion:
 		if not weapon_info().get("auto", false):
 			shoot()
 	elif event.is_action_pressed("reload"):
@@ -517,7 +530,8 @@ func _physics_process(delta: float) -> void:
 	# 5) Velocidad objetivo (caminar / correr / apuntar)
 	aiming = Input.is_action_pressed("aim") and _mouse_captured() and not reloading and not Game.input_locked \
 			and not Game.ui_open
-	sprinting = Input.is_action_pressed("sprint") and input_dir != Vector2.ZERO and not aiming
+	sprinting = (Input.is_action_pressed("sprint") or Pad.sprint_latched) and input_dir != Vector2.ZERO \
+			and not aiming
 	var target_speed := sprint_speed if sprinting else walk_speed
 	if aiming:
 		target_speed *= aim_speed_factor
@@ -567,6 +581,7 @@ func launch(speed: float) -> void:
 	body.scale = Vector3(0.75, 1.3, 0.75)
 	jet_flame.restart()
 	Sfx.play("pad_launch")
+	Pad.rumble(0.2, 0.6, 0.2)
 
 func _on_landed(impact: float) -> void:
 	_launched = false
@@ -609,8 +624,11 @@ func take_hit(power: int, from_position: Vector3) -> bool:
 		if (-camera.global_transform.basis.z).dot(to_source) > 0.3:
 			_rig.deflect_kick()   # el disparo se desvía (enemy_shot.gd) y suena ahí
 			hit_blocked.emit()
+			Pad.rumble(0.45, 0.55, 0.12)
 			return false
 	_hurt_cooldown = 0.9
+	Sfx.notify_action(1.0, 6.0)   # v1.5: recibir daño = acción a tope
+	Pad.rumble(0.7, 1.0, 0.4 if power > 1 else 0.22)
 	damaged_from.emit(from_position, power)
 	_shake = 1.0 if power > 1 else 0.6
 	Sfx.play("hurt")
@@ -620,6 +638,7 @@ func take_hit(power: int, from_position: Vector3) -> bool:
 
 func add_shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
+	Pad.rumble(0.3 * amount, amount, 0.25 + 0.2 * amount)   # explosiones cerca
 
 
 # ------------------------------------------------------------------ ARMAS: DISPARAR
@@ -642,6 +661,9 @@ func shoot() -> void:
 	_fire_timer = Game.fire_interval(weapon)
 	_combat_timer = 0.9
 	_idle_timer = 0.0
+	Sfx.notify_action(0.55, 4.0)   # v1.5: la música de acción sube al disparar
+	var rb: Array = RUMBLE.get(weapon, [0.25, 0.0, 0.06])
+	Pad.rumble(rb[0], rb[1], rb[2])
 	var kick: float = w.get("kick", 0.018)
 	_recoil = minf(_recoil + kick, 0.09)
 	_play_shot_anim()
@@ -780,6 +802,8 @@ func _swing() -> void:
 	_fire_timer = Game.fire_interval(weapon)
 	_combat_timer = 0.9
 	_idle_timer = 0.0
+	Sfx.notify_action(0.55, 4.0)
+	Pad.rumble(0.18, 0.0, 0.05)
 	_rig.swing()
 	_play_shot_anim()
 	Sfx.play(["sword", "sword2", "sword3"].pick_random(), -2.0)
@@ -816,6 +840,7 @@ func _swing() -> void:
 			pr.deflect(forward)
 	if not hits.is_empty():
 		Sfx.play("sword_hit", -2.0)
+		Pad.rumble(0.5, 0.35, 0.1)
 	_apply_hits(hits)
 	shot_fired.emit(result)
 	if weapon_info().get("rocket_slash", false):
@@ -1012,6 +1037,7 @@ func _on_animation_finished(anim_name: StringName) -> void:
 
 # ------------------------------------------------------------------ VISUAL
 func _process(delta: float) -> void:
+	_pad_look(delta)
 	_time += delta
 	_fire_timer = maxf(_fire_timer - delta, 0.0)
 	_combat_timer = maxf(_combat_timer - delta, 0.0)
@@ -1049,6 +1075,8 @@ func _update_weapon(delta: float) -> void:
 			tp_barrels.rotate_z(delta * 32.0 * spin)
 	if w.get("auto", false) and holding:
 		shoot()
+	elif Pad.shoot_just_pressed and _can_fire_input() and not w.get("auto", false):
+		shoot()   # v1.5: gatillo del control (armas de un tiro: un disparo por apretón)
 	blocking = w.get("melee", false) and aiming
 
 
@@ -1145,11 +1173,25 @@ func _animate(delta: float) -> void:
 			_last_step_sign = sgn
 			Sfx.play("step", -12.0 + run * 4.0, 0.15)
 
+	# v1.5: dirección del paso respecto a hacia dónde mira el cuerpo. Apuntando o en guardia el
+	# agente mira a la cámara aunque camine de lado o hacia atrás: antes las piernas daban pasos
+	# hacia adelante igual ("moonwalk"). Ahora caminan de lado (cadera abre/cierra) o hacia atrás.
+	var fwd := 1.0
+	var side := 0.0
+	if hspeed > 0.3:
+		var dir := Vector3(velocity.x, 0.0, velocity.z) / hspeed
+		var vb := visual.global_basis
+		fwd = (-vb.z).dot(dir)
+		side = vb.x.dot(dir)
+	var back := -1.0 if fwd < -0.3 else 1.0
+
 	# --- Piernas: la rodilla se dobla cuando la pierna va hacia adelante
-	var leg_amp := 0.55 * move + 0.25 * run
+	var leg_amp := (0.55 * move + 0.25 * run) * clampf(absf(fwd) + 0.25, 0.25, 1.0)
 	var bend := 0.9 * move + 0.5 * run
-	var hip_l := s * leg_amp
-	var hip_r := -s * leg_amp
+	var hip_l := s * leg_amp * back
+	var hip_r := -s * leg_amp * back
+	var side_l := s * 0.32 * side * move    # paso lateral
+	var side_r := -s * 0.32 * side * move
 	var knee_l_x := -maxf(0.0, c) * bend - 0.05
 	var knee_r_x := -maxf(0.0, -c) * bend - 0.05
 
@@ -1161,7 +1203,7 @@ func _animate(delta: float) -> void:
 	var elbow_r_x := 1.1 - 0.15 * run
 
 	var body_y := absf(c) * 0.06 * move + sin(_time * 2.2) * 0.012 * (1.0 - move)
-	var lean := -0.08 * move - 0.14 * run
+	var lean := (-0.08 * move - 0.14 * run) * (1.0 if back > 0.0 else -0.6)   # hacia atrás se inclina atrás
 
 	if not on_floor:
 		var rising := velocity.y > 0.0
@@ -1194,6 +1236,11 @@ func _animate(delta: float) -> void:
 
 	leg_l.rotation.x = lerpf(leg_l.rotation.x, hip_l, t)
 	leg_r.rotation.x = lerpf(leg_r.rotation.x, hip_r, t)
+	if not on_floor:
+		side_l = 0.0
+		side_r = 0.0
+	leg_l.rotation.z = lerpf(leg_l.rotation.z, side_l, t)
+	leg_r.rotation.z = lerpf(leg_r.rotation.z, side_r, t)
 	knee_l.rotation.x = lerpf(knee_l.rotation.x, knee_l_x, t)
 	knee_r.rotation.x = lerpf(knee_r.rotation.x, knee_r_x, t)
 	var arm_t := 1.0 - exp(-20.0 * delta) if aiming else t
@@ -1203,7 +1250,8 @@ func _animate(delta: float) -> void:
 	elbow_r.rotation.x = lerpf(elbow_r.rotation.x, elbow_r_x, arm_t)
 
 	torso.rotation.x = lerpf(torso.rotation.x, lean, t)
-	head.rotation.x = lerpf(head.rotation.x, pitch * 0.6 if aiming else 0.0, t)
+	# v1.5: la cabeza sigue un poco a la mirada siempre (antes solo al apuntar)
+	head.rotation.x = lerpf(head.rotation.x, pitch * (0.6 if aiming else 0.3), t)
 	body.position.y = lerpf(body.position.y, body_y, t)
 	body.rotation.z = lerpf(body.rotation.z, clampf(_turn_rate * 0.04 * move, -0.25, 0.25), t)
 	body.scale = body.scale.lerp(Vector3.ONE, 1.0 - exp(-9.0 * delta))
@@ -1215,6 +1263,22 @@ func _set_hidden_mode(value: int) -> void:
 		var hide_it := value != 0
 		geo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if hide_it \
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+## v1.5: mirar con el stick derecho del control (misma sensibilidad de las opciones).
+func _pad_look(delta: float) -> void:
+	if get_tree().paused or Game.ui_open or not _mouse_captured():
+		return
+	var v: Vector2 = Pad.look_vector()
+	if v == Vector2.ZERO:
+		return
+	var sens := Game.pad_sensitivity * (0.5 if aiming else 1.0)
+	if scoped:
+		sens *= 0.45
+	cam_yaw.rotate_y(-v.x * sens * delta)
+	cam_pitch.rotation.x = clampf(cam_pitch.rotation.x - v.y * sens * delta,
+			deg_to_rad(-80.0), deg_to_rad(75.0))
+	_look_delta += v * sens * 6.0   # balanceo del arma, como con el mouse
+
 
 func _mouse_captured() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED

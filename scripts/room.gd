@@ -104,6 +104,10 @@ func _ready() -> void:
 
 
 ## Ajusta metas y torretas a la dificultad elegida (los valores de la escena son los de "Difícil").
+func _exit_tree() -> void:
+	Sfx.set_action_floor(0.0)   # v1.5: si sales a media prueba, la música se calma
+
+
 func _apply_difficulty() -> void:
 	var goal := Game.difficulty_mod("goal")
 	var life := Game.difficulty_mod("life")
@@ -214,6 +218,9 @@ func start_test() -> void:
 	Sfx.play("go")
 	Game.input_locked = false
 	state = State.RUNNING
+	Sfx.set_action_floor(0.5)   # v1.5: música de acción durante la prueba
+	Companion.push_event("start", "Empezó la prueba", String(Game.ROOMS.get(room_id, {}).get("short", "")))
+	Sfx.notify_action(0.8, 3.0)
 	for t in hazards.get_children():
 		if t.has_method("set_active") and not t.golden:
 			t.set_active(true)
@@ -459,6 +466,7 @@ func _finish() -> void:
 	if state == State.RESULTS:
 		return
 	state = State.RESULTS
+	Sfx.set_action_floor(0.0)
 	_set_hazards_active(false)
 	_clear_targets()
 	_clear_projectiles()
@@ -468,6 +476,10 @@ func _finish() -> void:
 	var first_clear: bool = success and not Game.passed.has(room_id)
 	var record: bool = Game.complete_room(room_id, score, acc, success, star_count)
 	var reward: Vector2i = Game.room_rewards(room_id, score, success, first_clear)
+	Companion.push_event("pass" if success else "fail",
+			("Prueba aprobada" if success else "Prueba no aprobada") + ("  ·  ¡récord!" if record else ""),
+			"%s  ·  %d pts  ·  %s" % [String(Game.ROOMS.get(room_id, {}).get("short", "")), score,
+			"★".repeat(star_count) if star_count > 0 else "%d%% precisión" % roundi(acc * 100.0)])
 	Game.add_rewards(reward.x, reward.y)
 	player.refill_ammo()
 	Sfx.play("success" if success else "fail")

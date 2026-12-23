@@ -60,6 +60,7 @@ var bosses_killed := 0
 var won := false
 var rng := RandomNumberGenerator.new()
 var card_pick: CanvasLayer
+var name_entry: CanvasLayer   ## v1.5: "¡Entra al ranking!" en Modo Feria
 var modules: Node
 var abilities: Node
 var elements: Node
@@ -147,6 +148,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Sfx.set_action_floor(0.0)
 	if card_pick != null and card_pick.visible:
 		card_pick.hide_cards()
 	if Run.active:
@@ -232,6 +234,9 @@ func _global_wave() -> int:
 
 
 func _start_wave() -> void:
+	Sfx.set_action_floor(0.75)   # v1.5: música de acción durante la oleada
+	Sfx.notify_action(1.0, 3.0)
+	Companion.push_event("wave", "Sector %d  ·  oleada %d" % [sector, wave], "Empezó la oleada")
 	_rare_draw_active = false
 	_plan = WAVES.wave_plan(sector, wave)
 	_queue.clear()
@@ -318,6 +323,7 @@ func _spawn_enemy_with_prefix(type: String, prefix: String) -> Node3D:
 
 
 func _spawn_boss() -> void:
+	Companion.push_event("boss", "¡Apareció un jefe!", "Sector %d" % sector)
 	var portal: Node3D = portals.get_child(rng.randi() % portals.get_child_count())
 	var e: Node3D = SENTINEL.instantiate()
 	e.set("boss", true)
@@ -353,6 +359,7 @@ func _on_enemy_died(enemy: Node3D) -> void:
 
 
 func _wave_cleared() -> void:
+	Sfx.set_action_floor(0.0)
 	state = State.BREAK
 	waves_cleared += 1
 	var bonus := 500 * _global_wave()
@@ -361,6 +368,8 @@ func _wave_cleared() -> void:
 		_record_this_run = true
 		_aria("record")
 	var was_boss: bool = _plan["boss"]
+	Companion.push_event("boss_down" if was_boss else "wave_clear",
+			"Jefe derrotado" if was_boss else "Oleada superada", "Sector %d  ·  +%d pts" % [sector, bonus])
 	if was_boss:
 		bosses_killed += 1
 		if HEAT.boss_heals(Run.heat):   # desde Calor 3 el jefe ya no cura
@@ -495,6 +504,7 @@ func _victory() -> void:
 	Game.omega_runs_won += 1
 	Game.omega_heat_won = maxi(Game.omega_heat_won, Run.heat)   # desbloquea el siguiente Calor
 	Sfx.play("rank_up")
+	Companion.push_event("victory", "¡Venciste a Centinela Prime!", "Simulación Omega superada")
 	hud.big("¡SIMULACIÓN SUPERADA!", Color(1.0, 0.85, 0.3), 2.2)
 	if Game.omega_runs_won == 1:
 		Game.omega_cleared = true
@@ -543,11 +553,14 @@ func _finish() -> void:
 	if state == State.RESULTS:
 		return
 	state = State.RESULTS
+	Sfx.set_action_floor(0.0)
 	if card_pick.visible:
 		card_pick.hide_cards()
 	_clear_enemies()
 	abilities.stop_all()
 	var record := _global_wave() > Game.omega_best_wave
+	Companion.push_event("end", "Simulación terminada" + ("  ·  ¡récord!" if record else ""),
+			"Sector %d  ·  %d enemigos  ·  %d pts" % [sector, kills, score])
 	var r := _pay_rewards()
 	Run.end_run()
 	if Game.exhibition:
@@ -571,7 +584,21 @@ func _finish() -> void:
 	hud.marker_target = console
 	hud.marker_text = "CONSOLA"
 	_update_record()
-	await get_tree().create_timer(1.2, false).timeout
+	if score > 0:
+		# v1.5: el jugador escribe su nombre y entra al ranking de la presentación (feria o normal)
+		var data := {"score": score, "sector": sector, "wave": _global_wave(), "kills": kills,
+			"won": won, "heat": _heat}
+		await get_tree().create_timer(1.4, false).timeout
+		if not is_inside_tree() or state != State.RESULTS:
+			return
+		if name_entry == null:
+			name_entry = preload("res://scripts/ui/name_entry.gd").new()
+			add_child(name_entry)
+		name_entry.open(data)
+		await name_entry.finished
+		await get_tree().create_timer(0.3, false).timeout
+	else:
+		await get_tree().create_timer(1.2, false).timeout
 	if is_inside_tree() and state == State.RESULTS:
 		Dialogue.say([_death_line()])
 
@@ -702,6 +729,8 @@ func _allow_new_weapons() -> bool:
 
 ## E cierra la ventana de resultados (antes se quedaba hasta empezar otra partida).
 func _input(event: InputEvent) -> void:
+	if name_entry != null and name_entry.is_open():
+		return   # está escribiendo su nombre: la E es una letra
 	if hud.results.visible and state == State.RESULTS and event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		hud.hide_results()

@@ -83,6 +83,8 @@ var av := V0
 var _pos := VM_HIP
 var _sway := Vector2.ZERO
 var _sprint := 0.0
+var _strafe := 0.0        ## v1.5: inclinación del arma al caminar de lado
+var _air := 0.0           ## v1.5: el arma se queda atrás al subir y al caer
 var _block := 0.0
 
 # Estela y zumbido de la espada
@@ -305,7 +307,12 @@ func _loop_stream(path: String) -> AudioStream:
 
 # ------------------------------------------------------------------ API
 func on_equip(id: String, instant: bool) -> void:
+	# v1.5: borrar también la malla de la estela. Antes solo se vaciaba la lista y, como la estela
+	# vive pegada a la cámara, el último trazo del sable se quedaba congelado en pantalla al cambiar
+	# de arma rápido después de un tajo.
 	_trail.clear()
+	_tip_speed = 0.0
+	_draw_trail()
 	if id != "sword":
 		blade = 0.0
 	if instant:
@@ -492,6 +499,13 @@ func _update_gun(delta: float) -> void:
 	var running: bool = p.sprinting and hspeed > p.walk_speed + 0.5 and on_floor and clip_name == ""
 	_sprint = lerpf(_sprint, 1.0 if running else 0.0, 1.0 - exp(-9.0 * delta))
 	var ads := 0.3 if ads_on else 1.0
+	# v1.5: al caminar de lado el arma se inclina hacia ese lado; en el aire se queda un poco atrás
+	# del movimiento (sube al caer, baja al subir). Se siente más pesada y con más vida.
+	var right: Vector3 = p.cam_yaw.global_basis.x
+	var side_v := clampf(right.dot(p.velocity) / p.walk_speed, -1.3, 1.3) if on_floor else 0.0
+	_strafe = lerpf(_strafe, side_v, 1.0 - exp(-8.0 * delta))
+	var air_v := 0.0 if on_floor else clampf(-p.velocity.y * 0.0035, -0.035, 0.035)
+	_air = lerpf(_air, air_v, 1.0 - exp(-10.0 * delta))
 	var stride: float = p._stride
 	var t: float = p._time
 	# caminar: figura de 8; respirar; correr: el arma se inclina hacia el pecho
@@ -499,11 +513,12 @@ func _update_gun(delta: float) -> void:
 	var breathe := Vector3(sin(t * 0.8) * 0.002, sin(t * 1.6) * 0.004, 0.0) * ads
 	var pos: Vector3 = _pos + bob + breathe + Vector3(_sway.x, _sway.y, 0.0) * ads \
 			+ Vector3(-0.05 * _sprint, -0.06 * _sprint - 0.06 * p._vm_land, 0.02 * _sprint) \
-			+ Vector3(-0.17 * _block, 0.07 * _block, 0.02 * _block) + o_pos + rp * 0.06
+			+ Vector3(-0.17 * _block, 0.07 * _block, 0.02 * _block) + o_pos + rp * 0.06 \
+			+ Vector3(-0.012 * _strafe, _air, 0.0) * ads
 	var rot := Vector3(
 			-0.4 * _sprint - _sway.y * 1.5 * ads + ap.x * 0.05 + 0.08 * p._vm_land,
 			0.05 + 0.6 * _sprint + _sway.x * 2.0 * ads + ap.y * 0.04,
-			sin(stride) * 0.025 * move + 0.25 * _sprint + 1.2 * _block + ap.z * 0.04) + o_rot
+			sin(stride) * 0.025 * move + 0.25 * _sprint + 1.2 * _block + ap.z * 0.04 - 0.07 * _strafe * ads) + o_rot
 	gun.position = pos
 	gun.rotation = rot
 

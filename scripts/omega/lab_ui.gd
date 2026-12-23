@@ -24,7 +24,7 @@ func open() -> void:
 	visible = true
 	Game.ui_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_note.text = "Los Núcleos Ω se ganan al terminar cada partida   ·   ESC para salir"
+	_note.text = Pad.fix_text("Los Núcleos Ω se ganan al terminar cada partida   ·   ESC para salir")
 	_refresh()
 	Sfx.play("ui_select")
 

@@ -66,11 +66,15 @@ var visor: ColorRect
 var _visor_mat: ShaderMaterial
 var threat: Control
 var vitals: Control
-var weapon_card: Control   ## selector de armas con imagen y flechas (abajo a la derecha)
+var weapon_card: Control   ## selector de armas con imagen y flechas (abajo a la izquierda)
+const WEAPON_CARD_SCALE := 0.78   ## tamaño del selector de armas (1.0 = el de la v1.4)
 var _hurt := 0.0
 var _shield := 0.0
 var _lives := Vector2i.ZERO
 var _connected_player = null
+var _prompt_raw := ""        ## v1.5: texto original del aviso (para cambiar teclas por botones)
+var _hint_raw := ""
+var _pad_shown := false
 
 
 func _ready() -> void:
@@ -80,6 +84,7 @@ func _ready() -> void:
 	Game.economy_changed.connect(refresh_economy)
 	Game.rewarded.connect(_on_rewarded)
 	Game.leveled_up.connect(_on_leveled_up)
+	Pad.pad_connected.connect(_on_pad_connected)
 	prompt.visible = false
 	room_panel.visible = false
 	results.visible = false
@@ -117,13 +122,15 @@ func _build_v14() -> void:
 	# Selector de armas: imagen del arma actual con flechas; reemplaza los números 1-7
 	weapon_card = WEAPON_CARD.new()
 	weapon_card.name = "WeaponCard"
-	weapon_card.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	weapon_card.offset_left = -328
-	weapon_card.offset_right = -28
-	weapon_card.offset_top = -264
-	weapon_card.offset_bottom = -150
-	weapon_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	# v1.5: a la izquierda (encima de la barra de vidas) y un poco más pequeño
+	weapon_card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	weapon_card.offset_left = 18
+	weapon_card.offset_right = 318
+	weapon_card.offset_top = -218
+	weapon_card.offset_bottom = -104
 	weapon_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	weapon_card.pivot_offset = Vector2(0, 114)
+	weapon_card.scale = Vector2.ONE * WEAPON_CARD_SCALE
 	add_child(weapon_card)
 	slots_label.visible = false
 	# Paneles de fondo para que el objetivo y los avisos se lean sobre cualquier fondo
@@ -139,6 +146,28 @@ func _build_v14() -> void:
 	toast_label.add_theme_stylebox_override("normal", UI.panel(6, 0.0, false))
 	marker_label.label_settings = UI.label(UI.XS, UI.TEXT)
 	_ensure_minimap.call_deferred()
+
+
+func _on_pad_connected(pad: String) -> void:
+	toast("Control de %s conectado  ·  listo para jugar" % pad, Color(0.5, 0.9, 1.0))
+	_pad_shown = not Pad.using_pad   # fuerza a redibujar los textos con los botones nuevos
+	_refresh_pad_texts()
+
+
+## v1.5: cuando cambias entre teclado y control, los textos de ayuda cambian de teclas a botones.
+func _refresh_pad_texts() -> void:
+	if _pad_shown == Pad.using_pad:
+		return
+	_pad_shown = Pad.using_pad
+	var hint_node: Label = get_node_or_null("Hint")
+	if hint_node:
+		if _hint_raw == "":
+			_hint_raw = hint_node.text
+		hint_node.text = Pad.controls_hint() if Pad.using_pad else _hint_raw
+	weapon_card.hint = Pad.glyph("weapons") if Pad.using_pad else weapon_card.HINT
+	weapon_card.queue_redraw()
+	if prompt.visible:
+		prompt.text = Pad.fix_text(_prompt_raw)
 
 
 ## Minimapa arriba a la derecha (en Omega ya lo crea la escena: se usa ese).
@@ -252,7 +281,8 @@ func set_objective(text: String) -> void:
 
 
 func _on_prompt_changed(text: String) -> void:
-	prompt.text = text
+	_prompt_raw = text
+	prompt.text = Pad.fix_text(text)
 	prompt.visible = text != ""
 
 
@@ -313,7 +343,7 @@ func show_results(passed: bool, body: String, footer: String, star_count := 0) -
 	results_stars.text = Game.stars_text(star_count)
 	results_stars.visible = passed
 	results_body.text = body
-	results_footer.text = footer
+	results_footer.text = Pad.fix_text(footer)
 	var panel: Control = $Results/Panel
 	panel.pivot_offset = panel.size * 0.5
 	panel.scale = Vector2.ONE * 0.85
@@ -406,6 +436,8 @@ func _process(delta: float) -> void:
 		ammo_hint.text = "GIRANDO CAÑÓN…"
 	else:
 		ammo_hint.text = ""
+	ammo_hint.text = Pad.fix_text(ammo_hint.text)
+	_refresh_pad_texts()
 	scope.visible = player.scoped
 	crosshair_node().visible = not player.scoped
 	click_to_play.visible = Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not get_tree().paused \
