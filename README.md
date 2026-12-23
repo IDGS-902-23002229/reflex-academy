@@ -1,8 +1,33 @@
-# Reflex Academy — v1.4
+# Reflex Academy — v1.5
 
 Shooter de entrenamiento de puntería en **primera persona** (3ª persona opcional) con progresión
 tipo **tycoon**, hecho en **Godot 4.7.2** para *Creación de Videojuegos* (UTL).
 Autores: Oziel Alejandro Pavón Gabriel y Ángel Santoyo · IDGS-1002.
+
+> **Estado:** versión final del curso (2 de diciembre de 2026).
+
+## Novedades de la v1.5: presentación, control y ranking
+- **Control de Xbox y PlayStation:** se detecta solo, con vibración, menús navegables y textos de ayuda que
+  cambian de teclas a botones. Tiene su propia sensibilidad en Opciones.
+- **Música dinámica:** la música sube de intensidad al disparar, recibir daño y durante las pruebas y
+  oleadas. El **modo audífonos** se puede apagar para mezclar el sonido para bocinas.
+- **Pantalla para tablet:** el juego sirve una página en la red local con el estado de la partida. La
+  dirección y el QR salen en el menú de pausa.
+- **Ranking global de Omega:** al terminar una partida escribes tu nombre. Dos compus en la misma red se
+  encuentran solas y comparten la lista.
+- **Presentación en vivo:** 11 diapositivas con el ranking a un lado, en `localhost:8765/presentacion`.
+- **Cielo con vida:** estrellas que titilan, estrellas fugaces y asteroides lejanos.
+- **Ajustes:** el selector de armas pasó a la izquierda y es más pequeño, el agente ya camina bien de lado y
+  hacia atrás, y se corrigieron el destello de las armas y la estela del sable.
+
+### Presentarlo en el salón
+1. Abre el juego. La primera vez, permite el firewall en **redes privadas** (la red de Windows debe estar
+   como *Privada*).
+2. En el segundo monitor abre `localhost:8765/presentacion` y presiona **F11**.
+3. En la tablet abre la dirección o el QR del menú de pausa.
+4. Con dos compus en la misma red, la pausa muestra "Conectada con …". Si no se encuentran, escribe ahí la
+   IP de la otra.
+5. Antes de empezar, borra las partidas de prueba con **BORRAR RANKING** (dos toques). Se borra en las dos.
 
 ## Novedades de la v1.4: HUD, sonido 3D y modelos
 - **HUD estandarizado:** una sola tipografía (Rajdhani/Orbitron, licencia OFL) y colores con significado
@@ -132,7 +157,7 @@ Se abre en la plataforma elevada al **graduarte**. Es una plataforma flotante co
 - **Niveles de Calor** (al ganar por primera vez): antes de cada partida eliges Calor 0–5. Cada nivel
   suma un castigo (+15 % vida enemiga, disparan más seguido, el jefe no cura, élites desde el sector 1,
   +1 enemigo de cada tipo) y da +25 % de Núcleos Ω. Ganar con tu Calor más alto desbloquea el siguiente.
-- **Radar** estilo Halo abajo a la izquierda: enemigos, élites, jefe y la zona; arriba es hacia donde miras.
+- **Radar** estilo Halo arriba a la derecha: enemigos, élites, jefe y la zona; arriba es hacia donde miras.
 
 - **Portada del menú:** el agente posa a la derecha (apuntar, saludar, guardia) con tu traje y tu arma.
 
@@ -177,6 +202,24 @@ así que el siguiente puede comprar en el Laboratorio y presionar E en la consol
 | F11 | pantalla completa |
 | Esc | pausa |
 
+**Con control (Xbox / PlayStation):**
+
+| Botón | Acción |
+|---|---|
+| Stick izquierdo / derecho | moverse / mirar |
+| L3 | correr |
+| A / Cruz | saltar y jetpack |
+| RT / R2 | disparar |
+| LT / L2 | apuntar · bloquear con la espada |
+| X / Cuadrado | recargar |
+| Y / Triángulo | interactuar |
+| B / Círculo | dash (Omega) |
+| R3 o cruceta → | habilidad activa (Omega) |
+| LB, RB / L1, R1 | arma anterior, arma siguiente |
+| Cruceta ↑ / ↓ / ← | inspeccionar / saludar / última arma usada |
+| View / Create | cámara 1ª / 3ª persona |
+| Menú / Options | pausa |
+
 ## Cómo abrirlo
 1. Godot **4.7.2** → **Importar** → `project.godot`.
 2. Espera a que importe texturas y sonidos.
@@ -209,6 +252,10 @@ scripts/
   room.gd              pruebas: tiempo, combos, vidas, torretas, estrellas, recompensas
   hub.gd               patio: tutorial, armería, circuito, portal, historia
   autoload/run.gd      estado de una partida de Omega (armas, cartas, módulos); Game lo consulta
+  autoload/pad.gd      control de Xbox/PlayStation, vibración y textos de ayuda
+  autoload/companion.gd  servidor local para la tablet y la presentación (puerto 8765)
+  autoload/ranking.gd  ranking de Omega compartido entre compus (UDP 8764)
+  web/                 páginas que sirve el juego: tablet y presentación
   shot_tracer.gd       disparo con perforación y rebote
   omega/               omega_run (escena), waves (oleadas), cards (cartas y fusiones), modules,
                        abilities, ally_turret, lab y lab_ui (Laboratorio Omega)
@@ -216,5 +263,6 @@ scripts/
   enemies/turret.gd, enemies/sentinel.gd, swarm.gd, bastion.gd, sniper_enemy.gd, fx/rocket.gd, ...
 tests/    pruebas automáticas (test_*.gd) · tools/run_tests.sh las corre
 shaders/  space_sky (cielo espacial), dome, portal, holo, scope
-sounds/   efectos y dos pistas de música (academia y Omega)
+sounds/   efectos y dos pistas de música (academia y Omega), cada una con su capa de acción
+tools/    generadores de sonidos, música, texturas e iconos, y run_tests.sh
 ```

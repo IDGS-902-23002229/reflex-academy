@@ -50,6 +50,27 @@ Aim trainer 3D en **primera persona** (3ª opcional con V) con **historia** y pr
   módulos, habilidad). **No se guarda.** Mientras `Run.active`, las funciones de estadísticas de `Game`
   (`weapon_level`, `weapon_info`, `upgrade_level`, `max_lives`, `speed_multiplier`, `shot_mods`) responden
   con la partida en vez de la armería; `Game.go_to()` termina la partida al cambiar de escena.
+- `Pad` → `scripts/autoload/pad.gd` (v1.5): control de Xbox/PlayStation. Agrega los botones a las acciones
+  al iniciar (no hay que tocar el mapa de entrada), stick derecho para mirar (`Pad.look_vector()`),
+  vibración (`Pad.rumble(débil, fuerte, seg)`, respeta `Game.vibration`) y textos de ayuda con los
+  botones (`Pad.fix_text("[E] …")`). El mapa completo está al inicio de `pad.gd`.
+- Música dinámica (v1.5): cada pista tiene una capa de acción sincronizada (`sounds/music*_action.wav`,
+  `tools/gen_music_v15.py`). `Sfx.notify_action(fuerza, segundos)` la sube un rato;
+  `Sfx.set_action_floor(x)` la deja en un mínimo (pruebas: 0.5, oleadas de Omega: 0.75).
+  `Game.headphones` cambia la mezcla para audífonos o bocinas.
+- `Companion` → `scripts/autoload/companion.gd` (v1.5): **pantalla para tablet**. Mini servidor web
+  (puerto 8765; si está ocupado, 8766–8769) que sirve la página `scripts/web/companion_page.gd` y el
+  estado del juego en `/state` (JSON). El QR y la dirección salen en el menú de pausa
+  (`scripts/ui/companion_card.gd`, `scripts/ui/qr.gd`). Eventos para la tablet:
+  `Companion.push_event(tipo, título, detalle)` (los usan `room.gd` y `omega_run.gd`).
+  En Windows hay que permitir el firewall la primera vez (redes privadas).
+- `Ranking` → `scripts/autoload/ranking.gd` (v1.5): **ranking global de Omega**. Al terminar Omega
+  (feria o normal) sale `scripts/ui/name_entry.gd` para escribir el nombre (teclado o control; filtro de
+  groserías). Cada compu guarda `user://ranking_omega.json`; las compus del equipo se encuentran solas
+  (aviso UDP 8764) y se piden `/ranking.json` cada 2.5 s para juntar las listas (sin duplicados).
+  Puerta trasera: IP manual en la tarjeta del menú de pausa (`scripts/ui/ranking_card.gd`). Borrar
+  el ranking se propaga a la otra compu (campo `epoch`). Presentación con el ranking a la derecha:
+  `/presentacion` (`scripts/web/presentation_page.gd`); la tablet también lo muestra.
 - `Transition`, `Dialogue`, `PauseMenu` → escenas en `scenes/ui/`.
 
 **Scripts principales:**
@@ -94,15 +115,17 @@ guardar progreso en otras escenas.
 | Área | Responsable | Estado |
 |---|---|---|
 | Jugador, armas, animaciones 1ª persona | Oziel | hecho v1.2 |
-| Simulación Omega roguelite (cartas, fusiones, enemigos nuevos, laboratorio) y pruebas automáticas | Ángel | v1.3, falta balance jugando |
-| Ganchos en `player.gd` para Omega (`target_hit`, dash, habilidad, `ShotTracer`) | Ángel (revisa Oziel) | PR aparte |
-| _(...)_ | | |
+| Simulación Omega roguelite (cartas, fusiones, enemigos nuevos, laboratorio) y pruebas automáticas | Ángel | hecho v1.3–v1.4, falta balance jugando |
+| Ganchos en `player.gd` para Omega (`target_hit`, dash, habilidad, `ShotTracer`) | Ángel (revisa Oziel) | hecho v1.3 |
+| HUD, sonido 3D y modelos con detalle | Oziel | hecho v1.4 |
+| Control, música dinámica, tablet, ranking y presentación | Oziel | hecho v1.5 |
 
 ## Roadmap / ideas para la versión de presentación (v1.3+)
 Marcar con [x] al terminar. Ideas, no compromisos:
 - [x] Definir entre los dos qué se agrega para la presentación (Omega roguelite, ver `docs/diseno/`)
 - [ ] Nueva sala de prueba (p. ej. "Flick" o "Supervivencia")
 - [x] Nuevo tipo de enemigo o jefe (Enjambre, Bastión, Francotirador, Prime Alfa y Beta)
+- [x] Ranking de la Simulación Omega entre compus (v1.5)
 - [ ] Tabla de récords / estadísticas por sala
 - [ ] Más misiones de historia con ARIA
 - [x] Pulir menú, créditos con los nombres de los dos autores (portada con el agente, créditos de los dos)
@@ -110,9 +133,15 @@ Marcar con [x] al terminar. Ideas, no compromisos:
 ## Bitácora de cambios
 - **v1.2** (Oziel): sonidos blaster/sable, animaciones 1ª persona, inspección, práctica libre,
   dificultad, jefe Centinela Prime. Versión entregada antes de la colaboración.
-- **v1.3** (en curso): repo en GitHub, colaboración con Ángel. Simulación Omega convertida en roguelite
+- **v1.3** (Ángel): repo en GitHub, colaboración con Ángel. Simulación Omega convertida en roguelite
   (autoload `Run`, cartas, módulos, habilidades, 3 fusiones, 3 enemigos nuevos, Núcleos Ω y Laboratorio;
   se abre al graduarse) y pruebas automáticas headless (`tools/run_tests.sh`). Extras para la feria:
   modo feria (menú; no guarda progreso), elementos por color, cartas malditas, sinergias de módulos,
   enemigos élite y ARIA reactiva. Después: radar estilo Halo, el agente posando en la portada, trajes
   con ventaja en Omega, niveles de Calor (se guardan en `[omega] heat`/`heat_won`) y "Defender la zona".
+- **v1.4** (1 dic 2026, Oziel + PR #3 de Ángel): HUD unificado, visor de casco, indicadores de daño,
+  minimapa, sonido 3D, modelos con detalle y selector de armas con imagen. Se juntó con trajes, Calor y zona.
+- **v1.5** (2 dic 2026, Oziel): **versión para la presentación final**. Control de Xbox/PlayStation (`Pad`), música dinámica,
+  pantalla para tablet y presentación (`Companion`), ranking entre compus (`Ranking`), cielo con movimiento
+  (`sky_life.gd`), selector de armas a la izquierda y arreglos de animación. Aprendizaje: probar siempre el
+  `.exe` exportado; un nodo repetido en `console.tscn` solo fallaba ahí.
